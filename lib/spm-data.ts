@@ -41,7 +41,7 @@ export type SpmSubject = {
   code: string;
   category: SubjectCategory;
   title: LocalizedText;
-  shortTitle: string;
+  shortTitle: LocalizedText;
   description: LocalizedText;
   accentColor: string;
   badgeBg: string;
@@ -54,8 +54,8 @@ const BASE_SPM_SUBJECTS: SpmSubject[] = [
     id: "sejarah",
     code: "1249",
     category: "main",
-    shortTitle: "Sejarah",
-    title: { en: "History (Sejarah)", ms: "Sejarah" },
+    shortTitle: { en: "History", ms: "Sejarah" },
+    title: { en: "History", ms: "Sejarah" },
     description: {
       en: "Compulsory pass subject covering Malaysian heritage, independence & constitutional monarchy.",
       ms: "Subjek wajib lulus merangkumi warisan negara bangsa, kemerdekaan & raja berperlembagaan.",
@@ -395,8 +395,8 @@ const BASE_SPM_SUBJECTS: SpmSubject[] = [
     id: "sains",
     code: "1511",
     category: "main",
-    shortTitle: "Sains",
-    title: { en: "Science (Sains)", ms: "Sains" },
+    shortTitle: { en: "Science", ms: "Sains" },
+    title: { en: "Science", ms: "Sains" },
     description: {
       en: "Core SPM Science covering health, green technology, genetics, rates of reaction & carbon compounds.",
       ms: "Sains Teras SPM merangkumi kesihatan, teknologi hijau, genetik, kadar tindak balas & sebatian karbon.",
@@ -522,8 +522,8 @@ const BASE_SPM_SUBJECTS: SpmSubject[] = [
     id: "matematik",
     code: "1449",
     category: "main",
-    shortTitle: "Matematik",
-    title: { en: "Mathematics (Matematik)", ms: "Matematik" },
+    shortTitle: { en: "Mathematics", ms: "Matematik" },
+    title: { en: "Mathematics", ms: "Matematik" },
     description: {
       en: "Quadratic equations, number bases, graphs of motion, matrices, taxes & probability.",
       ms: "Persamaan kuadratik, asas nombor, graf gerakan, matriks, percukaian & kebarangkalian.",
@@ -633,8 +633,8 @@ const BASE_SPM_SUBJECTS: SpmSubject[] = [
     id: "pendidikan-islam",
     code: "1223",
     category: "main",
-    shortTitle: "Pend. Islam",
-    title: { en: "Islamic Education (Pendidikan Islam)", ms: "Pendidikan Islam" },
+    shortTitle: { en: "Islamic Ed.", ms: "Pend. Islam" },
+    title: { en: "Islamic Education", ms: "Pendidikan Islam" },
     description: {
       en: "Al-Quran, Hadith, Akidah, Fekah (Haji, Muamalat, Perkahwinan), Sirah & Akhlak.",
       ms: "Al-Quran, Hadis, Akidah, Fekah (Haji, Muamalat, Perkahwinan), Sirah & Akhlak Islamiah.",
@@ -760,8 +760,8 @@ const BASE_SPM_SUBJECTS: SpmSubject[] = [
     id: "physics",
     code: "4531",
     category: "elective",
-    shortTitle: "Physics",
-    title: { en: "Physics (Fizik)", ms: "Fizik" },
+    shortTitle: { en: "Physics", ms: "Fizik" },
+    title: { en: "Physics", ms: "Fizik" },
     description: {
       en: "Kinematics, gravitation, heat, waves, electricity, electromagnetism & nuclear physics.",
       ms: "Daya & gerakan, kegravitian, haba, gelombang, elektrik, keelektromagnetan & fizik nuklear.",
@@ -890,8 +890,8 @@ const BASE_SPM_SUBJECTS: SpmSubject[] = [
     id: "chemistry",
     code: "4541",
     category: "elective",
-    shortTitle: "Chemistry",
-    title: { en: "Chemistry (Kimia)", ms: "Kimia" },
+    shortTitle: { en: "Chemistry", ms: "Kimia" },
+    title: { en: "Chemistry", ms: "Kimia" },
     description: {
       en: "Mole concept, Periodic Table, chemical bonds, acids/bases/salts, redox & thermochemistry.",
       ms: "Konsep mol, Jadual Berkala, ikatan kimia, asid bes & garam, redoks & termokimia.",
@@ -1033,8 +1033,8 @@ const BASE_SPM_SUBJECTS: SpmSubject[] = [
     id: "biology",
     code: "4551",
     category: "elective",
-    shortTitle: "Biology",
-    title: { en: "Biology (Biologi)", ms: "Biologi" },
+    shortTitle: { en: "Biology", ms: "Biologi" },
+    title: { en: "Biology", ms: "Biologi" },
     description: {
       en: "Cell biology, plasma membrane, enzymes, respiration, immunity, inheritance & ecosystem.",
       ms: "Biologi sel, membran plasma, enzim, respirasi, keimunan, pewarisan & ekosistem.",
@@ -1147,7 +1147,7 @@ const BASE_SPM_SUBJECTS: SpmSubject[] = [
     id: "addmaths",
     code: "3472",
     category: "elective",
-    shortTitle: "Addmaths",
+    shortTitle: { en: "Addmaths", ms: "Mat. Tambahan" },
     title: {
       en: "Additional Mathematics (Addmaths)",
       ms: "Matematik Tambahan (Addmaths)",

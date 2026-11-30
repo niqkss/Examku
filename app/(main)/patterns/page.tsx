@@ -58,7 +58,7 @@ export default function PatternsPage() {
             }}
           >
             <span className="mr-1.5">{sub.emoji}</span>
-            {sub.shortTitle}
+            {t(sub.shortTitle, lang)}
           </Button>
         ))}
       </div>

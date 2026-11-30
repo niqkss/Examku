@@ -22,6 +22,7 @@ import {
   validateDocumentUpload,
   validateImageUpload,
 } from "@/lib/security";
+import { t } from "@/lib/i18n";
 import { SPM_SUBJECTS } from "@/lib/spm-data";
 import {
   useExamkuStore,
@@ -282,7 +283,7 @@ export default function UploadSchoolPaperPage() {
               >
                 {SPM_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.shortTitle}
+                    {t(s.shortTitle, lang)}
                   </option>
                 ))}
               </select>

@@ -196,7 +196,7 @@ export default function AnalysisPage() {
                   className="flex items-center justify-between rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs"
                 >
                   <span className="font-bold text-neutral-700">
-                    {w.subject.shortTitle} (F{w.chapter.form}):{" "}
+                    {t(w.subject.shortTitle, lang)} (F{w.chapter.form}):{" "}
                     {t(w.chapter.title, lang)}
                   </span>
                   <span className="font-extrabold text-rose-600">
@@ -227,7 +227,7 @@ export default function AnalysisPage() {
                   className="flex items-center justify-between rounded-lg border border-green-200 bg-white px-3 py-2 text-xs"
                 >
                   <span className="font-bold text-neutral-700">
-                    {s.subject.shortTitle} (F{s.chapter.form}):{" "}
+                    {t(s.subject.shortTitle, lang)} (F{s.chapter.form}):{" "}
                     {t(s.chapter.title, lang)}
                   </span>
                   <span className="font-extrabold text-green-600">

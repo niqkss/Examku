@@ -14,7 +14,7 @@ export const Footer = () => {
               className="inline-flex items-center gap-1.5 rounded-lg border bg-white px-3 py-1.5 text-xs font-bold text-neutral-700 shadow-sm transition hover:bg-green-50"
             >
               <span>{sub.emoji}</span>
-              <span>{sub.shortTitle}</span>
+              <span>{sub.shortTitle.en}</span>
             </Link>
           ))}
         </div>

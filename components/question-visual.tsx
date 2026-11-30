@@ -220,14 +220,14 @@ export const QuestionVisual = ({
 
   // Default Duolingo-style Octopus Mascot Visual Card for every question!
   const subjectLabelMap: Record<string, string> = {
-    sejarah: "🏛️ Sejarah",
-    sains: "🔬 Sains",
-    matematik: "📐 Matematik",
-    "pendidikan-islam": "🕌 Pend. Islam",
-    physics: "⚡ Physics / Fizik",
-    chemistry: "🧪 Chemistry / Kimia",
-    biology: "🧬 Biology / Biologi",
-    addmaths: "∫dx Addmaths",
+    sejarah: lang === "ms" ? "🏛️ Sejarah" : "🏛️ History",
+    sains: lang === "ms" ? "🔬 Sains" : "🔬 Science",
+    matematik: lang === "ms" ? "📐 Matematik" : "📐 Mathematics",
+    "pendidikan-islam": lang === "ms" ? "🕌 Pend. Islam" : "🕌 Islamic Ed.",
+    physics: lang === "ms" ? "⚡ Fizik" : "⚡ Physics",
+    chemistry: lang === "ms" ? "🧪 Kimia" : "🧪 Chemistry",
+    biology: lang === "ms" ? "🧬 Biologi" : "🧬 Biology",
+    addmaths: lang === "ms" ? "∫dx Mat. Tambahan" : "∫dx Addmaths",
   };
 
   return (

@@ -96,7 +96,7 @@ export default function PapersPage() {
                     {paper.source} • {paper.year}
                   </span>
                   <span className="text-xs font-bold text-neutral-500">
-                    Form {paper.form} • {subject?.shortTitle}
+                    Form {paper.form} • {subject ? t(subject.shortTitle, lang) : ""}
                   </span>
                 </div>
 

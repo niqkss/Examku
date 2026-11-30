@@ -111,7 +111,7 @@ export default function PredictionsPage() {
             variant={filterSubject === sub.id ? "secondary" : "primaryOutline"}
             onClick={() => setFilterSubject(sub.id)}
           >
-            {sub.emoji} {sub.shortTitle}
+            {sub.emoji} {t(sub.shortTitle, lang)}
           </Button>
         ))}
       </div>
@@ -130,7 +130,7 @@ export default function PredictionsPage() {
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-neutral-700">
-                    {subject?.emoji} {subject?.shortTitle} • Form {pred.form}
+                    {subject?.emoji} {subject ? t(subject.shortTitle, lang) : ""} • Form {pred.form}
                   </span>
                   <span className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700">
                     {pred.paperType}
