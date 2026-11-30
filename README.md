@@ -67,16 +67,22 @@ examku/
     |-- modals/
     |-- ui/
     |-- banner.tsx
+    |-- drawing-pad.tsx
+    |-- duolingo-roadmap.tsx
     |-- feed-wrapper.tsx
     |-- lang-toggle.tsx
     |-- mobile-header.tsx
     |-- mobile-sidebar.tsx
     |-- promo.tsx
+    |-- question-visual.tsx
     |-- quests.tsx
     |-- sidebar-item.tsx
     |-- sidebar.tsx
     |-- spm-quiz-runner.tsx
     |-- sticky-wrapper.tsx
+    |-- subject-avatar.tsx
+    |-- svg-diagrams.tsx
+    |-- theme-sync.tsx
     |-- user-progress.tsx
   |- config/
     |-- index.ts
@@ -88,11 +94,44 @@ examku/
     |-- admin.ts
     |-- analysis.ts
     |-- api-validation.ts
+    |-- drawing-verifier.ts
     |-- i18n.ts
+    |-- ml-predictor.ts
     |-- security.ts
+    |-- spm-addmaths-2021.ts
+    |-- spm-addmaths-2022.ts
+    |-- spm-addmaths-2023.ts
+    |-- spm-addmaths-2024.ts
+    |-- spm-addmaths-2025.ts
+    |-- spm-all-chapters.ts
+    |-- spm-biology-2021.ts
+    |-- spm-biology-2023.ts
+    |-- spm-biology-2024.ts
+    |-- spm-chemistry-2021.ts
+    |-- spm-chemistry-2022.ts
+    |-- spm-chemistry-2023.ts
+    |-- spm-chemistry-2024.ts
+    |-- spm-chemistry-2025.ts
     |-- spm-data.ts
+    |-- spm-extra-chapters.ts
+    |-- spm-matematik-2021.ts
+    |-- spm-matematik-2022.ts
+    |-- spm-matematik-2023.ts
+    |-- spm-matematik-2024.ts
+    |-- spm-matematik-2025.ts
     |-- spm-papers.ts
+    |-- spm-past-years.ts
     |-- spm-patterns.ts
+    |-- spm-physics-2021.ts
+    |-- spm-physics-2022.ts
+    |-- spm-physics-2023.ts
+    |-- spm-physics-2024.ts
+    |-- spm-physics-2025.ts
+    |-- spm-sejarah-2021.ts
+    |-- spm-sejarah-2022.ts
+    |-- spm-sejarah-2023.ts
+    |-- spm-sejarah-2024.ts
+    |-- spm-sejarah-2025.ts
     |-- stripe.ts
     |-- utils.ts
   |- public/
