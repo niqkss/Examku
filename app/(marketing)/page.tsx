@@ -7,7 +7,7 @@ import {
   SignInButton,
   SignUpButton,
 } from "@clerk/nextjs";
-import { Loader, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import { Loader, Sparkles, UserCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -95,13 +95,6 @@ export default function MarketingPage() {
             className="underline decoration-dotted hover:text-neutral-800"
           >
             © Examku — Original &amp; Anti-Plagiarism Declaration
-          </Link>
-          <Link
-            href="/security"
-            className="inline-flex items-center gap-1 text-green-700 hover:underline"
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Security Audited
           </Link>
         </div>
       </div>

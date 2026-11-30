@@ -14,7 +14,6 @@ import {
   FileSpreadsheet,
   Loader,
   Settings,
-  ShieldCheck,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
@@ -102,11 +101,6 @@ export const Sidebar = ({ className }: SidebarProps) => {
           label={t(UI_TEXT.nav.settings, lang)}
           href="/settings"
           icon={<Settings className="h-5 w-5 text-neutral-600" />}
-        />
-        <SidebarItem
-          label={t(UI_TEXT.nav.security, lang)}
-          href="/security"
-          icon={<ShieldCheck className="h-5 w-5 text-green-600" />}
         />
         <SidebarItem
           label={t(UI_TEXT.nav.declaration, lang)}

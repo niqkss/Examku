@@ -7,6 +7,7 @@ import {
   BookCheck,
   Calculator,
   CheckCircle2,
+  Cpu,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -14,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { calculateStudentAnalysis } from "@/lib/analysis";
 import { t, UI_TEXT } from "@/lib/i18n";
+import { computeMlStudentProjection } from "@/lib/ml-predictor";
 import { cn } from "@/lib/utils";
 import { useExamkuStore } from "@/store/use-examku-store";
 
@@ -31,6 +33,7 @@ export default function AnalysisPage() {
     completedLessonIds,
     drillAttempts
   );
+  const mlProjection = computeMlStudentProjection(report);
 
   return (
     <div className="mx-auto max-w-[960px] space-y-6 px-4 pb-16">
@@ -238,6 +241,74 @@ export default function AnalysisPage() {
             </ul>
           )}
         </div>
+      </div>
+
+      {/* Machine Learning SPM Exam Predictor */}
+      <div className="rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 p-5 dark:border-indigo-900 dark:from-[#16242f] dark:to-[#182c3a]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-lg font-extrabold text-indigo-800 dark:text-indigo-300">
+              <Cpu className="h-5 w-5" />
+              {lang === "ms"
+                ? "Model Machine Learning • Ramalan Gred Sebenar SPM"
+                : "Machine Learning Engine • Actual SPM Grade Predictor"}
+            </h2>
+            <p className="mt-0.5 text-xs text-neutral-600 dark:text-slate-300">
+              {t(mlProjection.gradeBandLabel, lang)}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 rounded-xl border-2 border-indigo-300 bg-white px-4 py-2 dark:border-indigo-700 dark:bg-slate-900">
+            <span className="text-xs font-bold uppercase text-neutral-500">
+              {lang === "ms" ? "Ramalan ML:" : "ML Predicted:"}
+            </span>
+            <span className="text-xl font-extrabold text-indigo-700 dark:text-indigo-300">
+              {mlProjection.hasModelData
+                ? `${mlProjection.predictedSpmScorePct}% (${mlProjection.predictedSpmGrade})`
+                : "—"}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-indigo-100 bg-white/80 p-3 dark:border-slate-700 dark:bg-slate-900/60">
+            <p className="text-[11px] font-bold uppercase text-neutral-500">
+              {lang === "ms" ? "Berat Ketepatan" : "Accuracy Weight"}
+            </p>
+            <p className="text-lg font-extrabold text-neutral-800 dark:text-white">
+              {mlProjection.featureWeights.accuracyWeight}%
+            </p>
+          </div>
+          <div className="rounded-xl border border-indigo-100 bg-white/80 p-3 dark:border-slate-700 dark:bg-slate-900/60">
+            <p className="text-[11px] font-bold uppercase text-neutral-500">
+              {lang === "ms" ? "Berat Liputan Bab" : "Coverage Weight"}
+            </p>
+            <p className="text-lg font-extrabold text-neutral-800 dark:text-white">
+              {mlProjection.featureWeights.coverageWeight}%
+            </p>
+          </div>
+          <div className="rounded-xl border border-indigo-100 bg-white/80 p-3 dark:border-slate-700 dark:bg-slate-900/60">
+            <p className="text-[11px] font-bold uppercase text-neutral-500">
+              {lang === "ms" ? "Berat Kertas & KBAT" : "Past/KBAT Weight"}
+            </p>
+            <p className="text-lg font-extrabold text-neutral-800 dark:text-white">
+              {mlProjection.featureWeights.kbatWeight}%
+            </p>
+          </div>
+          <div className="rounded-xl border border-indigo-100 bg-white/80 p-3 dark:border-slate-700 dark:bg-slate-900/60">
+            <p className="text-[11px] font-bold uppercase text-neutral-500">
+              {lang === "ms" ? "Keyakinan Model" : "Model Confidence"}
+            </p>
+            <p className="text-lg font-extrabold text-indigo-600 dark:text-indigo-300">
+              {mlProjection.hasModelData
+                ? `${mlProjection.confidencePct}% (±${mlProjection.marginPct}%)`
+                : "—"}
+            </p>
+          </div>
+        </div>
+
+        <p className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs font-bold text-indigo-900 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200">
+          {t(mlProjection.recommendedFocus, lang)}
+        </p>
       </div>
     </div>
   );

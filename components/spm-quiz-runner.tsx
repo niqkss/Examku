@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { CheckCircle2, Heart, Lightbulb, X, XCircle } from "lucide-react";
+import { CheckCircle2, Cpu, Heart, Lightbulb, X, XCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,7 +15,9 @@ import { QuestionVisual } from "@/components/question-visual";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { MAX_HEARTS } from "@/constants";
+import { calculateStudentAnalysis } from "@/lib/analysis";
 import { t, UI_TEXT, type LocalizedText } from "@/lib/i18n";
+import { predictQuizSpmOutcome } from "@/lib/ml-predictor";
 import { cn } from "@/lib/utils";
 import { useExamkuStore } from "@/store/use-examku-store";
 
@@ -63,6 +65,9 @@ export const SpmQuizRunner = ({
   const {
     lang,
     hearts,
+    chapterAttempts,
+    completedLessonIds,
+    drillAttempts,
     recordQuestionResult,
     completeLesson,
     recordDrillResult,
@@ -235,6 +240,17 @@ export const SpmQuizRunner = ({
         ? Math.min(100, Math.round((correctCount / questions.length) * 100))
         : 100;
     const xpEarned = Math.min(correctCount, questions.length) * 10 + questions.length * 5;
+    const historicalReport = calculateStudentAnalysis(
+      chapterAttempts,
+      completedLessonIds,
+      drillAttempts
+    );
+    const mlOutcome = predictQuizSpmOutcome({
+      accuracyScore: accuracy,
+      questionCount: questions.length,
+      wrongAttemptsCount: Object.keys(requeuedIds).length,
+      historicalReport,
+    });
 
     return (
       <div className="flex min-h-screen flex-col justify-between bg-white dark:bg-[#131f24]">
@@ -256,7 +272,7 @@ export const SpmQuizRunner = ({
             {t(title, lang)}
           </p>
 
-          <div className="grid w-full grid-cols-3 gap-3">
+          <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4">
               <p className="text-xs font-bold uppercase text-amber-700">
                 {t(UI_TEXT.quiz.totalXp, lang)}
@@ -273,6 +289,14 @@ export const SpmQuizRunner = ({
                 {accuracy}%
               </p>
             </div>
+            <div className="rounded-xl border-2 border-indigo-300 bg-indigo-50 p-4">
+              <p className="text-xs font-bold uppercase text-indigo-700">
+                {lang === "ms" ? "Gred Sebenar SPM" : "Actual SPM Grade"}
+              </p>
+              <p className="mt-1 text-2xl font-extrabold text-indigo-600">
+                {mlOutcome.actualGrade}
+              </p>
+            </div>
             <div className="rounded-xl border-2 border-rose-300 bg-rose-50 p-4">
               <p className="text-xs font-bold uppercase text-rose-700">
                 {t(UI_TEXT.quiz.heartsLeft, lang)}
@@ -281,6 +305,29 @@ export const SpmQuizRunner = ({
                 {hearts}/{MAX_HEARTS}
               </p>
             </div>
+          </div>
+
+          <div className="w-full rounded-2xl border-2 border-sky-200 bg-sky-50/70 p-4 text-left dark:border-sky-800 dark:bg-sky-950/30">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-sky-700 dark:text-sky-300">
+                <Cpu className="h-4 w-4" />
+                {lang === "ms"
+                  ? "Ramalan Skor SPM (Machine Learning)"
+                  : "Machine Learning SPM Projection"}
+              </span>
+              <span className="rounded-full bg-sky-600 px-3 py-0.5 text-xs font-extrabold text-white">
+                {mlOutcome.predictedActualSpmPct}% • {lang === "ms" ? "Gred" : "Grade"}{" "}
+                {mlOutcome.predictedActualSpmGrade}
+              </span>
+            </div>
+            <p className="mt-2 text-xs font-semibold text-neutral-700 dark:text-slate-200">
+              {t(mlOutcome.feedback, lang)}
+            </p>
+            <p className="mt-1 text-[11px] font-bold text-sky-700 dark:text-sky-400">
+              {lang === "ms"
+                ? `Keyakinan model: ${mlOutcome.confidencePct}% (±${mlOutcome.marginPct}% selang ramalan)`
+                : `Model confidence: ${mlOutcome.confidencePct}% (±${mlOutcome.marginPct}% margin)`}
+            </p>
           </div>
         </div>
 

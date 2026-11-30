@@ -93,7 +93,15 @@ export const useExamkuStore = create<ExamkuState>()(
 
       enterGuestMode: () => {
         setCookieSafe("examku_guest", "1");
-        set({ isGuest: true });
+        set({
+          isGuest: true,
+          hearts: MAX_HEARTS,
+          points: 0,
+          completedLessonIds: [],
+          chapterAttempts: {},
+          drillAttempts: {},
+          customPapers: [],
+        });
       },
 
       exitGuestMode: () => {
@@ -184,6 +192,28 @@ export const useExamkuStore = create<ExamkuState>()(
     }),
     {
       name: "examku-spm-storage",
+      partialize: (state) =>
+        state.isGuest
+          ? {
+              lang: state.lang,
+              theme: state.theme,
+              isGuest: state.isGuest,
+              activeSubjectId: state.activeSubjectId,
+              activeFormFilter: state.activeFormFilter,
+            }
+          : {
+              lang: state.lang,
+              theme: state.theme,
+              isGuest: false,
+              activeSubjectId: state.activeSubjectId,
+              activeFormFilter: state.activeFormFilter,
+              hearts: state.hearts,
+              points: state.points,
+              completedLessonIds: state.completedLessonIds,
+              chapterAttempts: state.chapterAttempts,
+              drillAttempts: state.drillAttempts,
+              customPapers: state.customPapers,
+            },
     }
   )
 );

@@ -12,7 +12,6 @@ import {
   Moon,
   RotateCcw,
   Settings,
-  Shield,
   Sun,
   UserCheck,
 } from "lucide-react";
@@ -199,12 +198,6 @@ export default function SettingsPage() {
         </Button>
 
         <div className="flex gap-2">
-          <Button size="sm" variant="ghost" asChild className="gap-1.5">
-            <Link href="/security">
-              <Shield className="h-4 w-4 text-green-600" />
-              {t(UI_TEXT.nav.security, lang)}
-            </Link>
-          </Button>
           <Button size="sm" variant="ghost" asChild>
             <Link href="/declaration">{t(UI_TEXT.nav.declaration, lang)}</Link>
           </Button>

@@ -1,10 +1,22 @@
 import type { LocalizedText } from "./i18n";
+import {
+  ADDMATHS_2024_K1_QUESTIONS,
+  ADDMATHS_2024_K2_SECTIONS,
+} from "./spm-addmaths-2024";
+import {
+  CHEMISTRY_2024_K1_QUESTIONS,
+  CHEMISTRY_2024_K2_SECTIONS,
+} from "./spm-chemistry-2024";
 import type { SpmQuestion } from "./spm-data";
 import {
   PHYSICS_2024_K1_QUESTIONS,
   PHYSICS_2024_K2_SECTIONS,
   type Paper2SectionQuestion,
 } from "./spm-physics-2024";
+import {
+  SEJARAH_2024_K1_QUESTIONS,
+  SEJARAH_2024_K2_SECTIONS,
+} from "./spm-sejarah-2024";
 
 export type PastYearSpmPaper = {
   id: string;
@@ -651,32 +663,89 @@ const OTHER_SUBJECT_PAST_PAPERS: Omit<PastYearSpmPaper, "id">[] = (
   })
 );
 
+const REAL_2024_PAPERS: Record<
+  string,
+  Pick<
+    PastYearSpmPaper,
+    "title" | "paperFocus" | "samplePreview" | "questions" | "paper2Sections"
+  >
+> = {
+  "spm-physics-2024": {
+    title: {
+      en: "SPM 2024 — Physics (4531) • Real K1 & K2",
+      ms: "SPM 2024 — Fizik (4531) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2024: 40 Paper 1 Objective Qs + Paper 2 Sections A, B & C + Marking Scheme",
+      ms: "Rasmi SPM 2024: 40 Soalan Kertas 1 + Kertas 2 Bahagian A, B & C + Skema Jawapan",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2024!",
+      ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2024!",
+    },
+    questions: PHYSICS_2024_K1_QUESTIONS,
+    paper2Sections: PHYSICS_2024_K2_SECTIONS,
+  },
+  "spm-sejarah-2024": {
+    title: {
+      en: "SPM 2024 — History (1249) • Real K1 & K2",
+      ms: "SPM 2024 — Sejarah (1249) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2024: 40 Paper 1 Objective Qs + Paper 2 Structure & Essay KBAT + Marking Scheme",
+      ms: "Rasmi SPM 2024: 40 Soalan Objektif Kertas 1 + Kertas 2 Struktur & Esei + Skema Rasmi",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + Kertas 2 & Skema Jawapan Rasmi SPM 2024!",
+      ms: "40 Soalan K1 + Kertas 2 & Skema Jawapan Rasmi SPM 2024!",
+    },
+    questions: SEJARAH_2024_K1_QUESTIONS,
+    paper2Sections: SEJARAH_2024_K2_SECTIONS,
+  },
+  "spm-chemistry-2024": {
+    title: {
+      en: "SPM 2024 — Chemistry (4541) • Real K1 & K2",
+      ms: "SPM 2024 — Kimia (4541) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2024: 40 Paper 1 Objective Qs + Paper 2 Q1–Q11 (Drawing & Typed) + Skema",
+      ms: "Rasmi SPM 2024: 40 Soalan Kertas 1 + Kertas 2 S1–S11 (Lukis & Bertulis) + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2024!",
+      ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2024!",
+    },
+    questions: CHEMISTRY_2024_K1_QUESTIONS,
+    paper2Sections: CHEMISTRY_2024_K2_SECTIONS,
+  },
+  "spm-addmaths-2024": {
+    title: {
+      en: "SPM 2024 — Additional Maths (3472) • Real K1 & K2",
+      ms: "SPM 2024 — Matematik Tambahan (3472) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2024: 15 Paper 1 Qs + 15 Paper 2 Sections A, B & C (Sketching & Calculations)",
+      ms: "Rasmi SPM 2024: 15 Soalan Kertas 1 + 15 Soalan Kertas 2 Bahagian A, B & C + Skema",
+    },
+    samplePreview: {
+      en: "15 Soalan K1 + 15 Soalan K2 & Skema Langkah Demi Langkah 2024!",
+      ms: "15 Soalan K1 + 15 Soalan K2 & Skema Langkah Demi Langkah 2024!",
+    },
+    questions: ADDMATHS_2024_K1_QUESTIONS,
+    paper2Sections: ADDMATHS_2024_K2_SECTIONS,
+  },
+};
+
+function withReal2024Paper(paper: PastYearSpmPaper): PastYearSpmPaper {
+  const override = REAL_2024_PAPERS[paper.id];
+  return override ? { ...paper, ...override } : paper;
+}
+
 export const ALL_PAST_YEAR_SPM_PAPERS: PastYearSpmPaper[] = [
-  ...PAST_YEAR_SPM_PAPERS,
-  ...OTHER_SUBJECT_PAST_PAPERS.map((p) => {
-    const id = `spm-${p.subjectId}-${p.year}`;
-    if (id === "spm-physics-2024") {
-      return {
-        ...p,
-        id,
-        title: {
-          en: "SPM 2024 — Physics (4531) • Real K1 & K2",
-          ms: "SPM 2024 — Fizik (4531) • Kertas 1 & 2 Sebenar",
-        },
-        paperFocus: {
-          en: "Official SPM 2024: 40 Paper 1 Objective Qs + Paper 2 Sections A, B & C + Marking Scheme",
-          ms: "Rasmi SPM 2024: 40 Soalan Kertas 1 + Kertas 2 Bahagian A, B & C + Skema Jawapan",
-        },
-        samplePreview: {
-          en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2024!",
-          ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2024!",
-        },
-        questions: PHYSICS_2024_K1_QUESTIONS,
-        paper2Sections: PHYSICS_2024_K2_SECTIONS,
-      };
-    }
-    return { ...p, id };
-  }),
+  ...PAST_YEAR_SPM_PAPERS.map(withReal2024Paper),
+  ...OTHER_SUBJECT_PAST_PAPERS.map((p) =>
+    withReal2024Paper({ ...p, id: `spm-${p.subjectId}-${p.year}` })
+  ),
 ];
 
 export function getPastYearPapersForSubject(subjectId: string) {

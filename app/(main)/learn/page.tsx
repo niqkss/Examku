@@ -31,8 +31,11 @@ import {
   type SpmQuestion,
   type SpmSubject,
 } from "@/lib/spm-data";
+import { getAddmaths2024K2QuizItems } from "@/lib/spm-addmaths-2024";
+import { getChemistry2024K2QuizItems } from "@/lib/spm-chemistry-2024";
 import { getPastYearPapersForSubject } from "@/lib/spm-past-years";
 import { getPhysics2024K2QuizItems } from "@/lib/spm-physics-2024";
+import { getSejarah2024K2QuizItems } from "@/lib/spm-sejarah-2024";
 import { cn } from "@/lib/utils";
 import { useExamkuStore } from "@/store/use-examku-store";
 
@@ -111,7 +114,15 @@ export default function LearnPage() {
           };
         });
 
-        if (paper.id === "spm-physics-2024") {
+        const k2FactoryByPaperId: Record<string, () => QuizItem[]> = {
+          "spm-physics-2024": getPhysics2024K2QuizItems,
+          "spm-sejarah-2024": getSejarah2024K2QuizItems,
+          "spm-chemistry-2024": getChemistry2024K2QuizItems,
+          "spm-addmaths-2024": getAddmaths2024K2QuizItems,
+        };
+
+        const realK2Factory = k2FactoryByPaperId[paper.id];
+        if (realK2Factory) {
           nodes.push({
             id: `${paper.id}-k2-interactive`,
             label: {
@@ -119,7 +130,7 @@ export default function LearnPage() {
               ms: "SPM 2024 K2 • Taip & Lukis Rajah",
             },
             kind: "k2",
-            questions: getPhysics2024K2QuizItems(),
+            questions: realK2Factory(),
           });
         } else if (paper.questions[0]) {
           const firstQ = paper.questions[0];
