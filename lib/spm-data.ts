@@ -1,4 +1,5 @@
 import type { LocalizedText } from "./i18n";
+import { getAllAddedChapters } from "./spm-all-chapters";
 import { EXTRA_CHAPTERS_BY_SUBJECT } from "./spm-extra-chapters";
 
 export type SubjectCategory = "main" | "elective";
@@ -1260,7 +1261,14 @@ const BASE_SPM_SUBJECTS: SpmSubject[] = [
 
 export const SPM_SUBJECTS: SpmSubject[] = BASE_SPM_SUBJECTS.map((sub) => {
   const extras = EXTRA_CHAPTERS_BY_SUBJECT[sub.id] ?? [];
-  const merged = [...sub.chapters, ...extras].sort((a, b) =>
+  const allAdded = getAllAddedChapters(sub.id);
+  const existingKeys = new Set(
+    [...sub.chapters, ...extras].map((c) => `${c.form}-${c.chapterNumber}`)
+  );
+  const uniqueAdded = allAdded.filter(
+    (c) => !existingKeys.has(`${c.form}-${c.chapterNumber}`)
+  );
+  const merged = [...sub.chapters, ...extras, ...uniqueAdded].sort((a, b) =>
     a.form !== b.form ? a.form - b.form : a.chapterNumber - b.chapterNumber
   );
   return { ...sub, chapters: merged };

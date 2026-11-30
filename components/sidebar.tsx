@@ -45,13 +45,13 @@ export const Sidebar = ({ className }: SidebarProps) => {
       )}
     >
       <Link href="/learn" prefetch>
-        <div className="flex items-center gap-x-3 pb-4 pl-3 pt-6">
+        <div className="flex items-center gap-x-3 pb-4 pl-2 pt-6">
           <Image
             src="/examku-logo.png"
             alt="Examku Octopus Logo"
-            height={40}
-            width={40}
-            className="rounded-xl"
+            height={48}
+            width={48}
+            className="rounded-xl object-contain"
           />
           <div>
             <h1 className="text-2xl font-extrabold tracking-wide text-green-600">

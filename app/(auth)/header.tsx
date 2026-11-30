@@ -20,9 +20,9 @@ export const Header = () => {
           <Image
             src="/examku-logo.png"
             alt="Examku Octopus Logo"
-            height={42}
-            width={42}
-            className="rounded-xl"
+            height={50}
+            width={50}
+            className="rounded-xl object-contain"
           />
           <h1 className="text-2xl font-extrabold tracking-wide text-green-600">
             Examku

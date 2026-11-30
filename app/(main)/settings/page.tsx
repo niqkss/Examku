@@ -7,7 +7,15 @@ import {
   SignOutButton,
   SignUpButton,
 } from "@clerk/nextjs";
-import { Languages, RotateCcw, Settings, Shield, UserCheck } from "lucide-react";
+import {
+  Languages,
+  Moon,
+  RotateCcw,
+  Settings,
+  Shield,
+  Sun,
+  UserCheck,
+} from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -16,8 +24,15 @@ import { t, UI_TEXT } from "@/lib/i18n";
 import { useExamkuStore } from "@/store/use-examku-store";
 
 export default function SettingsPage() {
-  const { lang, setLang, isGuest, enterGuestMode, resetLocalProgress } =
-    useExamkuStore();
+  const {
+    lang,
+    setLang,
+    theme,
+    setTheme,
+    isGuest,
+    enterGuestMode,
+    resetLocalProgress,
+  } = useExamkuStore();
 
   return (
     <div className="mx-auto max-w-[780px] space-y-6 px-4 pb-16">
@@ -62,6 +77,50 @@ export default function SettingsPage() {
           >
             🇲🇾 {t(UI_TEXT.settings.malayLabel, lang)}
           </Button>
+        </div>
+      </div>
+
+      {/* Appearance / Dark Mode */}
+      <div className="space-y-4 rounded-2xl border-2 bg-white p-6">
+        <div className="flex items-center gap-2 text-lg font-extrabold text-neutral-800">
+          {theme === "dark" ? (
+            <Moon className="h-5 w-5 text-indigo-500" />
+          ) : (
+            <Sun className="h-5 w-5 text-amber-500" />
+          )}
+          {lang === "ms" ? "Penampilan (Mod Gelap)" : "Appearance (Dark Mode)"}
+        </div>
+        <p className="text-sm text-neutral-500">
+          {lang === "ms"
+            ? "Mod Cerah ialah warna lalai seperti Duolingo. Aktifkan Mod Gelap untuk pembelajaran malam."
+            : "Light mode is the default Duolingo style. Turn on Dark mode for comfortable night study."}
+        </p>
+
+        <div className="flex items-center justify-between rounded-xl border-2 p-4">
+          <span className="text-sm font-bold text-neutral-700">
+            {lang === "ms" ? "Mod Gelap (Dark mode)" : "Dark mode"}
+          </span>
+
+          <select
+            value={theme}
+            onChange={(e) => {
+              const nextTheme = e.target.value as "light" | "dark";
+              setTheme(nextTheme);
+              toast.success(
+                nextTheme === "dark"
+                  ? "Dark mode ON"
+                  : "Dark mode OFF (Default Light)"
+              );
+            }}
+            className="rounded-xl border-2 bg-white px-4 py-2 text-sm font-extrabold text-neutral-700"
+          >
+            <option value="light">
+              {lang === "ms" ? "MATI (Lalai Cerah)" : "OFF (Default)"}
+            </option>
+            <option value="dark">
+              {lang === "ms" ? "HIDUP (Mod Gelap)" : "ON (Dark)"}
+            </option>
+          </select>
         </div>
       </div>
 

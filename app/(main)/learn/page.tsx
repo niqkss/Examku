@@ -272,23 +272,31 @@ export default function LearnPage() {
         {/* ================= SPM MODE: 5 PAST-YEAR SPM SECTION CARDS ================= */}
         {activeFormFilter === "all" && (
           <div className="space-y-5">
-            {visiblePastPapers.map((paper) => {
+            {visiblePastPapers.map((paper, idx) => {
               const drillRec = drillAttempts[paper.id];
               const pct = drillRec
                 ? Math.round((drillRec.correct / drillRec.total) * 100)
                 : 0;
               const isCompleted = pct === 100;
+              const isHighlight = idx === 0 && !isCompleted;
               const showQA = !!expandedPaperIds[paper.id];
 
               return (
                 <div
                   key={paper.id}
-                  className="overflow-hidden rounded-2xl border-2 border-slate-700 bg-[#131f24] p-5 text-white shadow-md"
+                  className={cn(
+                    "overflow-hidden rounded-2xl border-2 p-5 shadow-sm transition-colors",
+                    isHighlight
+                      ? "border-[#84d8ff] bg-[#ddf4ff] text-neutral-800 dark:border-sky-700 dark:bg-[#1b2b34] dark:text-white"
+                      : isCompleted
+                        ? "border-slate-200 bg-[#f7f7f7] text-neutral-800 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
+                        : "border-slate-200 bg-white text-neutral-800 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
+                  )}
                 >
                   <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
                     {/* Left Info + Progress + Action Button */}
                     <div className="flex-1 space-y-4">
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-400">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                         <span>SPM {paper.year}</span>
                         <span>•</span>
                         <button
@@ -299,7 +307,7 @@ export default function LearnPage() {
                               [paper.id]: !prev[paper.id],
                             }))
                           }
-                          className="inline-flex items-center gap-1 underline hover:text-sky-300"
+                          className="inline-flex items-center gap-1 underline hover:opacity-80"
                         >
                           {showQA ? (
                             <EyeOff className="h-3.5 w-3.5" />
@@ -311,38 +319,38 @@ export default function LearnPage() {
                       </div>
 
                       <div>
-                        <h2 className="text-2xl font-extrabold text-white">
+                        <h2 className="text-2xl font-extrabold">
                           {t(paper.title, lang)}
                         </h2>
-                        <p className="mt-1 text-xs text-slate-300">
+                        <p className="mt-1 text-xs text-neutral-600 dark:text-slate-300">
                           {t(paper.paperFocus, lang)}
                         </p>
                       </div>
 
                       {isCompleted ? (
-                        <div className="flex items-center gap-2 text-sm font-extrabold text-emerald-400">
+                        <div className="flex items-center gap-2 text-sm font-extrabold text-green-600 dark:text-emerald-400">
                           <CheckCircle2 className="h-5 w-5" />
                           {lang === "ms" ? "SELESAI! (100%)" : "COMPLETED! (100%)"}
                         </div>
                       ) : (
                         <div className="flex items-center gap-3">
-                          <div className="h-4 flex-1 overflow-hidden rounded-full bg-slate-700">
+                          <div className="h-4 flex-1 overflow-hidden rounded-full bg-white/80 dark:bg-slate-700">
                             <div
-                              className="h-full rounded-full bg-emerald-400 transition-all"
-                              style={{ width: `${Math.max(pct, 4)}%` }}
+                              className="h-full rounded-full bg-[#58cc02] transition-all"
+                              style={{ width: `${Math.max(pct, 5)}%` }}
                             />
                           </div>
-                          <span className="text-xs font-extrabold text-slate-300">
+                          <span className="text-xs font-extrabold text-neutral-600 dark:text-slate-300">
                             {pct}%
                           </span>
-                          <Trophy className="h-5 w-5 text-slate-400" />
+                          <Trophy className="h-5 w-5 text-green-600 dark:text-slate-400" />
                         </div>
                       )}
 
                       <div className="flex flex-wrap gap-3 pt-1">
                         <Button
                           size="lg"
-                          variant={isCompleted ? "primaryOutline" : "primary"}
+                          variant={isHighlight ? "primary" : "primaryOutline"}
                           className="w-full sm:w-auto sm:min-w-[220px]"
                           onClick={() => setActivePastPaper(paper)}
                         >
@@ -359,7 +367,7 @@ export default function LearnPage() {
 
                     {/* Right Speech Bubble + Original Octopus Mascot */}
                     <div className="flex flex-col items-center md:w-[220px]">
-                      <div className="relative mb-2 w-full rounded-xl border border-slate-600 bg-[#1c2d35] p-3 text-xs font-semibold text-slate-100">
+                      <div className="relative mb-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-xs font-semibold text-neutral-700 shadow-sm dark:border-slate-600 dark:bg-[#1c2d35] dark:text-slate-100">
                         <p className="line-clamp-2">
                           “{t(paper.samplePreview, lang)}”
                         </p>
@@ -367,17 +375,17 @@ export default function LearnPage() {
                       <Image
                         src="/octopus-study.png"
                         alt="Examku Octopus Mascot"
-                        width={92}
-                        height={92}
-                        className="object-contain drop-shadow-md"
+                        width={96}
+                        height={96}
+                        className="object-contain drop-shadow-sm"
                       />
                     </div>
                   </div>
 
                   {/* Expandable Exact SPM Questions & Answers Sheet */}
                   {showQA && (
-                    <div className="mt-5 space-y-3 border-t border-slate-700 pt-4">
-                      <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+                    <div className="mt-5 space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-green-700 dark:text-emerald-400">
                         {lang === "ms"
                           ? `Koleksi Soalan & Jawapan Rasmi SPM ${paper.year}`
                           : `Exact Questions & Answers — SPM ${paper.year}`}
@@ -387,19 +395,19 @@ export default function LearnPage() {
                         return (
                           <div
                             key={q.id}
-                            className="rounded-xl border border-slate-700 bg-[#1a2830] p-4 text-sm"
+                            className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-[#1a2830]"
                           >
-                            <p className="font-bold text-white">
+                            <p className="font-bold text-neutral-800 dark:text-white">
                               {qIdx + 1}. {t(q.question, lang)}
                             </p>
-                            <ul className="mt-2 grid gap-1 text-xs text-slate-300 sm:grid-cols-2">
+                            <ul className="mt-2 grid gap-1 text-xs text-neutral-600 dark:text-slate-300 sm:grid-cols-2">
                               {q.options.map((opt, oIdx) => (
                                 <li
                                   key={opt.id}
                                   className={cn(
                                     "rounded-md px-2 py-1",
                                     opt.correct &&
-                                      "bg-emerald-900/60 font-bold text-emerald-300"
+                                      "bg-green-100 font-bold text-green-800 dark:bg-emerald-900/60 dark:text-emerald-300"
                                   )}
                                 >
                                   {String.fromCharCode(65 + oIdx)}.{" "}
@@ -408,7 +416,7 @@ export default function LearnPage() {
                                 </li>
                               ))}
                             </ul>
-                            <p className="mt-2 text-xs text-amber-300">
+                            <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
                               <strong>
                                 {lang === "ms" ? "Jawapan:" : "Answer:"}
                               </strong>{" "}
@@ -429,7 +437,7 @@ export default function LearnPage() {
         {/* ================= FORM 4 / FORM 5 MODE: CHAPTER SECTION CARDS ================= */}
         {(activeFormFilter === 4 || activeFormFilter === 5) && (
           <div className="space-y-5">
-            {formChapters.map((chapter) => {
+            {formChapters.map((chapter, idx) => {
               const allLessonsDone =
                 chapter.lessons.length > 0 &&
                 chapter.lessons.every((l) => completedSet.has(l.id));
@@ -439,6 +447,7 @@ export default function LearnPage() {
                 : chAttempt && chAttempt.total > 0
                   ? Math.round((chAttempt.correct / chAttempt.total) * 100)
                   : 0;
+              const isHighlight = idx === 0 && !allLessonsDone;
 
               const firstLesson = chapter.lessons[0];
               const sampleQ = firstLesson?.questions[0];
@@ -447,12 +456,19 @@ export default function LearnPage() {
               return (
                 <div
                   key={chapter.id}
-                  className="overflow-hidden rounded-2xl border-2 border-slate-700 bg-[#131f24] p-5 text-white shadow-md"
+                  className={cn(
+                    "overflow-hidden rounded-2xl border-2 p-5 shadow-sm transition-colors",
+                    isHighlight
+                      ? "border-[#84d8ff] bg-[#ddf4ff] text-neutral-800 dark:border-sky-700 dark:bg-[#1b2b34] dark:text-white"
+                      : allLessonsDone
+                        ? "border-slate-200 bg-[#f7f7f7] text-neutral-800 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
+                        : "border-slate-200 bg-white text-neutral-800 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
+                  )}
                 >
                   <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
                     {/* Left Column */}
                     <div className="flex-1 space-y-4">
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-400">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                         <span>
                           {chapter.form === 4
                             ? lang === "ms"
@@ -471,7 +487,7 @@ export default function LearnPage() {
                               [chapter.id]: !prev[chapter.id],
                             }))
                           }
-                          className="inline-flex items-center gap-1 underline hover:text-sky-300"
+                          className="inline-flex items-center gap-1 underline hover:opacity-80"
                         >
                           <BookOpen className="h-3.5 w-3.5" />
                           {showQuestions
@@ -485,31 +501,31 @@ export default function LearnPage() {
                       </div>
 
                       <div>
-                        <h2 className="text-2xl font-extrabold text-white">
+                        <h2 className="text-2xl font-extrabold">
                           {t(chapter.title, lang)}
                         </h2>
-                        <p className="mt-1 text-xs text-slate-300">
+                        <p className="mt-1 text-xs text-neutral-600 dark:text-slate-300">
                           {t(chapter.description, lang)}
                         </p>
                       </div>
 
                       {allLessonsDone ? (
-                        <div className="flex items-center gap-2 text-sm font-extrabold text-emerald-400">
+                        <div className="flex items-center gap-2 text-sm font-extrabold text-green-600 dark:text-emerald-400">
                           <CheckCircle2 className="h-5 w-5" />
                           {lang === "ms" ? "BAB SELESAI!" : "COMPLETED!"}
                         </div>
                       ) : (
                         <div className="flex items-center gap-3">
-                          <div className="h-4 flex-1 overflow-hidden rounded-full bg-slate-700">
+                          <div className="h-4 flex-1 overflow-hidden rounded-full bg-white/80 dark:bg-slate-700">
                             <div
-                              className="h-full rounded-full bg-emerald-400 transition-all"
-                              style={{ width: `${Math.max(pct, 4)}%` }}
+                              className="h-full rounded-full bg-[#58cc02] transition-all"
+                              style={{ width: `${Math.max(pct, 5)}%` }}
                             />
                           </div>
-                          <span className="text-xs font-extrabold text-slate-300">
+                          <span className="text-xs font-extrabold text-neutral-600 dark:text-slate-300">
                             {pct}%
                           </span>
-                          <Trophy className="h-5 w-5 text-slate-400" />
+                          <Trophy className="h-5 w-5 text-green-600 dark:text-slate-400" />
                         </div>
                       )}
 
@@ -517,7 +533,7 @@ export default function LearnPage() {
                         <div className="pt-1">
                           <Button
                             size="lg"
-                            variant={allLessonsDone ? "primaryOutline" : "primary"}
+                            variant={isHighlight ? "primary" : "primaryOutline"}
                             className="w-full sm:w-auto sm:min-w-[230px]"
                             asChild
                           >
@@ -538,7 +554,7 @@ export default function LearnPage() {
                     {/* Right Column: Speech Bubble + Octopus Mascot */}
                     <div className="flex flex-col items-center md:w-[220px]">
                       {sampleQ && (
-                        <div className="mb-2 w-full rounded-xl border border-slate-600 bg-[#1c2d35] p-3 text-xs font-semibold text-slate-100">
+                        <div className="mb-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-xs font-semibold text-neutral-700 shadow-sm dark:border-slate-600 dark:bg-[#1c2d35] dark:text-slate-100">
                           <p className="line-clamp-2">
                             “{t(sampleQ.question, lang)}”
                           </p>
@@ -547,28 +563,28 @@ export default function LearnPage() {
                       <Image
                         src="/octopus-study.png"
                         alt="Examku Octopus Mascot"
-                        width={92}
-                        height={92}
-                        className="object-contain drop-shadow-md"
+                        width={96}
+                        height={96}
+                        className="object-contain drop-shadow-sm"
                       />
                     </div>
                   </div>
 
                   {/* Expandable One-by-One Chapter Questions Preview */}
                   {showQuestions && (
-                    <div className="mt-5 space-y-2 border-t border-slate-700 pt-4">
+                    <div className="mt-5 space-y-2 border-t border-slate-200 pt-4 dark:border-slate-700">
                       {chapter.lessons.flatMap((l) =>
                         l.questions.map((q, qIdx) => {
                           const correctOpt = q.options.find((o) => o.correct);
                           return (
                             <div
                               key={q.id}
-                              className="rounded-xl border border-slate-700 bg-[#1a2830] p-3 text-xs"
+                              className="rounded-xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-700 dark:bg-[#1a2830]"
                             >
-                              <p className="font-bold text-white">
+                              <p className="font-bold text-neutral-800 dark:text-white">
                                 Q{qIdx + 1}: {t(q.question, lang)}
                               </p>
-                              <p className="mt-1 text-emerald-400">
+                              <p className="mt-1 text-green-700 dark:text-emerald-400">
                                 ✓ {correctOpt ? t(correctOpt.text, lang) : ""}
                               </p>
                             </div>

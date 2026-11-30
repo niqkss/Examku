@@ -24,6 +24,7 @@ export type CustomSchoolPaper = {
 
 type ExamkuState = {
   lang: Language;
+  theme: "light" | "dark";
   isGuest: boolean;
   activeSubjectId: string;
   activeFormFilter: "all" | 4 | 5;
@@ -35,6 +36,7 @@ type ExamkuState = {
   customPapers: CustomSchoolPaper[];
 
   setLang: (lang: Language) => void;
+  setTheme: (theme: "light" | "dark") => void;
   enterGuestMode: () => void;
   exitGuestMode: () => void;
   setActiveSubject: (subjectId: string) => void;
@@ -69,6 +71,7 @@ export const useExamkuStore = create<ExamkuState>()(
   persist(
     (set, get) => ({
       lang: "en",
+      theme: "light",
       isGuest: false,
       activeSubjectId: "sejarah",
       activeFormFilter: "all",
@@ -82,6 +85,10 @@ export const useExamkuStore = create<ExamkuState>()(
       setLang: (lang) => {
         setCookieSafe("examku_lang", lang);
         set({ lang });
+      },
+
+      setTheme: (theme) => {
+        set({ theme });
       },
 
       enterGuestMode: () => {
