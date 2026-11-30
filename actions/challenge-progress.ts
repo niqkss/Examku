@@ -8,8 +8,12 @@ import { MAX_HEARTS } from "@/constants";
 import db from "@/db/drizzle";
 import { getUserProgress, getUserSubscription } from "@/db/queries";
 import { challengeProgress, challenges, userProgress } from "@/db/schema";
+import { parsePositiveInt } from "@/lib/security";
 
 export const upsertChallengeProgress = async (challengeId: number) => {
+  const validChallengeId = parsePositiveInt(challengeId);
+  if (!validChallengeId) throw new Error("Invalid challenge ID.");
+
   const { userId } = await auth();
 
   if (!userId) throw new Error("Unauthorized.");
@@ -20,7 +24,7 @@ export const upsertChallengeProgress = async (challengeId: number) => {
   if (!currentUserProgress) throw new Error("User progress not found.");
 
   const challenge = await db.query.challenges.findFirst({
-    where: eq(challenges.id, challengeId),
+    where: eq(challenges.id, validChallengeId),
   });
 
   if (!challenge) throw new Error("Challenge not found.");

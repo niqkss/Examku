@@ -1,42 +1,31 @@
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
+"use client";
 
-import { getLesson, getUserProgress, getUserSubscription } from "@/db/queries";
+import { SpmQuizRunner } from "@/components/spm-quiz-runner";
+import { getSubjectById } from "@/lib/spm-data";
+import { useExamkuStore } from "@/store/use-examku-store";
 
-import { Quiz } from "./quiz";
+export default function LessonDefaultPage() {
+  const { activeSubjectId, completedLessonIds } = useExamkuStore();
+  const subject = getSubjectById(activeSubjectId);
 
-const LessonPage = async () => {
-  await auth.protect();
+  const nextChapter =
+    subject.chapters.find((ch) =>
+      ch.lessons.some((l) => !completedLessonIds.includes(l.id))
+    ) ?? subject.chapters[0];
 
-  const lessonData = getLesson();
-  const userProgressData = getUserProgress();
-  const userSubscriptionData = getUserSubscription();
-
-  const [lesson, userProgress, userSubscription] = await Promise.all([
-    lessonData,
-    userProgressData,
-    userSubscriptionData,
-  ]);
-
-  if (!lesson || !userProgress) return redirect("/learn");
-
-  const totalChallenges = lesson.challenges.length;
-  const completedChallenges = lesson.challenges.filter(
-    (challenge) => challenge.completed
-  ).length;
-
-  const initialPercentage =
-    totalChallenges === 0 ? 0 : (completedChallenges / totalChallenges) * 100;
+  const nextLesson =
+    nextChapter.lessons.find((l) => !completedLessonIds.includes(l.id)) ??
+    nextChapter.lessons[0];
 
   return (
-    <Quiz
-      initialLessonId={lesson.id}
-      initialLessonChallenges={lesson.challenges}
-      initialHearts={userProgress.hearts}
-      initialPercentage={initialPercentage}
-      userSubscription={userSubscription}
+    <SpmQuizRunner
+      title={nextLesson.title}
+      subjectId={subject.id}
+      chapterId={nextChapter.id}
+      form={nextChapter.form}
+      lessonId={nextLesson.id}
+      questions={nextLesson.questions}
+      backHref="/learn"
     />
   );
-};
-
-export default LessonPage;
+}

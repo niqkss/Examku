@@ -1,84 +1,78 @@
 "use client";
-import { useState } from "react";
 
 import {
   ClerkLoaded,
   ClerkLoading,
-  SignInButton,
   Show,
+  SignInButton,
   UserButton,
-  useAuth,
 } from "@clerk/nextjs";
-import { Loader } from "lucide-react";
+import { Loader, UserCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import Banner from "@/components/banner";
+import { LangToggle } from "@/components/lang-toggle";
 import { Button } from "@/components/ui/button";
-import { links } from "@/config";
-import { cn } from "@/lib/utils";
+import { t, UI_TEXT } from "@/lib/i18n";
+import { useExamkuStore } from "@/store/use-examku-store";
 
 export const Header = () => {
-  const { isSignedIn } = useAuth();
-  const [hideBanner, setHideBanner] = useState(true);
+  const router = useRouter();
+  const { lang, enterGuestMode } = useExamkuStore();
+
+  const handleGuest = () => {
+    enterGuestMode();
+    router.push("/courses");
+  };
 
   return (
-    <>
-      <Banner hide={hideBanner} setHide={setHideBanner} />
-
-      <header
-        className={cn(
-          "h-20 w-full border-b-2 border-slate-200 px-4",
-          !hideBanner ? "mt-20 sm:mt-16 lg:mt-10" : "mt-0"
-        )}
-      >
-        <div className="mx-auto flex h-full items-center justify-between lg:max-w-screen-lg">
-          <Link
-            href="/"
-            prefetch
-            className="flex items-center gap-x-3 pb-7 pl-4 pt-8"
-          >
-            <Image src="/mascot.svg" alt="Mascot" height={40} width={40} />
-
+    <header className="h-20 w-full border-b-2 border-slate-200 px-4">
+      <div className="mx-auto flex h-full items-center justify-between lg:max-w-screen-lg">
+        <Link
+          href="/"
+          prefetch
+          className="flex items-center gap-x-3 pb-7 pl-2 pt-8"
+        >
+          <Image src="/mascot.svg" alt="Examku" height={40} width={40} />
+          <div>
             <h1 className="text-2xl font-extrabold tracking-wide text-green-600">
-              Lingo
+              Examku
             </h1>
-          </Link>
-
-          <div className="flex gap-x-3">
-            <ClerkLoading>
-              <Loader className="h-5 w-5 animate-spin text-muted-foreground" />
-            </ClerkLoading>
-            <ClerkLoaded>
-              <Show when="signed-in">
-                <UserButton />
-              </Show>
-
-              <Show when="signed-out">
-                <SignInButton mode="modal">
-                  <Button size="lg" variant="ghost">
-                    Login
-                  </Button>
-                </SignInButton>
-              </Show>
-
-              <Link
-                href={links.sourceCode}
-                target="_blank"
-                rel="noreferrer noopener"
-                className={isSignedIn ? "pt-1.5" : "pt-3"}
-              >
-                <Image
-                  src="/github.svg"
-                  alt="Source Code"
-                  height={20}
-                  width={20}
-                />
-              </Link>
-            </ClerkLoaded>
           </div>
+        </Link>
+
+        <div className="flex items-center gap-x-2 sm:gap-x-3">
+          <LangToggle compact />
+
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={handleGuest}
+            className="hidden gap-1.5 text-amber-700 hover:bg-amber-50 sm:inline-flex"
+          >
+            <UserCheck className="h-4 w-4" />
+            {t(UI_TEXT.auth.guestMode, lang)}
+          </Button>
+
+          <ClerkLoading>
+            <Loader className="h-5 w-5 animate-spin text-muted-foreground" />
+          </ClerkLoading>
+          <ClerkLoaded>
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
+
+            <Show when="signed-out">
+              <SignInButton mode="modal">
+                <Button size="lg" variant="ghost">
+                  {t(UI_TEXT.auth.login, lang)}
+                </Button>
+              </SignInButton>
+            </Show>
+          </ClerkLoaded>
         </div>
-      </header>
-    </>
+      </div>
+    </header>
   );
 };

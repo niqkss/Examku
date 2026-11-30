@@ -13,14 +13,18 @@ import {
   getUserSubscription,
 } from "@/db/queries";
 import { challengeProgress, challenges, userProgress } from "@/db/schema";
+import { parsePositiveInt } from "@/lib/security";
 
 export const upsertUserProgress = async (courseId: number) => {
+  const validCourseId = parsePositiveInt(courseId);
+  if (!validCourseId) throw new Error("Invalid course ID.");
+
   const { userId } = await auth();
   const user = await currentUser();
 
   if (!userId || !user) throw new Error("Unauthorized.");
 
-  const course = await getCourseById(courseId);
+  const course = await getCourseById(validCourseId);
 
   if (!course) throw new Error("Course not found.");
 
@@ -57,6 +61,9 @@ export const upsertUserProgress = async (courseId: number) => {
 };
 
 export const reduceHearts = async (challengeId: number) => {
+  const validChallengeId = parsePositiveInt(challengeId);
+  if (!validChallengeId) throw new Error("Invalid challenge ID.");
+
   const { userId } = await auth();
 
   if (!userId) throw new Error("Unauthorized.");
@@ -65,7 +72,7 @@ export const reduceHearts = async (challengeId: number) => {
   const userSubscription = await getUserSubscription();
 
   const challenge = await db.query.challenges.findFirst({
-    where: eq(challenges.id, challengeId),
+    where: eq(challenges.id, validChallengeId),
   });
 
   if (!challenge) throw new Error("Challenge not found.");

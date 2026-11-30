@@ -1,50 +1,43 @@
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
+"use client";
 
-import { getLesson, getUserProgress, getUserSubscription } from "@/db/queries";
+import { use } from "react";
 
-import { Quiz } from "../quiz";
+import Link from "next/link";
+
+import { SpmQuizRunner } from "@/components/spm-quiz-runner";
+import { Button } from "@/components/ui/button";
+import { getLessonById } from "@/lib/spm-data";
 
 type LessonIdPageProps = {
-  params: Promise<{
-    lessonId: string;
-  }>;
+  params: Promise<{ lessonId: string }>;
 };
 
-const LessonIdPage = async ({ params }: LessonIdPageProps) => {
-  await auth.protect();
+export default function LessonIdPage({ params }: LessonIdPageProps) {
+  const { lessonId } = use(params);
+  const found = getLessonById(lessonId);
 
-  const { lessonId } = await params;
-
-  const lessonData = getLesson(Number(lessonId));
-  const userProgressData = getUserProgress();
-  const userSubscriptionData = getUserSubscription();
-
-  const [lesson, userProgress, userSubscription] = await Promise.all([
-    lessonData,
-    userProgressData,
-    userSubscriptionData,
-  ]);
-
-  if (!lesson || !userProgress) return redirect("/learn");
-
-  const totalChallenges = lesson.challenges.length;
-  const completedChallenges = lesson.challenges.filter(
-    (challenge) => challenge.completed
-  ).length;
-
-  const initialPercentage =
-    totalChallenges === 0 ? 0 : (completedChallenges / totalChallenges) * 100;
+  if (!found) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
+        <h1 className="text-2xl font-bold text-neutral-800">
+          Lesson not found
+        </h1>
+        <Button asChild variant="secondary">
+          <Link href="/learn">Back to Learn</Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <Quiz
-      initialLessonId={lesson.id}
-      initialLessonChallenges={lesson.challenges}
-      initialHearts={userProgress.hearts}
-      initialPercentage={initialPercentage}
-      userSubscription={userSubscription}
+    <SpmQuizRunner
+      title={found.lesson.title}
+      subjectId={found.subject.id}
+      chapterId={found.chapter.id}
+      form={found.chapter.form}
+      lessonId={found.lesson.id}
+      questions={found.lesson.questions}
+      backHref="/learn"
     />
   );
-};
-
-export default LessonIdPage;
+}

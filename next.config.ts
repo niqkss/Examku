@@ -5,23 +5,27 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   headers: async () => [
     {
-      source: "/api/(.*)",
+      source: "/(.*)",
       headers: [
         {
-          key: "Access-Control-Allow-Origin",
-          value: "*",
+          key: "X-Frame-Options",
+          value: "DENY",
         },
         {
-          key: "Access-Control-Allow-Methods",
-          value: "GET, POST, PUT, DELETE, OPTIONS",
+          key: "X-Content-Type-Options",
+          value: "nosniff",
         },
         {
-          key: "Access-Control-Allow-Headers",
-          value: "Content-Type, Authorization",
+          key: "Referrer-Policy",
+          value: "strict-origin-when-cross-origin",
         },
         {
-          key: "Content-Range",
-          value: "bytes : 0-9/*",
+          key: "Permissions-Policy",
+          value: "camera=(self), microphone=(), geolocation=()",
+        },
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=31536000; includeSubDomains",
         },
       ],
     },

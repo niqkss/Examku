@@ -8,26 +8,29 @@ import { userSubscription } from "@/db/schema";
 import { stripe } from "@/lib/stripe";
 
 export async function POST(req: NextRequest) {
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    return new NextResponse("Webhook configuration missing.", { status: 500 });
+  }
+
   const body = await req.text();
-  const signature = (await headers()).get("Stripe-Signature") as string;
+  const signature = (await headers()).get("Stripe-Signature");
+  if (!signature) {
+    return new NextResponse("Missing Stripe signature.", { status: 400 });
+  }
 
   let event: Stripe.Event;
 
   try {
-    event = stripe.webhooks.constructEvent(
-      body,
-      signature,
-      process.env.STRIPE_WEBHOOK_SECRET
-    );
-  } catch (error: unknown) {
-    return new NextResponse(`Webhook error ${JSON.stringify(error)}`, {
+    event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+  } catch {
+    return new NextResponse("Webhook signature verification failed.", {
       status: 400,
     });
   }
 
   const session = event.data.object as Stripe.Checkout.Session;
 
-  // user subscription completed
   if (event.type === "checkout.session.completed") {
     const subscription = await stripe.subscriptions.retrieve(
       session.subscription as string
@@ -43,11 +46,10 @@ export async function POST(req: NextRequest) {
       stripePriceId: subscription.items.data[0].price.id,
       stripeCurrentPeriodEnd: new Date(
         subscription.items.data[0].current_period_end * 1000
-      ), // in ms
+      ),
     });
   }
 
-  // renew user subscription
   if (event.type === "invoice.payment_succeeded") {
     const subscription = await stripe.subscriptions.retrieve(
       session.subscription as string
@@ -58,7 +60,7 @@ export async function POST(req: NextRequest) {
       .set({
         stripePriceId: subscription.items.data[0].price.id,
         stripeCurrentPeriodEnd: new Date(
-          subscription.items.data[0].current_period_end * 1000 // in ms
+          subscription.items.data[0].current_period_end * 1000
         ),
       })
       .where(eq(userSubscription.stripeSubscriptionId, subscription.id));

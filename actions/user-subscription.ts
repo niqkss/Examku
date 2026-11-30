@@ -37,8 +37,8 @@ export const createStripeUrl = async () => {
         price_data: {
           currency: "USD",
           product_data: {
-            name: "Lingo Pro",
-            description: "Unlimited hearts.",
+            name: "Examku Pro",
+            description: "Unlimited hearts & SPM analytics.",
           },
           unit_amount: 2000, // $20.00 USD
           recurring: {
