@@ -221,9 +221,7 @@ export const QuestionVisual = ({
   // Default Duolingo-style Octopus Mascot Visual Card for every question!
   const subjectLabelMap: Record<string, string> = {
     sejarah: lang === "ms" ? "🏛️ Sejarah" : "🏛️ History",
-    sains: lang === "ms" ? "🔬 Sains" : "🔬 Science",
     matematik: lang === "ms" ? "📐 Matematik" : "📐 Mathematics",
-    "pendidikan-islam": lang === "ms" ? "🕌 Pend. Islam" : "🕌 Islamic Ed.",
     physics: lang === "ms" ? "⚡ Fizik" : "⚡ Physics",
     chemistry: lang === "ms" ? "🧪 Kimia" : "🧪 Chemistry",
     biology: lang === "ms" ? "🧬 Biologi" : "🧬 Biology",

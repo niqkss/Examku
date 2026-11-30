@@ -69,36 +69,6 @@ export const SPM_PATTERNS_BY_SUBJECT: Record<string, YearlyPatternTopic[]> = {
       },
     },
   ],
-  sains: [
-    {
-      topicId: "sci-pat-1",
-      form: 4,
-      topicName: {
-        en: "Genetics: Mitosis, Meiosis & Inheritance",
-        ms: "Genetik: Mitosis, Meiosis & Pewarisan",
-      },
-      yearsAppeared: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
-      paperSection: { en: "Paper 2 Section B", ms: "Kertas 2 Bahagian B" },
-      repeatedPatternNote: {
-        en: "100% recurring diagram question comparing Mitosis/Meiosis or predicting offspring ratio.",
-        ms: "Soalan rajah berulang 100%: membandingkan Mitosis/Meiosis atau meramal nisbah anak.",
-      },
-    },
-    {
-      topicId: "sci-pat-2",
-      form: 5,
-      topicName: {
-        en: "Rate of Reaction Experiments",
-        ms: "Eksperimen Kadar Tindak Balas",
-      },
-      yearsAppeared: [2019, 2021, 2022, 2023, 2024, 2025],
-      paperSection: { en: "Paper 2 Section A (Experiment)", ms: "Kertas 2 Bahagian A (Eksperimen)" },
-      repeatedPatternNote: {
-        en: "6/7 years Section A hypothesis/variables question on size of reactant, temperature, or concentration.",
-        ms: "Corak 6/7 tahun Bahagian A (hipotesis & pemboleh ubah) melibatkan saiz bahan, suhu atau kepekatan.",
-      },
-    },
-  ],
   matematik: [
     {
       topicId: "math-pat-1",
@@ -126,36 +96,6 @@ export const SPM_PATTERNS_BY_SUBJECT: Record<string, YearlyPatternTopic[]> = {
       repeatedPatternNote: {
         en: "100% yearly pattern: 2 marks for finding k (no inverse) + 4 marks solving simultaneous equations via inverse matrix.",
         ms: "Corak tetap setiap tahun: cari nilai k (tiada songsang) + selesai persamaan linear serentak.",
-      },
-    },
-  ],
-  "pendidikan-islam": [
-    {
-      topicId: "pi-pat-1",
-      form: 4,
-      topicName: {
-        en: "Fekah: Hajj, Umrah & Types of Dam",
-        ms: "Fekah: Ibadat Haji, Umrah & Jenis Dam",
-      },
-      yearsAppeared: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
-      paperSection: { en: "Paper 1 (Fekah)", ms: "Kertas 1 (Fekah)" },
-      repeatedPatternNote: {
-        en: "Appears every year: differentiating Rukun vs Wajib Haji and situational KBAT on Dam.",
-        ms: "Keluar setiap tahun: perbezaan Rukun dan Wajib Haji serta situasi KBAT mengenai Dam.",
-      },
-    },
-    {
-      topicId: "pi-pat-2",
-      form: 5,
-      topicName: {
-        en: "Sirah: Abbasid & Uthmaniyah Golden Era",
-        ms: "Sirah: Kegemilangan Kerajaan Abbasiyah & Uthmaniyah",
-      },
-      yearsAppeared: [2020, 2021, 2022, 2023, 2024, 2025],
-      paperSection: { en: "Paper 1 (Sirah & Tamadun)", ms: "Kertas 1 (Sirah & Tamadun)" },
-      repeatedPatternNote: {
-        en: "6/7 years pattern: lessons (iktibar) from leadership & contributions to science/knowledge.",
-        ms: "Corak 6/7 tahun: iktibar kepimpinan dan sumbangan dalam bidang keilmuan.",
       },
     },
   ],
@@ -327,47 +267,6 @@ export const SPM_PREDICTIONS: SpmPredictionQuestion[] = [
     },
   },
   {
-    id: "pred-sci-1",
-    subjectId: "sains",
-    form: 5,
-    probabilityPct: 91,
-    patternBasis: {
-      en: "Appeared in SPM 2020, 2022, 2024 & MRSM Trial 2025",
-      ms: "Keluar dalam SPM 2020, 2022, 2024 & Percubaan MRSM 2025",
-    },
-    paperType: "Kertas 2 Bahagian A",
-    question: {
-      en: "When temperature of sodium thiosulphate solution increases from 30°C to 50°C, what happens to the time taken for the 'X' mark to disappear?",
-      ms: "Apabila suhu larutan natrium tiosulfat meningkat dari 30°C ke 50°C, apakah yang berlaku kepada masa untuk tanda 'X' hilang?",
-    },
-    options: [
-      {
-        id: "a",
-        text: { en: "Time decreases because rate of reaction increases", ms: "Masa berkurang kerana kadar tindak balas meningkat" },
-        correct: true,
-      },
-      {
-        id: "b",
-        text: { en: "Time increases because particles move slower", ms: "Masa bertambah kerana zarah bergerak perlahan" },
-        correct: false,
-      },
-      {
-        id: "c",
-        text: { en: "Time remains constant", ms: "Masa tidak berubah" },
-        correct: false,
-      },
-      {
-        id: "d",
-        text: { en: "No sulfur precipitate forms", ms: "Tiada mendakan sulfur terbentuk" },
-        correct: false,
-      },
-    ],
-    markingScheme: {
-      en: "Higher temperature → higher kinetic energy → faster particle movement → higher frequency of effective collisions → shorter time.",
-      ms: "Suhu tinggi → tenaga kinetik zarah meningkat → frekuensi perlanggaran berkesan bertambah → masa diambil lebih singkat.",
-    },
-  },
-  {
     id: "pred-math-1",
     subjectId: "matematik",
     form: 4,
@@ -390,47 +289,6 @@ export const SPM_PREDICTIONS: SpmPredictionQuestion[] = [
     markingScheme: {
       en: "1101₂ = 13₁₀ and 111₂ = 7₁₀. Sum = 20₁₀ = 16 + 4 = 10100₂.",
       ms: "1101₂ = 13₁₀ dan 111₂ = 7₁₀. Jumlah = 20₁₀ = 10100₂.",
-    },
-  },
-  {
-    id: "pred-pi-1",
-    subjectId: "pendidikan-islam",
-    form: 4,
-    probabilityPct: 89,
-    patternBasis: {
-      en: "Repeated in SPM 2021, 2023 & MRSM Trial 2024/2025",
-      ms: "Berulang dalam SPM 2021, 2023 & Percubaan MRSM 2024/2025",
-    },
-    paperType: "Kertas 1 (Fekah)",
-    question: {
-      en: "Ahmad enters Ihram at Miqat without throwing Jamrah Aqabah. Is his Hajj valid?",
-      ms: "Ahmad berniat Ihram di Miqat tetapi tidak melontar Jamrah Aqabah. Adakah hajinya sah?",
-    },
-    options: [
-      {
-        id: "a",
-        text: { en: "Valid, provided he pays Dam", ms: "Sah, tetapi wajib membayar Dam kerana melanggar Wajib Haji" },
-        correct: true,
-      },
-      {
-        id: "b",
-        text: { en: "Invalid and must repeat next year", ms: "Tidak sah dan wajib diulang tahun hadapan" },
-        correct: false,
-      },
-      {
-        id: "c",
-        text: { en: "Valid with no Dam required", ms: "Sah tanpa dikenakan Dam" },
-        correct: false,
-      },
-      {
-        id: "d",
-        text: { en: "Automatically becomes Umrah", ms: "Bertukar menjadi Umrah secara automatik" },
-        correct: false,
-      },
-    ],
-    markingScheme: {
-      en: "Melontar Jamrah is Wajib Haji (not Rukun). Leaving Wajib Haji does not invalidate Hajj, but requires Dam.",
-      ms: "Melontar Jamrah ialah Wajib Haji. Haji tetap sah tetapi berdosa jika sengaja dan wajib membayar Dam.",
     },
   },
   {

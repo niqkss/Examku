@@ -3,11 +3,16 @@ import {
   ADDMATHS_2024_K1_QUESTIONS,
   ADDMATHS_2024_K2_SECTIONS,
 } from "./spm-addmaths-2024";
+import { BIOLOGY_2024_K1_QUESTIONS } from "./spm-biology-2024";
 import {
   CHEMISTRY_2024_K1_QUESTIONS,
   CHEMISTRY_2024_K2_SECTIONS,
 } from "./spm-chemistry-2024";
 import type { SpmQuestion } from "./spm-data";
+import {
+  MATEMATIK_2024_K1_QUESTIONS,
+  MATEMATIK_2024_K2_SECTIONS,
+} from "./spm-matematik-2024";
 import {
   PHYSICS_2024_K1_QUESTIONS,
   PHYSICS_2024_K2_SECTIONS,
@@ -345,9 +350,7 @@ export const PAST_YEAR_SPM_PAPERS: PastYearSpmPaper[] = [
 // Generate structured 5-year papers (2021-2025) for remaining 7 subjects cleanly
 const OTHER_SUBJECT_PAST_PAPERS: Omit<PastYearSpmPaper, "id">[] = (
   [
-    "sains",
     "matematik",
-    "pendidikan-islam",
     "physics",
     "chemistry",
     "biology",
@@ -366,63 +369,6 @@ const OTHER_SUBJECT_PAST_PAPERS: Omit<PastYearSpmPaper, "id">[] = (
         preview: LocalizedText;
       }
     > = {
-      sains: {
-        code: "1511",
-        nameEn: "Science",
-        nameMs: "Sains",
-        focus: {
-          en: `SPM ${year}: Genetics, Rate of Reaction, Carbon Compounds & Green Tech`,
-          ms: `SPM ${year}: Genetik, Kadar Tindak Balas, Sebatian Karbon & Teknologi Hijau`,
-        },
-        preview: {
-          en: "Mengapakah mangkin meningkatkan kadar tindak balas?",
-          ms: "Mengapakah mangkin meningkatkan kadar tindak balas?",
-        },
-        q: [
-          {
-            id: `spm-sci-${year}-1`,
-            type: "SELECT",
-            yearTag: `SPM ${year}`,
-            question: {
-              en: `[SPM ${year}] How does adding a positive catalyst speed up a chemical reaction?`,
-              ms: `[SPM ${year}] Bagaimanakah penambahan mangkin positif mempercepatkan tindak balas kimia?`,
-            },
-            options: [
-              {
-                id: "a",
-                text: { en: "Provides an alternative pathway with lower activation energy", ms: "Menyediakan laluan alternatif dengan tenaga pengaktifan lebih rendah" },
-                correct: true,
-              },
-              { id: "b", text: { en: "Increases product mass indefinitely", ms: "Menambahkan jisim hasil tindak balas" }, correct: false },
-              { id: "c", text: { en: "Reduces reactant temperature", ms: "Menurunkan suhu bahan tindak balas" }, correct: false },
-              { id: "d", text: { en: "Increases activation energy", ms: "Meningkatkan tenaga pengaktifan" }, correct: false },
-            ],
-            explanation: {
-              en: "A catalyst lowers activation energy so a greater fraction of colliding particles overcome the energy barrier.",
-              ms: "Mangkin merendahkan tenaga pengaktifan supaya lebih banyak perlanggaran menghasilkan tindak balas berkesan.",
-            },
-          },
-          {
-            id: `spm-sci-${year}-2`,
-            type: "KBAT",
-            yearTag: `SPM ${year}`,
-            question: {
-              en: `[SPM ${year}] Which microorganism is used in making bread dough rise through anaerobic respiration?`,
-              ms: `[SPM ${year}] Mikroorganisma manakah digunakan untuk menaikkan adunan roti melalui respirasi anaerob?`,
-            },
-            options: [
-              { id: "a", text: { en: "Yeast (Yis)", ms: "Yis" }, correct: true },
-              { id: "b", text: { en: "Virus", ms: "Virus" }, correct: false },
-              { id: "c", text: { en: "Amoeba", ms: "Amoeba" }, correct: false },
-              { id: "d", text: { en: "Plasmodium", ms: "Plasmodium" }, correct: false },
-            ],
-            explanation: {
-              en: "Yeast ferments sugar to release carbon dioxide gas bubbles that make bread dough rise.",
-              ms: "Yis menapai gula dan membebaskan gas karbon dioksida yang menaikkan adunan roti.",
-            },
-          },
-        ],
-      },
       matematik: {
         code: "1449",
         nameEn: "Mathematics",
@@ -472,40 +418,6 @@ const OTHER_SUBJECT_PAST_PAPERS: Omit<PastYearSpmPaper, "id">[] = (
             explanation: {
               en: "On a speed-time graph, area under the graph = distance, while gradient = acceleration.",
               ms: "Luas di bawah graf laju-masa mewakili jarak, manakala kecerunan mewakili kadar perubahan laju (pecutan).",
-            },
-          },
-        ],
-      },
-      "pendidikan-islam": {
-        code: "1223",
-        nameEn: "Pendidikan Islam",
-        nameMs: "Pendidikan Islam",
-        focus: {
-          en: `SPM ${year}: Al-Quran, Akidah, Fekah Haji & Muamalat, Sirah & Akhlak`,
-          ms: `SPM ${year}: Al-Quran, Akidah, Fekah Haji & Muamalat, Sirah & Akhlak`,
-        },
-        preview: {
-          en: "Beza antara Rukun Haji dengan Wajib Haji.",
-          ms: "Beza antara Rukun Haji dengan Wajib Haji.",
-        },
-        q: [
-          {
-            id: `spm-pi-${year}-1`,
-            type: "SELECT",
-            yearTag: `SPM ${year}`,
-            question: {
-              en: `[SPM ${year}] Which act is a Rukun Haji (if omitted, Hajj is invalid)?`,
-              ms: `[SPM ${year}] Manakah antara berikut merupakan Rukun Haji yang jika ditinggalkan menyebabkan haji tidak sah?`,
-            },
-            options: [
-              { id: "a", text: { en: "Tawaf Ifadah & Sa'ie", ms: "Tawaf Ifadah & Sa'ie" }, correct: true },
-              { id: "b", text: { en: "Bermalam di Muzdalifah", ms: "Bermalam di Muzdalifah" }, correct: false },
-              { id: "c", text: { en: "Melontar Jamrah Kubra", ms: "Melontar Jamrah Kubra" }, correct: false },
-              { id: "d", text: { en: "Berniat ihram di Miqat", ms: "Berniat ihram di Miqat" }, correct: false },
-            ],
-            explanation: {
-              en: "Tawaf and Sa'ie are Rukun Haji; Miqat, Muzdalifah, and Jamrah are Wajib Haji.",
-              ms: "Tawaf dan Sa'ie ialah Rukun Haji; Miqat, Muzdalifah dan melontar Jamrah ialah Wajib Haji.",
             },
           },
         ],
@@ -733,6 +645,37 @@ const REAL_2024_PAPERS: Record<
     },
     questions: ADDMATHS_2024_K1_QUESTIONS,
     paper2Sections: ADDMATHS_2024_K2_SECTIONS,
+  },
+  "spm-matematik-2024": {
+    title: {
+      en: "SPM 2024 — Mathematics (1449) • Real K1 & K2",
+      ms: "SPM 2024 — Matematik (1449) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2024: All 40 Paper 1 Objective Qs + All 17 Paper 2 Sections A, B & C + Marking Scheme",
+      ms: "Rasmi SPM 2024: Semua 40 Soalan Kertas 1 + Semua 17 Soalan Kertas 2 Bahagian A, B & C + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 17 Soalan K2 (Graf & Kiraan) + Skema Rasmi 2024!",
+      ms: "40 Soalan K1 + 17 Soalan K2 (Graf & Kiraan) + Skema Rasmi 2024!",
+    },
+    questions: MATEMATIK_2024_K1_QUESTIONS,
+    paper2Sections: MATEMATIK_2024_K2_SECTIONS,
+  },
+  "spm-biology-2024": {
+    title: {
+      en: "SPM 2024 — Biology (4551) • Real K1",
+      ms: "SPM 2024 — Biologi (4551) • Kertas 1 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2024: All 40 Paper 1 Objective Qs + Full KSSM Answers & Explanations",
+      ms: "Rasmi SPM 2024: Semua 40 Soalan Kertas 1 Sebenar + Jawapan & Huraian KSSM",
+    },
+    samplePreview: {
+      en: "40 Soalan Kertas 1 Biologi Sebenar SPM 2024 + Penjelasan KSSM!",
+      ms: "40 Soalan Kertas 1 Biologi Sebenar SPM 2024 + Penjelasan KSSM!",
+    },
+    questions: BIOLOGY_2024_K1_QUESTIONS,
   },
 };
 

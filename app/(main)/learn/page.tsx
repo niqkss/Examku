@@ -33,6 +33,7 @@ import {
 } from "@/lib/spm-data";
 import { getAddmaths2024K2QuizItems } from "@/lib/spm-addmaths-2024";
 import { getChemistry2024K2QuizItems } from "@/lib/spm-chemistry-2024";
+import { getMatematik2024K2QuizItems } from "@/lib/spm-matematik-2024";
 import { getPastYearPapersForSubject } from "@/lib/spm-past-years";
 import { getPhysics2024K2QuizItems } from "@/lib/spm-physics-2024";
 import { getSejarah2024K2QuizItems } from "@/lib/spm-sejarah-2024";
@@ -119,6 +120,7 @@ export default function LearnPage() {
           "spm-sejarah-2024": getSejarah2024K2QuizItems,
           "spm-chemistry-2024": getChemistry2024K2QuizItems,
           "spm-addmaths-2024": getAddmaths2024K2QuizItems,
+          "spm-matematik-2024": getMatematik2024K2QuizItems,
         };
 
         const realK2Factory = k2FactoryByPaperId[paper.id];

@@ -456,6 +456,49 @@ export function verifyDrawingLocally(params: {
     ]);
   }
 
+  // 9. Matematik 2024 K2 Q2: Quadratic parabola y = -x^2 + 4 on Cartesian axes
+  if (questionId === "math-2024-k2-draw-parabola") {
+    const hasAxes =
+      analyzed.some((s) => s.h >= height * 0.32 && s.w <= 45) &&
+      analyzed.some((s) => s.w >= width * 0.28 && s.h <= 45);
+    const wideOrCurvedStrokes = analyzed.filter(
+      (s) => s.w >= width * 0.16 && s.h >= height * 0.22
+    );
+    const hasInvertedArch = wideOrCurvedStrokes.some((s) => {
+      if (s.pts.length < 6) return false;
+      const midIdx = Math.floor(s.pts.length / 2);
+      const leftY = s.pts[0].y;
+      const rightY = s.pts[s.pts.length - 1].y;
+      const midY = s.pts[midIdx].y;
+      // Inverted parabola peak sits noticeably higher (smaller canvas y) than endpoints
+      return midY < leftY - 12 && midY < rightY - 12;
+    });
+
+    return makeResult([
+      {
+        passed: hasAxes || (n >= 4 && b.spanH >= height * 0.4 && b.spanW >= width * 0.35),
+        label: {
+          en: "Cartesian x and y axes clearly drawn",
+          ms: "Paksi-x dan paksi-y dilukis dengan jelas",
+        },
+      },
+      {
+        passed: hasInvertedArch || (wideOrCurvedStrokes.length >= 1 && n >= 4 && b.spanH >= height * 0.42),
+        label: {
+          en: "Inverted U-shaped quadratic parabola y = -x² + 4 detected",
+          ms: "Lengkung parabola kuadratik y = -x² + 4 berpuncak maksimum dikesan",
+        },
+      },
+      {
+        passed: n >= 4 && metrics.inkLength >= 140,
+        label: {
+          en: `Sufficient plotted points/labels drawn (${n}/4+ strokes)`,
+          ms: `Titik plot dan label mencukupi dilukis (${n}/4+ garisan)`,
+        },
+      },
+    ]);
+  }
+
   // Fallback generic verifier
   const genericOk = n >= 6 && metrics.inkLength >= 180 && metrics.coveragePct >= 14;
   return makeResult([
