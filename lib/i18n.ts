@@ -58,7 +58,7 @@ export const UI_TEXT = {
     all: { en: "All Subjects", ms: "Semua Subjek" },
     mainSubjects: { en: "Main Subjects (Teras)", ms: "Subjek Teras" },
     electiveSubjects: { en: "STEM Electives", ms: "Subjek Elektif STEM" },
-    formAll: { en: "Form 4 & 5", ms: "Tingkatan 4 & 5" },
+    formAll: { en: "SPM", ms: "SPM" },
     form4: { en: "Form 4", ms: "Tingkatan 4" },
     form5: { en: "Form 5", ms: "Tingkatan 5" },
     chaptersCount: { en: "chapters", ms: "bab" },

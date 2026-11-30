@@ -1,4 +1,5 @@
 import type { LocalizedText } from "./i18n";
+import { EXTRA_CHAPTERS_BY_SUBJECT } from "./spm-extra-chapters";
 
 export type SubjectCategory = "main" | "elective";
 export type FormLevel = 4 | 5;
@@ -47,7 +48,7 @@ export type SpmSubject = {
   chapters: SpmChapter[];
 };
 
-export const SPM_SUBJECTS: SpmSubject[] = [
+const BASE_SPM_SUBJECTS: SpmSubject[] = [
   {
     id: "sejarah",
     code: "1249",
@@ -1256,6 +1257,14 @@ export const SPM_SUBJECTS: SpmSubject[] = [
     ],
   },
 ];
+
+export const SPM_SUBJECTS: SpmSubject[] = BASE_SPM_SUBJECTS.map((sub) => {
+  const extras = EXTRA_CHAPTERS_BY_SUBJECT[sub.id] ?? [];
+  const merged = [...sub.chapters, ...extras].sort((a, b) =>
+    a.form !== b.form ? a.form - b.form : a.chapterNumber - b.chapterNumber
+  );
+  return { ...sub, chapters: merged };
+});
 
 export function getSubjectById(subjectId: string): SpmSubject {
   return SPM_SUBJECTS.find((s) => s.id === subjectId) ?? SPM_SUBJECTS[0];

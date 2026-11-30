@@ -27,8 +27,13 @@ export default function MarketingPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1040px] flex-1 flex-col items-center justify-center gap-8 p-6 lg:flex-row">
-      <div className="relative mb-4 h-[230px] w-[230px] lg:mb-0 lg:h-[400px] lg:w-[400px]">
-        <Image src="/hero.svg" alt="Examku Hero" fill />
+      <div className="relative mb-4 h-[250px] w-[250px] lg:mb-0 lg:h-[400px] lg:w-[400px]">
+        <Image
+          src="/examku-hero.png"
+          alt="Examku SPM Octopus & Students"
+          fill
+          className="rounded-3xl object-contain"
+        />
       </div>
 
       <div className="flex flex-col items-center gap-y-6 lg:items-start">

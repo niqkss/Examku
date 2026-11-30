@@ -1,25 +1,34 @@
 "use client";
 
+import { useState } from "react";
+
 import {
   ArrowLeft,
   BarChart3,
-  Check,
-  Crown,
+  BookOpen,
+  CheckCircle2,
+  Eye,
+  EyeOff,
   FileSpreadsheet,
   Heart,
-  NotebookText,
   Sparkles,
-  Star,
+  Trophy,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { SpmQuizRunner } from "@/components/spm-quiz-runner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { MAX_HEARTS } from "@/constants";
 import { calculateStudentAnalysis } from "@/lib/analysis";
 import { t, UI_TEXT } from "@/lib/i18n";
 import { getSubjectById } from "@/lib/spm-data";
+import {
+  getPastYearPapersForSubject,
+  PAST_YEAR_SPM_YEARS,
+  type PastYearSpmPaper,
+} from "@/lib/spm-past-years";
 import { cn } from "@/lib/utils";
 import { useExamkuStore } from "@/store/use-examku-store";
 
@@ -37,28 +46,59 @@ export default function LearnPage() {
     refillGuestHearts,
   } = useExamkuStore();
 
+  const [selectedPastYear, setSelectedPastYear] = useState<number | "all">(
+    "all"
+  );
+  const [expandedPaperIds, setExpandedPaperIds] = useState<
+    Record<string, boolean>
+  >({});
+  const [expandedChapterIds, setExpandedChapterIds] = useState<
+    Record<string, boolean>
+  >({});
+  const [activePastPaper, setActivePastPaper] =
+    useState<PastYearSpmPaper | null>(null);
+
   const subject = getSubjectById(activeSubjectId);
   const completedSet = new Set(completedLessonIds);
+  const pastYearPapers = getPastYearPapersForSubject(subject.id);
 
-  const chapters =
-    activeFormFilter === "all"
-      ? subject.chapters
-      : subject.chapters.filter((ch) => ch.form === activeFormFilter);
+  if (activePastPaper) {
+    return (
+      <SpmQuizRunner
+        title={activePastPaper.title}
+        subjectId={activePastPaper.subjectId}
+        lessonId={activePastPaper.id}
+        drillKind="prediction"
+        questions={activePastPaper.questions}
+        backHref="/learn"
+        onFinishCustom={() => setActivePastPaper(null)}
+      />
+    );
+  }
 
   const analysis = calculateStudentAnalysis(
     chapterAttempts,
     completedLessonIds,
     drillAttempts
   );
-
   const subjectAnalysis = analysis.subjectAnalyses.find(
     (s) => s.subject.id === subject.id
   );
 
+  const formChapters =
+    activeFormFilter === 4 || activeFormFilter === 5
+      ? subject.chapters.filter((ch) => ch.form === activeFormFilter)
+      : [];
+
+  const visiblePastPapers =
+    selectedPastYear === "all"
+      ? pastYearPapers
+      : pastYearPapers.filter((p) => p.year === selectedPastYear);
+
   return (
     <div className="flex flex-col-reverse gap-8 px-4 pb-16 lg:flex-row-reverse lg:px-6">
-      {/* Right Sticky Panel: Progress, Hearts, Analysis Snapshot */}
-      <aside className="w-full shrink-0 space-y-5 lg:w-[340px]">
+      {/* Right Sticky Panel */}
+      <aside className="w-full shrink-0 space-y-5 lg:w-[320px]">
         <div className="rounded-2xl border-2 bg-white p-4">
           <div className="flex items-center justify-between gap-2">
             <Link href="/courses" className="flex items-center gap-2 font-bold">
@@ -95,14 +135,12 @@ export default function LearnPage() {
               disabled={points < 50}
               onClick={() => refillGuestHearts()}
             >
-              {lang === "ms"
-                ? "Isi Nyawa (50 XP)"
-                : "Refill Hearts (50 XP)"}
+              {lang === "ms" ? "Isi Nyawa (50 XP)" : "Refill Hearts (50 XP)"}
             </Button>
           )}
         </div>
 
-        {/* Live Student Readiness Box */}
+        {/* Live Readiness Card */}
         <div className="space-y-3 rounded-2xl border-2 bg-white p-4">
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-neutral-800">
@@ -124,13 +162,10 @@ export default function LearnPage() {
           </div>
 
           <Button size="sm" variant="secondary" className="w-full" asChild>
-            <Link href="/analysis">
-              {t(UI_TEXT.quiz.viewAnalysis, lang)}
-            </Link>
+            <Link href="/analysis">{t(UI_TEXT.quiz.viewAnalysis, lang)}</Link>
           </Button>
         </div>
 
-        {/* Quick Actions: Predictions & MRSM/SBP */}
         <div className="space-y-2 rounded-2xl border-2 bg-slate-50 p-4">
           <Button
             variant="primaryOutline"
@@ -157,146 +192,396 @@ export default function LearnPage() {
         </div>
       </aside>
 
-      {/* Main Learning Path */}
+      {/* Main Content */}
       <div className="flex-1">
-        <div className="sticky top-0 z-20 mb-6 flex flex-wrap items-center justify-between gap-3 border-b-2 bg-white pb-3 pt-1">
-          <div className="flex items-center gap-2">
-            <Link href="/courses">
-              <Button size="sm" variant="ghost">
-                <ArrowLeft className="h-5 w-5 text-neutral-500" />
+        {/* Top Bar with 3 Mode Buttons: SPM | Form 4 | Form 5 */}
+        <div className="sticky top-0 z-20 mb-6 space-y-3 border-b-2 bg-white pb-4 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Link href="/courses">
+                <Button size="sm" variant="ghost">
+                  <ArrowLeft className="h-5 w-5 text-neutral-500" />
+                </Button>
+              </Link>
+              <div>
+                <h1 className="text-lg font-extrabold text-neutral-800">
+                  {subject.emoji} {t(subject.title, lang)}
+                </h1>
+                <p className="text-xs text-neutral-500">
+                  SPM Code {subject.code} •{" "}
+                  {t(UI_TEXT.learnPage.changeSubject, lang)}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant={activeFormFilter === "all" ? "secondary" : "primaryOutline"}
+                onClick={() => setActiveFormFilter("all")}
+                className="font-extrabold"
+              >
+                SPM
               </Button>
-            </Link>
-            <div>
-              <h1 className="text-lg font-extrabold text-neutral-800">
-                {subject.emoji} {t(subject.title, lang)}
-              </h1>
-              <p className="text-xs text-neutral-500">
-                SPM Code {subject.code} •{" "}
-                {t(UI_TEXT.learnPage.changeSubject, lang)}
-              </p>
+              <Button
+                size="sm"
+                variant={activeFormFilter === 4 ? "secondary" : "primaryOutline"}
+                onClick={() => setActiveFormFilter(4)}
+                className="font-extrabold"
+              >
+                {t(UI_TEXT.subjectsPage.form4, lang)}
+              </Button>
+              <Button
+                size="sm"
+                variant={activeFormFilter === 5 ? "secondary" : "primaryOutline"}
+                onClick={() => setActiveFormFilter(5)}
+                className="font-extrabold"
+              >
+                {t(UI_TEXT.subjectsPage.form5, lang)}
+              </Button>
             </div>
           </div>
 
-          <div className="flex gap-1.5">
-            {(["all", 4, 5] as const).map((f) => (
+          {/* When SPM is selected, show the 5 Past Year buttons */}
+          {activeFormFilter === "all" && (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-xs font-extrabold uppercase tracking-wide text-neutral-500">
+                {lang === "ms" ? "5 Tahun SPM Lepas:" : "5 Past Years SPM:"}
+              </span>
               <Button
-                key={String(f)}
                 size="sm"
-                variant={activeFormFilter === f ? "secondary" : "ghost"}
-                onClick={() => setActiveFormFilter(f)}
+                variant={selectedPastYear === "all" ? "primary" : "ghost"}
+                onClick={() => setSelectedPastYear("all")}
               >
-                {f === "all"
-                  ? t(UI_TEXT.subjectsPage.formAll, lang)
-                  : f === 4
-                    ? t(UI_TEXT.subjectsPage.form4, lang)
-                    : t(UI_TEXT.subjectsPage.form5, lang)}
+                {lang === "ms" ? "Semua (2021–2025)" : "All (2021–2025)"}
               </Button>
-            ))}
-          </div>
+              {PAST_YEAR_SPM_YEARS.map((yr) => (
+                <Button
+                  key={yr}
+                  size="sm"
+                  variant={selectedPastYear === yr ? "primary" : "primaryOutline"}
+                  onClick={() => setSelectedPastYear(yr)}
+                >
+                  SPM {yr}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Chapters & Duolingo Nodes */}
-        <div className="space-y-10">
-          {chapters.map((chapter, chIdx) => {
-            const chAttempt = chapterAttempts[chapter.id];
-            const masteryPct =
-              chAttempt && chAttempt.total > 0
-                ? Math.round((chAttempt.correct / chAttempt.total) * 100)
+        {/* ================= SPM MODE: 5 PAST-YEAR SPM SECTION CARDS ================= */}
+        {activeFormFilter === "all" && (
+          <div className="space-y-5">
+            {visiblePastPapers.map((paper) => {
+              const drillRec = drillAttempts[paper.id];
+              const pct = drillRec
+                ? Math.round((drillRec.correct / drillRec.total) * 100)
                 : 0;
+              const isCompleted = pct === 100;
+              const showQA = !!expandedPaperIds[paper.id];
 
-            return (
-              <section key={chapter.id} className="space-y-6">
+              return (
                 <div
-                  className={cn(
-                    "flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 text-white shadow-sm",
-                    subject.accentColor
-                  )}
+                  key={paper.id}
+                  className="overflow-hidden rounded-2xl border-2 border-slate-700 bg-[#131f24] p-5 text-white shadow-md"
                 >
-                  <div className="max-w-lg space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-white/90">
-                      <span>
-                        {chapter.form === 4
-                          ? t(UI_TEXT.subjectsPage.form4, lang)
-                          : t(UI_TEXT.subjectsPage.form5, lang)}
-                      </span>
-                      <span>•</span>
-                      <span>SPM {chapter.spmFrequency}</span>
+                  <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+                    {/* Left Info + Progress + Action Button */}
+                    <div className="flex-1 space-y-4">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-400">
+                        <span>SPM {paper.year}</span>
+                        <span>•</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedPaperIds((prev) => ({
+                              ...prev,
+                              [paper.id]: !prev[paper.id],
+                            }))
+                          }
+                          className="inline-flex items-center gap-1 underline hover:text-sky-300"
+                        >
+                          {showQA ? (
+                            <EyeOff className="h-3.5 w-3.5" />
+                          ) : (
+                            <Eye className="h-3.5 w-3.5" />
+                          )}
+                          {lang === "ms" ? "LIHAT SOALAN & JAWAPAN" : "SEE Q&A DETAILS"}
+                        </button>
+                      </div>
+
+                      <div>
+                        <h2 className="text-2xl font-extrabold text-white">
+                          {t(paper.title, lang)}
+                        </h2>
+                        <p className="mt-1 text-xs text-slate-300">
+                          {t(paper.paperFocus, lang)}
+                        </p>
+                      </div>
+
+                      {isCompleted ? (
+                        <div className="flex items-center gap-2 text-sm font-extrabold text-emerald-400">
+                          <CheckCircle2 className="h-5 w-5" />
+                          {lang === "ms" ? "SELESAI! (100%)" : "COMPLETED! (100%)"}
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-3">
+                          <div className="h-4 flex-1 overflow-hidden rounded-full bg-slate-700">
+                            <div
+                              className="h-full rounded-full bg-emerald-400 transition-all"
+                              style={{ width: `${Math.max(pct, 4)}%` }}
+                            />
+                          </div>
+                          <span className="text-xs font-extrabold text-slate-300">
+                            {pct}%
+                          </span>
+                          <Trophy className="h-5 w-5 text-slate-400" />
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap gap-3 pt-1">
+                        <Button
+                          size="lg"
+                          variant={isCompleted ? "primaryOutline" : "primary"}
+                          className="w-full sm:w-auto sm:min-w-[220px]"
+                          onClick={() => setActivePastPaper(paper)}
+                        >
+                          {isCompleted
+                            ? lang === "ms"
+                              ? `ULANG KAJI SPM ${paper.year}`
+                              : `REVIEW SPM ${paper.year}`
+                            : lang === "ms"
+                              ? `MULA SOALAN SPM ${paper.year}`
+                              : `START SPM ${paper.year}`}
+                        </Button>
+                      </div>
                     </div>
-                    <h2 className="text-xl font-extrabold">
-                      {t(chapter.title, lang)}
-                    </h2>
-                    <p className="text-sm text-white/90">
-                      {t(chapter.description, lang)}
-                    </p>
-                    {chAttempt && chAttempt.total > 0 && (
-                      <p className="pt-1 text-xs font-bold text-white">
-                        {t(UI_TEXT.learnPage.masteryPct, lang)}: {masteryPct}% (
-                        {chAttempt.correct}/{chAttempt.total})
-                      </p>
-                    )}
+
+                    {/* Right Speech Bubble + Original Octopus Mascot */}
+                    <div className="flex flex-col items-center md:w-[220px]">
+                      <div className="relative mb-2 w-full rounded-xl border border-slate-600 bg-[#1c2d35] p-3 text-xs font-semibold text-slate-100">
+                        <p className="line-clamp-2">
+                          “{t(paper.samplePreview, lang)}”
+                        </p>
+                      </div>
+                      <Image
+                        src="/octopus-study.png"
+                        alt="Examku Octopus Mascot"
+                        width={92}
+                        height={92}
+                        className="object-contain drop-shadow-md"
+                      />
+                    </div>
                   </div>
 
-                  {chapter.lessons[0] && (
-                    <Button
-                      size="lg"
-                      variant="secondary"
-                      className="border-2 border-b-4 active:border-b-2"
-                      asChild
-                    >
-                      <Link href={`/lesson/${chapter.lessons[0].id}`}>
-                        <NotebookText className="mr-2 h-5 w-5" />
-                        {t(UI_TEXT.learnPage.continueBtn, lang)}
-                      </Link>
-                    </Button>
+                  {/* Expandable Exact SPM Questions & Answers Sheet */}
+                  {showQA && (
+                    <div className="mt-5 space-y-3 border-t border-slate-700 pt-4">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+                        {lang === "ms"
+                          ? `Koleksi Soalan & Jawapan Rasmi SPM ${paper.year}`
+                          : `Exact Questions & Answers — SPM ${paper.year}`}
+                      </p>
+                      {paper.questions.map((q, qIdx) => {
+                        const correctOpt = q.options.find((o) => o.correct);
+                        return (
+                          <div
+                            key={q.id}
+                            className="rounded-xl border border-slate-700 bg-[#1a2830] p-4 text-sm"
+                          >
+                            <p className="font-bold text-white">
+                              {qIdx + 1}. {t(q.question, lang)}
+                            </p>
+                            <ul className="mt-2 grid gap-1 text-xs text-slate-300 sm:grid-cols-2">
+                              {q.options.map((opt, oIdx) => (
+                                <li
+                                  key={opt.id}
+                                  className={cn(
+                                    "rounded-md px-2 py-1",
+                                    opt.correct &&
+                                      "bg-emerald-900/60 font-bold text-emerald-300"
+                                  )}
+                                >
+                                  {String.fromCharCode(65 + oIdx)}.{" "}
+                                  {t(opt.text, lang)}
+                                  {opt.correct ? " ✓" : ""}
+                                </li>
+                              ))}
+                            </ul>
+                            <p className="mt-2 text-xs text-amber-300">
+                              <strong>
+                                {lang === "ms" ? "Jawapan:" : "Answer:"}
+                              </strong>{" "}
+                              {correctOpt ? t(correctOpt.text, lang) : ""} —{" "}
+                              {t(q.explanation, lang)}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
+              );
+            })}
+          </div>
+        )}
 
-                {/* Duolingo Zig-Zag Nodes */}
-                <div className="flex flex-col items-center gap-5 py-2">
-                  {chapter.lessons.map((lesson, idx) => {
-                    const isCompleted = completedSet.has(lesson.id);
-                    const isCurrent = !isCompleted;
-                    const offset =
-                      idx % 2 === 0 ? 0 : idx % 4 === 1 ? -36 : 36;
-                    const Icon = isCompleted
-                      ? Check
-                      : chIdx === chapters.length - 1
-                        ? Crown
-                        : Star;
+        {/* ================= FORM 4 / FORM 5 MODE: CHAPTER SECTION CARDS ================= */}
+        {(activeFormFilter === 4 || activeFormFilter === 5) && (
+          <div className="space-y-5">
+            {formChapters.map((chapter) => {
+              const allLessonsDone =
+                chapter.lessons.length > 0 &&
+                chapter.lessons.every((l) => completedSet.has(l.id));
+              const chAttempt = chapterAttempts[chapter.id];
+              const pct = allLessonsDone
+                ? 100
+                : chAttempt && chAttempt.total > 0
+                  ? Math.round((chAttempt.correct / chAttempt.total) * 100)
+                  : 0;
 
-                    return (
-                      <Link
-                        key={lesson.id}
-                        href={`/lesson/${lesson.id}`}
-                        className="group relative flex flex-col items-center"
-                        style={{ transform: `translateX(${offset}px)` }}
-                      >
-                        {isCurrent && (
-                          <div className="mb-2 animate-bounce rounded-xl border-2 bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-green-600 shadow-sm">
-                            {t(UI_TEXT.learnPage.startBubble, lang)}
-                          </div>
-                        )}
-                        <div
-                          className={cn(
-                            "flex h-[74px] w-[74px] items-center justify-center rounded-full border-b-8 transition group-hover:scale-105 active:translate-y-1",
-                            isCompleted
-                              ? "border-green-700 bg-green-500 text-white"
-                              : "border-emerald-600 bg-emerald-500 text-white"
-                          )}
-                        >
-                          <Icon className="h-9 w-9" />
-                        </div>
-                        <span className="mt-2 max-w-[180px] text-center text-xs font-bold text-neutral-700">
-                          {t(lesson.title, lang)}
+              const firstLesson = chapter.lessons[0];
+              const sampleQ = firstLesson?.questions[0];
+              const showQuestions = !!expandedChapterIds[chapter.id];
+
+              return (
+                <div
+                  key={chapter.id}
+                  className="overflow-hidden rounded-2xl border-2 border-slate-700 bg-[#131f24] p-5 text-white shadow-md"
+                >
+                  <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+                    {/* Left Column */}
+                    <div className="flex-1 space-y-4">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-400">
+                        <span>
+                          {chapter.form === 4
+                            ? lang === "ms"
+                              ? `TINGKATAN 4 • BAB ${chapter.chapterNumber}`
+                              : `FORM 4 • CHAPTER ${chapter.chapterNumber}`
+                            : lang === "ms"
+                              ? `TINGKATAN 5 • BAB ${chapter.chapterNumber}`
+                              : `FORM 5 • CHAPTER ${chapter.chapterNumber}`}
                         </span>
-                      </Link>
-                    );
-                  })}
+                        <span>•</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedChapterIds((prev) => ({
+                              ...prev,
+                              [chapter.id]: !prev[chapter.id],
+                            }))
+                          }
+                          className="inline-flex items-center gap-1 underline hover:text-sky-300"
+                        >
+                          <BookOpen className="h-3.5 w-3.5" />
+                          {showQuestions
+                            ? lang === "ms"
+                              ? "TUTUP BUTIRAN"
+                              : "HIDE DETAILS"
+                            : lang === "ms"
+                              ? "LIHAT SOALAN BAB"
+                              : "SEE CHAPTER QUESTIONS"}
+                        </button>
+                      </div>
+
+                      <div>
+                        <h2 className="text-2xl font-extrabold text-white">
+                          {t(chapter.title, lang)}
+                        </h2>
+                        <p className="mt-1 text-xs text-slate-300">
+                          {t(chapter.description, lang)}
+                        </p>
+                      </div>
+
+                      {allLessonsDone ? (
+                        <div className="flex items-center gap-2 text-sm font-extrabold text-emerald-400">
+                          <CheckCircle2 className="h-5 w-5" />
+                          {lang === "ms" ? "BAB SELESAI!" : "COMPLETED!"}
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-3">
+                          <div className="h-4 flex-1 overflow-hidden rounded-full bg-slate-700">
+                            <div
+                              className="h-full rounded-full bg-emerald-400 transition-all"
+                              style={{ width: `${Math.max(pct, 4)}%` }}
+                            />
+                          </div>
+                          <span className="text-xs font-extrabold text-slate-300">
+                            {pct}%
+                          </span>
+                          <Trophy className="h-5 w-5 text-slate-400" />
+                        </div>
+                      )}
+
+                      {firstLesson && (
+                        <div className="pt-1">
+                          <Button
+                            size="lg"
+                            variant={allLessonsDone ? "primaryOutline" : "primary"}
+                            className="w-full sm:w-auto sm:min-w-[230px]"
+                            asChild
+                          >
+                            <Link href={`/lesson/${firstLesson.id}`}>
+                              {allLessonsDone
+                                ? lang === "ms"
+                                  ? "ULANG KAJI BAB"
+                                  : "REVIEW CHAPTER"
+                                : lang === "ms"
+                                  ? "MULA SOALAN BAB"
+                                  : "CONTINUE CHAPTER"}
+                            </Link>
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Right Column: Speech Bubble + Octopus Mascot */}
+                    <div className="flex flex-col items-center md:w-[220px]">
+                      {sampleQ && (
+                        <div className="mb-2 w-full rounded-xl border border-slate-600 bg-[#1c2d35] p-3 text-xs font-semibold text-slate-100">
+                          <p className="line-clamp-2">
+                            “{t(sampleQ.question, lang)}”
+                          </p>
+                        </div>
+                      )}
+                      <Image
+                        src="/octopus-study.png"
+                        alt="Examku Octopus Mascot"
+                        width={92}
+                        height={92}
+                        className="object-contain drop-shadow-md"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Expandable One-by-One Chapter Questions Preview */}
+                  {showQuestions && (
+                    <div className="mt-5 space-y-2 border-t border-slate-700 pt-4">
+                      {chapter.lessons.flatMap((l) =>
+                        l.questions.map((q, qIdx) => {
+                          const correctOpt = q.options.find((o) => o.correct);
+                          return (
+                            <div
+                              key={q.id}
+                              className="rounded-xl border border-slate-700 bg-[#1a2830] p-3 text-xs"
+                            >
+                              <p className="font-bold text-white">
+                                Q{qIdx + 1}: {t(q.question, lang)}
+                              </p>
+                              <p className="mt-1 text-emerald-400">
+                                ✓ {correctOpt ? t(correctOpt.text, lang) : ""}
+                              </p>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  )}
                 </div>
-              </section>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

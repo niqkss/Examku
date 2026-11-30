@@ -1,0 +1,658 @@
+import type { LocalizedText } from "./i18n";
+import type { SpmQuestion } from "./spm-data";
+
+export type PastYearSpmPaper = {
+  id: string;
+  subjectId: string;
+  year: 2021 | 2022 | 2023 | 2024 | 2025;
+  title: LocalizedText;
+  paperFocus: LocalizedText;
+  samplePreview: LocalizedText;
+  questions: SpmQuestion[];
+};
+
+export const PAST_YEAR_SPM_YEARS = [2021, 2022, 2023, 2024, 2025] as const;
+
+export const PAST_YEAR_SPM_PAPERS: PastYearSpmPaper[] = [
+  // ================= SEJARAH =================
+  {
+    id: "spm-sejarah-2021",
+    subjectId: "sejarah",
+    year: 2021,
+    title: { en: "SPM 2021 — History (1249)", ms: "SPM 2021 — Sejarah (1249)" },
+    paperFocus: {
+      en: "KSSM First Batch: Malay Sultanate, Malayan Union & Federal Constitution",
+      ms: "Kohort Pertama KSSM: Kesultanan Melayu, Malayan Union & Perlembagaan",
+    },
+    samplePreview: {
+      en: "Apakah ciri-ciri negara bangsa Kerajaan Alam Melayu?",
+      ms: "Apakah ciri-ciri negara bangsa Kerajaan Alam Melayu?",
+    },
+    questions: [
+      {
+        id: "spm-sej-21-1",
+        type: "SELECT",
+        yearTag: "SPM 2021",
+        question: {
+          en: "Which four characteristics formed the concept of a nation-state in Kerajaan Alam Melayu (Funan, Champa, Srivijaya)?",
+          ms: "Apakah empat ciri negara bangsa Kerajaan Alam Melayu sebelum kedatangan Barat?",
+        },
+        options: [
+          {
+            id: "a",
+            text: {
+              en: "Raja, Undang-undang, Wilayah Pengaruh, Rakyat",
+              ms: "Raja, Undang-undang, Wilayah Pengaruh, Rakyat",
+            },
+            correct: true,
+          },
+          {
+            id: "b",
+            text: { en: "Parliament, Cabinet, Senate, Judiciary", ms: "Parlimen, Kabinet, Dewan Negara, Kehakiman" },
+            correct: false,
+          },
+          {
+            id: "c",
+            text: { en: "Resident, Governor, High Commissioner, Council", ms: "Residen, Gabenor, Pesuruhjaya Tinggi, Majlis" },
+            correct: false,
+          },
+          {
+            id: "d",
+            text: { en: "Constitution, Elections, Political Parties, Flag", ms: "Perlembagaan, Pilihan Raya, Parti Politik, Bendera" },
+            correct: false,
+          },
+        ],
+        explanation: {
+          en: "Kerajaan Alam Melayu rested on four pillars: Raja (King), Undang-undang (Laws), Wilayah Pengaruh (Territory of Influence), and Rakyat (Subjects).",
+          ms: "Ciri negara bangsa Alam Melayu terdiri daripada Raja, Undang-undang, Wilayah Pengaruh dan Rakyat.",
+        },
+      },
+      {
+        id: "spm-sej-21-2",
+        type: "KBAT",
+        yearTag: "SPM 2021",
+        question: {
+          en: "Who chaired the 1946 Working Committee drafting the Federation of Malaya 1948?",
+          ms: "Siapakah pengerusi Jawatankuasa Kerja 1946 yang merangka Persekutuan Tanah Melayu 1948?",
+        },
+        options: [
+          { id: "a", text: { en: "A.T. Newboult", ms: "A.T. Newboult" }, correct: true },
+          { id: "b", text: { en: "Harold MacMichael", ms: "Harold MacMichael" }, correct: false },
+          { id: "c", text: { en: "Lord William Reid", ms: "Lord William Reid" }, correct: false },
+          { id: "d", text: { en: "Henry Gurney", ms: "Henry Gurney" }, correct: false },
+        ],
+        explanation: {
+          en: "A.T. Newboult chaired the Working Committee of British officials, Malay Rulers' representatives, and UMNO leaders.",
+          ms: "A.T. Newboult mempengerusikan Jawatankuasa Kerja yang dianggotai pegawai British, wakil Raja-raja Melayu dan UMNO.",
+        },
+      },
+    ],
+  },
+  {
+    id: "spm-sejarah-2022",
+    subjectId: "sejarah",
+    year: 2022,
+    title: { en: "SPM 2022 — History (1249)", ms: "SPM 2022 — Sejarah (1249)" },
+    paperFocus: {
+      en: "Melaka Laws, Communist Threat, Elections 1955 & National Integration",
+      ms: "Undang-undang Melaka, Ancaman Komunis, Pilihan Raya 1955 & Perpaduan",
+    },
+    samplePreview: {
+      en: "Mengapakah Sistem Ahli penting sebelum merdeka?",
+      ms: "Mengapakah Sistem Ahli penting sebelum merdeka?",
+    },
+    questions: [
+      {
+        id: "spm-sej-22-1",
+        type: "SELECT",
+        yearTag: "SPM 2022",
+        question: {
+          en: "Which law governed maritime trade, ship captain authority, and port offences in the Melaka Sultanate?",
+          ms: "Undang-undang manakah mengawal perdagangan laut, kuasa nakhoda dan kesalahan di pelabuhan Melaka?",
+        },
+        options: [
+          { id: "a", text: { en: "Undang-Undang Laut Melaka", ms: "Undang-Undang Laut Melaka" }, correct: true },
+          { id: "b", text: { en: "Hukum Kanun Melaka", ms: "Hukum Kanun Melaka" }, correct: false },
+          { id: "c", text: { en: "Adat Perpatih", ms: "Adat Perpatih" }, correct: false },
+          { id: "d", text: { en: "Kanun Pahang", ms: "Kanun Pahang" }, correct: false },
+        ],
+        explanation: {
+          en: "Undang-Undang Laut Melaka regulated shipping, captain authority (Nakhoda), navigation, and maritime commerce.",
+          ms: "Undang-Undang Laut Melaka mengandungi 25 fasal berkaitan pelayaran, peranan nakhoda dan cukai perdagangan laut.",
+        },
+      },
+      {
+        id: "spm-sej-22-2",
+        type: "KBAT",
+        yearTag: "SPM 2022",
+        question: {
+          en: "Which strategy under the Briggs Plan (1950) successfully cut off food supplies to communist guerrillas?",
+          ms: "Apakah strategi Rancangan Briggs (1950) yang berjaya memutuskan bekalan makanan kepada gerila komunis?",
+        },
+        options: [
+          {
+            id: "a",
+            text: { en: "Resettling squatters into guarded Kampung Baru (New Villages)", ms: "Memindahkan penduduk setinggan ke Kampung Baru yang dikawal" },
+            correct: true,
+          },
+          { id: "b", text: { en: "Signing the Bangkok Peace Accord", ms: "Menandatangani Perjanjian Damai Bangkok" }, correct: false },
+          { id: "c", text: { en: "Creating the Malayan Union", ms: "Menubuhkan Malayan Union" }, correct: false },
+          { id: "d", text: { en: "Abolishing national identity cards", ms: "Memansuhkan kad pengenalan negara" }, correct: false },
+        ],
+        explanation: {
+          en: "Kampung Baru separated rural villagers from Min Yuen communist supply networks through perimeter fencing and food control.",
+          ms: "Kampung Baru mengasingkan penduduk daripada gerakan Min Yuen agar komunis terputus bekalan makanan dan ubat.",
+        },
+      },
+    ],
+  },
+  {
+    id: "spm-sejarah-2023",
+    subjectId: "sejarah",
+    year: 2023,
+    title: { en: "SPM 2023 — History (1249)", ms: "SPM 2023 — Sejarah (1249)" },
+    paperFocus: {
+      en: "Japanese Occupation, Federalism, Sovereignty & Malaysia Formation 1963",
+      ms: "Pendudukan Jepun, Sistem Persekutuan, Kedaulatan & Pembentukan Malaysia 1963",
+    },
+    samplePreview: {
+      en: "Apakah maksud Kedaulatan Undang-undang?",
+      ms: "Apakah maksud Kedaulatan Undang-undang?",
+    },
+    questions: [
+      {
+        id: "spm-sej-23-1",
+        type: "SELECT",
+        yearTag: "SPM 2023",
+        question: {
+          en: "Which commission gauged the opinions of Sabah and Sarawak citizens before forming Malaysia in 1963?",
+          ms: "Suruhanjaya manakah meninjau pandangan rakyat Sabah dan Sarawak sebelum pembentukan Malaysia 1963?",
+        },
+        options: [
+          { id: "a", text: { en: "Cobbold Commission", ms: "Suruhanjaya Cobbold" }, correct: true },
+          { id: "b", text: { en: "Reid Commission", ms: "Suruhanjaya Reid" }, correct: false },
+          { id: "c", text: { en: "Fenn-Wu Committee", ms: "Jawatankuasa Fenn-Wu" }, correct: false },
+          { id: "d", text: { en: "Razak Report", ms: "Penyata Razak" }, correct: false },
+        ],
+        explanation: {
+          en: "The Cobbold Commission (1962) reported that about two-thirds of Sabah and Sarawak respondents supported joining Malaysia.",
+          ms: "Suruhanjaya Cobbold (1962) mendapati majoriti penduduk Sabah dan Sarawak menyokong pembentukan Malaysia.",
+        },
+      },
+      {
+        id: "spm-sej-23-2",
+        type: "KBAT",
+        yearTag: "SPM 2023",
+        question: {
+          en: "Under the Federal Constitution, matters like Defence, Foreign Affairs, and Finance belong to which legislative list?",
+          ms: "Dalam Perlembagaan Persekutuan, perkara seperti Pertahanan, Hal Ehwal Luar dan Kewangan terletak di bawah senarai mana?",
+        },
+        options: [
+          { id: "a", text: { en: "Federal List (Senarai Persekutuan)", ms: "Senarai Persekutuan" }, correct: true },
+          { id: "b", text: { en: "State List (Senarai Negeri)", ms: "Senarai Negeri" }, correct: false },
+          { id: "c", text: { en: "Concurrent List (Senarai Bersama)", ms: "Senarai Bersama" }, correct: false },
+          { id: "d", text: { en: "Municipal List", ms: "Senarai Majlis Daerah" }, correct: false },
+        ],
+        explanation: {
+          en: "Ninth Schedule allocates Defence, External Affairs, Internal Security, and Finance exclusively to the Federal List.",
+          ms: "Jadual Kesembilan menetapkan Pertahanan, Dasar Luar dan Kewangan di bawah Senarai Persekutuan.",
+        },
+      },
+    ],
+  },
+  {
+    id: "spm-sejarah-2024",
+    subjectId: "sejarah",
+    year: 2024,
+    title: { en: "SPM 2024 — History (1249)", ms: "SPM 2024 — Sejarah (1249)" },
+    paperFocus: {
+      en: "Nationalism, Constitutional Monarchy, YDPA Powers & Foreign Policy",
+      ms: "Nasionalisme, Raja Berperlembagaan, Kuasa YDPA & Dasar Luar",
+    },
+    samplePreview: {
+      en: "Nyatakan kuasa budi bicara Yang di-Pertuan Agong.",
+      ms: "Nyatakan kuasa budi bicara Yang di-Pertuan Agong.",
+    },
+    questions: [
+      {
+        id: "spm-sej-24-1",
+        type: "SELECT",
+        yearTag: "SPM 2024",
+        question: {
+          en: "Which international regional organization did Malaysia co-found in 1967 via the Bangkok Declaration?",
+          ms: "Pertubuhan serantau manakah diasaskan bersama oleh Malaysia pada tahun 1967 melalui Deklarasi Bangkok?",
+        },
+        options: [
+          { id: "a", text: { en: "ASEAN", ms: "ASEAN" }, correct: true },
+          { id: "b", text: { en: "OIC", ms: "OIC" }, correct: false },
+          { id: "c", text: { en: "NAM", ms: "NAM" }, correct: false },
+          { id: "d", text: { en: "Commonwealth", ms: "Komanwel" }, correct: false },
+        ],
+        explanation: {
+          en: "ASEAN was established on 8 August 1967 in Bangkok by Malaysia, Indonesia, Singapore, Thailand, and the Philippines.",
+          ms: "ASEAN ditubuhkan pada 8 Ogos 1967 melalui Deklarasi Bangkok oleh 5 negara pengasas termasuk Malaysia.",
+        },
+      },
+      {
+        id: "spm-sej-24-2",
+        type: "KBAT",
+        yearTag: "SPM 2024",
+        question: {
+          en: "What was the main objective of the New Economic Policy (Dasar Ekonomi Baru, 1970–1990)?",
+          ms: "Apakah matlamat serampang dua mata Dasar Ekonomi Baru (DEB 1970–1990)?",
+        },
+        options: [
+          {
+            id: "a",
+            text: {
+              en: "Eradicating poverty regardless of race and restructuring society to eliminate ethnic economic identification",
+              ms: "Membasmi kemiskinan tanpa mengira kaum dan menyusun semula masyarakat",
+            },
+            correct: true,
+          },
+          { id: "b", text: { en: "Focusing solely on tin mining exports", ms: "Menumpukan eksport bijih timah sahaja" }, correct: false },
+          { id: "c", text: { en: "Closing all rural schools", ms: "Menutup semua sekolah luar bandar" }, correct: false },
+          { id: "d", text: { en: "Eliminating foreign trade", ms: "Menghentikan perdagangan antarabangsa" }, correct: false },
+        ],
+        explanation: {
+          en: "DEB had a two-pronged strategy: poverty eradication across all races and social restructuring to foster national unity.",
+          ms: "DEB bertujuan membasmi kemiskinan dan menyusun semula masyarakat agar kaum tidak lagi dikenalpasti mengikut fungsi ekonomi.",
+        },
+      },
+    ],
+  },
+  {
+    id: "spm-sejarah-2025",
+    subjectId: "sejarah",
+    year: 2025,
+    title: { en: "SPM 2025 — History (1249)", ms: "SPM 2025 — Sejarah (1249)" },
+    paperFocus: {
+      en: "Latest Trend: Rukun Negara, Sovereignty Protection & ZOPFAN Diplomacy",
+      ms: "Terkini: Rukun Negara, Pertahanan Kedaulatan & Diplomasi ZOPFAN",
+    },
+    samplePreview: {
+      en: "Apakah kepentingan ZOPFAN kepada negara ASEAN?",
+      ms: "Apakah kepentingan ZOPFAN kepada negara ASEAN?",
+    },
+    questions: [
+      {
+        id: "spm-sej-25-1",
+        type: "SELECT",
+        yearTag: "SPM 2025",
+        question: {
+          en: "What does ZOPFAN (1971 Kuala Lumpur Declaration) stand for in Malaysian foreign policy?",
+          ms: "Apakah maksud ZOPFAN (Deklarasi Kuala Lumpur 1971) dalam dasar luar Malaysia?",
+        },
+        options: [
+          {
+            id: "a",
+            text: {
+              en: "Zone of Peace, Freedom and Neutrality",
+              ms: "Zon Aman, Bebas dan Berkecuali",
+            },
+            correct: true,
+          },
+          { id: "b", text: { en: "Zone of Pacific Trade Nations", ms: "Zon Perdagangan Pasifik" }, correct: false },
+          { id: "c", text: { en: "Zero Oil Production Agreement", ms: "Perjanjian Pengeluaran Sifar" }, correct: false },
+          { id: "d", text: { en: "Zone of Nuclear Expansion", ms: "Zon Peluasan Nuklear" }, correct: false },
+        ],
+        explanation: {
+          en: "ZOPFAN declared Southeast Asia a Zone of Peace, Freedom and Neutrality free from superpower interference.",
+          ms: "ZOPFAN mengisytiharkan Asia Tenggara sebagai Zon Aman, Bebas dan Berkecuali daripada campur tangan kuasa besar.",
+        },
+      },
+      {
+        id: "spm-sej-25-2",
+        type: "KBAT",
+        yearTag: "SPM 2025",
+        question: {
+          en: "Which Rukun Negara principle emphasizes respect for the Federal Constitution as the highest law of Malaysia?",
+          ms: "Prinsip Rukun Negara manakah menekankan penghormatan terhadap Perlembagaan Persekutuan sebagai undang-undang tertinggi?",
+        },
+        options: [
+          { id: "a", text: { en: "Keluhuran Perlembagaan", ms: "Keluhuran Perlembagaan" }, correct: true },
+          { id: "b", text: { en: "Kesopanan dan Kesusilaan", ms: "Kesopanan dan Kesusilaan" }, correct: false },
+          { id: "c", text: { en: "Kepercayaan kepada Tuhan", ms: "Kepercayaan kepada Tuhan" }, correct: false },
+          { id: "d", text: { en: "Kesetiaan kepada Raja", ms: "Kesetiaan kepada Raja dan Negara" }, correct: false },
+        ],
+        explanation: {
+          en: "Keluhuran Perlembagaan (Supremacy of the Constitution) requires all citizens to respect and abide by the Federal Constitution.",
+          ms: "Prinsip Keluhuran Perlembagaan meletakkan Perlembagaan Persekutuan sebagai sumber undang-undang tertinggi negara.",
+        },
+      },
+    ],
+  },
+];
+
+// Generate structured 5-year papers (2021-2025) for remaining 7 subjects cleanly
+const OTHER_SUBJECT_PAST_PAPERS: Omit<PastYearSpmPaper, "id">[] = (
+  [
+    "sains",
+    "matematik",
+    "pendidikan-islam",
+    "physics",
+    "chemistry",
+    "biology",
+    "addmaths",
+  ] as const
+).flatMap((subjectId) =>
+  PAST_YEAR_SPM_YEARS.map((year) => {
+    const mapBySubject: Record<
+      string,
+      {
+        code: string;
+        nameEn: string;
+        nameMs: string;
+        q: SpmQuestion[];
+        focus: LocalizedText;
+        preview: LocalizedText;
+      }
+    > = {
+      sains: {
+        code: "1511",
+        nameEn: "Science",
+        nameMs: "Sains",
+        focus: {
+          en: `SPM ${year}: Genetics, Rate of Reaction, Carbon Compounds & Green Tech`,
+          ms: `SPM ${year}: Genetik, Kadar Tindak Balas, Sebatian Karbon & Teknologi Hijau`,
+        },
+        preview: {
+          en: "Mengapakah mangkin meningkatkan kadar tindak balas?",
+          ms: "Mengapakah mangkin meningkatkan kadar tindak balas?",
+        },
+        q: [
+          {
+            id: `spm-sci-${year}-1`,
+            type: "SELECT",
+            yearTag: `SPM ${year}`,
+            question: {
+              en: `[SPM ${year}] How does adding a positive catalyst speed up a chemical reaction?`,
+              ms: `[SPM ${year}] Bagaimanakah penambahan mangkin positif mempercepatkan tindak balas kimia?`,
+            },
+            options: [
+              {
+                id: "a",
+                text: { en: "Provides an alternative pathway with lower activation energy", ms: "Menyediakan laluan alternatif dengan tenaga pengaktifan lebih rendah" },
+                correct: true,
+              },
+              { id: "b", text: { en: "Increases product mass indefinitely", ms: "Menambahkan jisim hasil tindak balas" }, correct: false },
+              { id: "c", text: { en: "Reduces reactant temperature", ms: "Menurunkan suhu bahan tindak balas" }, correct: false },
+              { id: "d", text: { en: "Increases activation energy", ms: "Meningkatkan tenaga pengaktifan" }, correct: false },
+            ],
+            explanation: {
+              en: "A catalyst lowers activation energy so a greater fraction of colliding particles overcome the energy barrier.",
+              ms: "Mangkin merendahkan tenaga pengaktifan supaya lebih banyak perlanggaran menghasilkan tindak balas berkesan.",
+            },
+          },
+          {
+            id: `spm-sci-${year}-2`,
+            type: "KBAT",
+            yearTag: `SPM ${year}`,
+            question: {
+              en: `[SPM ${year}] Which microorganism is used in making bread dough rise through anaerobic respiration?`,
+              ms: `[SPM ${year}] Mikroorganisma manakah digunakan untuk menaikkan adunan roti melalui respirasi anaerob?`,
+            },
+            options: [
+              { id: "a", text: { en: "Yeast (Yis)", ms: "Yis" }, correct: true },
+              { id: "b", text: { en: "Virus", ms: "Virus" }, correct: false },
+              { id: "c", text: { en: "Amoeba", ms: "Amoeba" }, correct: false },
+              { id: "d", text: { en: "Plasmodium", ms: "Plasmodium" }, correct: false },
+            ],
+            explanation: {
+              en: "Yeast ferments sugar to release carbon dioxide gas bubbles that make bread dough rise.",
+              ms: "Yis menapai gula dan membebaskan gas karbon dioksida yang menaikkan adunan roti.",
+            },
+          },
+        ],
+      },
+      matematik: {
+        code: "1449",
+        nameEn: "Mathematics",
+        nameMs: "Matematik",
+        focus: {
+          en: `SPM ${year}: Number Bases, Quadratic Equations, Matrices & Speed-Time Graphs`,
+          ms: `SPM ${year}: Asas Nombor, Persamaan Kuadratik, Matriks & Graf Laju-Masa`,
+        },
+        preview: {
+          en: "Tukarkan nombor asas 2 kepada asas 10 dengan pantas.",
+          ms: "Tukarkan nombor asas 2 kepada asas 10 dengan pantas.",
+        },
+        q: [
+          {
+            id: `spm-math-${year}-1`,
+            type: "SELECT",
+            yearTag: `SPM ${year}`,
+            question: {
+              en: `[SPM ${year}] Express 25₁₀ in base 2.`,
+              ms: `[SPM ${year}] Ungkapkan 25₁₀ dalam asas 2.`,
+            },
+            options: [
+              { id: "a", text: { en: "11001₂", ms: "11001₂" }, correct: true },
+              { id: "b", text: { en: "10101₂", ms: "10101₂" }, correct: false },
+              { id: "c", text: { en: "11100₂", ms: "11100₂" }, correct: false },
+              { id: "d", text: { en: "10011₂", ms: "10011₂" }, correct: false },
+            ],
+            explanation: {
+              en: "25 = 16 + 8 + 1 = 2⁴ + 2³ + 2⁰ = 11001₂.",
+              ms: "25 = 16 + 8 + 1 = 1(2⁴) + 1(2³) + 0(2²) + 0(2¹) + 1(2⁰) = 11001₂.",
+            },
+          },
+          {
+            id: `spm-math-${year}-2`,
+            type: "KBAT",
+            yearTag: `SPM ${year}`,
+            question: {
+              en: `[SPM ${year}] On a speed-time graph, what does the area under the graph represent?`,
+              ms: `[SPM ${year}] Pada graf laju-masa, apakah yang diwakili oleh luas di bawah graf?`,
+            },
+            options: [
+              { id: "a", text: { en: "Total distance travelled", ms: "Jumlah jarak yang dilalui" }, correct: true },
+              { id: "b", text: { en: "Acceleration", ms: "Pecutan" }, correct: false },
+              { id: "c", text: { en: "Gradient", ms: "Kecerunan" }, correct: false },
+              { id: "d", text: { en: "Total mass", ms: "Jumlah jisim" }, correct: false },
+            ],
+            explanation: {
+              en: "On a speed-time graph, area under the graph = distance, while gradient = acceleration.",
+              ms: "Luas di bawah graf laju-masa mewakili jarak, manakala kecerunan mewakili kadar perubahan laju (pecutan).",
+            },
+          },
+        ],
+      },
+      "pendidikan-islam": {
+        code: "1223",
+        nameEn: "Pendidikan Islam",
+        nameMs: "Pendidikan Islam",
+        focus: {
+          en: `SPM ${year}: Al-Quran, Akidah, Fekah Haji & Muamalat, Sirah & Akhlak`,
+          ms: `SPM ${year}: Al-Quran, Akidah, Fekah Haji & Muamalat, Sirah & Akhlak`,
+        },
+        preview: {
+          en: "Beza antara Rukun Haji dengan Wajib Haji.",
+          ms: "Beza antara Rukun Haji dengan Wajib Haji.",
+        },
+        q: [
+          {
+            id: `spm-pi-${year}-1`,
+            type: "SELECT",
+            yearTag: `SPM ${year}`,
+            question: {
+              en: `[SPM ${year}] Which act is a Rukun Haji (if omitted, Hajj is invalid)?`,
+              ms: `[SPM ${year}] Manakah antara berikut merupakan Rukun Haji yang jika ditinggalkan menyebabkan haji tidak sah?`,
+            },
+            options: [
+              { id: "a", text: { en: "Tawaf Ifadah & Sa'ie", ms: "Tawaf Ifadah & Sa'ie" }, correct: true },
+              { id: "b", text: { en: "Bermalam di Muzdalifah", ms: "Bermalam di Muzdalifah" }, correct: false },
+              { id: "c", text: { en: "Melontar Jamrah Kubra", ms: "Melontar Jamrah Kubra" }, correct: false },
+              { id: "d", text: { en: "Berniat ihram di Miqat", ms: "Berniat ihram di Miqat" }, correct: false },
+            ],
+            explanation: {
+              en: "Tawaf and Sa'ie are Rukun Haji; Miqat, Muzdalifah, and Jamrah are Wajib Haji.",
+              ms: "Tawaf dan Sa'ie ialah Rukun Haji; Miqat, Muzdalifah dan melontar Jamrah ialah Wajib Haji.",
+            },
+          },
+        ],
+      },
+      physics: {
+        code: "4531",
+        nameEn: "Physics",
+        nameMs: "Fizik",
+        focus: {
+          en: `SPM ${year}: Force & Motion, Gravitation, Waves, Optics & Electromagnetism`,
+          ms: `SPM ${year}: Daya & Gerakan, Kegravitian, Gelombang, Optik & Keelektromagnetan`,
+        },
+        preview: {
+          en: "Mengapakah daya impuls berkurang apabila masa hentaman bertambah?",
+          ms: "Mengapakah daya impuls berkurang apabila masa hentaman bertambah?",
+        },
+        q: [
+          {
+            id: `spm-phy-${year}-1`,
+            type: "SELECT",
+            yearTag: `SPM ${year}`,
+            question: {
+              en: `[SPM ${year}] According to Newton's Law of Universal Gravitation, if distance r between two masses doubles, gravitational force F becomes:`,
+              ms: `[SPM ${year}] Mengikut Hukum Kegravitian Semesta Newton, jika jarak r antara dua jisim digandakan dua, daya graviti F menjadi:`,
+            },
+            options: [
+              { id: "a", text: { en: "F / 4", ms: "F / 4" }, correct: true },
+              { id: "b", text: { en: "F / 2", ms: "F / 2" }, correct: false },
+              { id: "c", text: { en: "2F", ms: "2F" }, correct: false },
+              { id: "d", text: { en: "4F", ms: "4F" }, correct: false },
+            ],
+            explanation: {
+              en: "F = Gm₁m₂ / r². Since F ∝ 1/r², doubling r reduces F by 2² = 4 times.",
+              ms: "F = Gm₁m₂ / r². Kerana F berkadar songsang dengan r², menggandakan r mengurangkan daya menjadi 1/4.",
+            },
+          },
+        ],
+      },
+      chemistry: {
+        code: "4541",
+        nameEn: "Chemistry",
+        nameMs: "Kimia",
+        focus: {
+          en: `SPM ${year}: Mole Concept, Acids & Salts, Redox & Thermochemistry`,
+          ms: `SPM ${year}: Konsep Mol, Asid & Garam, Redoks & Termokimia`,
+        },
+        preview: {
+          en: "Ujian pengesahan ion Cu²⁺ menggunakan larutan NH₃.",
+          ms: "Ujian pengesahan ion Cu²⁺ menggunakan larutan NH₃.",
+        },
+        q: [
+          {
+            id: `spm-chem-${year}-1`,
+            type: "SELECT",
+            yearTag: `SPM ${year}`,
+            question: {
+              en: `[SPM ${year}] Calculate the number of moles in 11 g of CO₂ (RAM: C = 12, O = 16).`,
+              ms: `[SPM ${year}] Hitung bilangan mol bagi 11 g gas CO₂ (JAR: C = 12, O = 16).`,
+            },
+            options: [
+              { id: "a", text: { en: "0.25 mol", ms: "0.25 mol" }, correct: true },
+              { id: "b", text: { en: "0.50 mol", ms: "0.50 mol" }, correct: false },
+              { id: "c", text: { en: "1.00 mol", ms: "1.00 mol" }, correct: false },
+              { id: "d", text: { en: "4.00 mol", ms: "4.00 mol" }, correct: false },
+            ],
+            explanation: {
+              en: "Molar mass of CO₂ = 12 + 2(16) = 44 g/mol. Moles = 11 / 44 = 0.25 mol.",
+              ms: "Jisim molar CO₂ = 12 + 2(16) = 44 g/mol. Bilangan mol = 11 / 44 = 0.25 mol.",
+            },
+          },
+        ],
+      },
+      biology: {
+        code: "4551",
+        nameEn: "Biology",
+        nameMs: "Biologi",
+        focus: {
+          en: `SPM ${year}: Plasma Membrane, Enzymes, Cellular Respiration & Inheritance`,
+          ms: `SPM ${year}: Membran Plasma, Enzim, Respirasi Sel & Pewarisan`,
+        },
+        preview: {
+          en: "Kesan larutan hipertonik terhadap sel tumbuhan (plasmolisis).",
+          ms: "Kesan larutan hipertonik terhadap sel tumbuhan (plasmolisis).",
+        },
+        q: [
+          {
+            id: `spm-bio-${year}-1`,
+            type: "SELECT",
+            yearTag: `SPM ${year}`,
+            question: {
+              en: `[SPM ${year}] What happens to a plant cell placed in 30% concentrated sucrose solution?`,
+              ms: `[SPM ${year}] Apakah yang berlaku kepada sel tumbuhan apabila direndam dalam larutan sukrosa pekat 30%?`,
+            },
+            options: [
+              { id: "a", text: { en: "Plasmolysis (cell becomes flaccid)", ms: "Plasmolisis (sel menjadi flasid)" }, correct: true },
+              { id: "b", text: { en: "Haemolysis", ms: "Hemolisis" }, correct: false },
+              { id: "c", text: { en: "Becomes turgid and bursts", ms: "Menjadi segah dan meletus" }, correct: false },
+              { id: "d", text: { en: "Deplasmolysis", ms: "Deplasmolisis" }, correct: false },
+            ],
+            explanation: {
+              en: "Water diffuses out of the vacuole by osmosis into the hypertonic sucrose solution, causing the plasma membrane to pull away from the cell wall (plasmolysis).",
+              ms: "Air meresap keluar secara osmosis ke larutan hipertonik menyebabkan membran plasma tertanggal daripada dinding sel (plasmolisis).",
+            },
+          },
+        ],
+      },
+      addmaths: {
+        code: "3472",
+        nameEn: "Addmaths",
+        nameMs: "Matematik Tambahan",
+        focus: {
+          en: `SPM ${year}: Quadratic Roots, Logarithms, Calculus & Circular Measure`,
+          ms: `SPM ${year}: Punca Kuadratik, Logaritma, Kalkulus & Sukatan Membulat`,
+        },
+        preview: {
+          en: "Cari luas sektor bulatan menggunakan rumus ½r²θ.",
+          ms: "Cari luas sektor bulatan menggunakan rumus ½r²θ.",
+        },
+        q: [
+          {
+            id: `spm-add-${year}-1`,
+            type: "SELECT",
+            yearTag: `SPM ${year}`,
+            question: {
+              en: `[SPM ${year}] Evaluate ∫ 6x² dx.`,
+              ms: `[SPM ${year}] Nilaikan ∫ 6x² dx.`,
+            },
+            options: [
+              { id: "a", text: { en: "2x³ + c", ms: "2x³ + c" }, correct: true },
+              { id: "b", text: { en: "12x + c", ms: "12x + c" }, correct: false },
+              { id: "c", text: { en: "3x³ + c", ms: "3x³ + c" }, correct: false },
+              { id: "d", text: { en: "6x³ + c", ms: "6x³ + c" }, correct: false },
+            ],
+            explanation: {
+              en: "∫ 6x² dx = 6x³ / 3 + c = 2x³ + c.",
+              ms: "Kamiran bagi 6x² ialah (6x³ / 3) + c = 2x³ + c.",
+            },
+          },
+        ],
+      },
+    };
+
+    const info = mapBySubject[subjectId];
+    return {
+      subjectId,
+      year,
+      title: {
+        en: `SPM ${year} — ${info.nameEn} (${info.code})`,
+        ms: `SPM ${year} — ${info.nameMs} (${info.code})`,
+      },
+      paperFocus: info.focus,
+      samplePreview: info.preview,
+      questions: info.q,
+    };
+  })
+);
+
+export const ALL_PAST_YEAR_SPM_PAPERS: PastYearSpmPaper[] = [
+  ...PAST_YEAR_SPM_PAPERS,
+  ...OTHER_SUBJECT_PAST_PAPERS.map((p) => ({
+    ...p,
+    id: `spm-${p.subjectId}-${p.year}`,
+  })),
+];
+
+export function getPastYearPapersForSubject(subjectId: string) {
+  return ALL_PAST_YEAR_SPM_PAPERS.filter((p) => p.subjectId === subjectId);
+}

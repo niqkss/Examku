@@ -27,7 +27,7 @@ export default function RootLayout({
     <ClerkProvider
       appearance={{
         options: {
-          logoImageUrl: "/favicon.ico",
+          logoImageUrl: "/examku-logo.png",
         },
         variables: {
           colorPrimary: "#22C55E",

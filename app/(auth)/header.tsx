@@ -17,7 +17,13 @@ export const Header = () => {
           prefetch
           className="flex items-center gap-x-3 pb-7 pl-4 pt-8"
         >
-          <Image src="/mascot.svg" alt="Examku" height={40} width={40} />
+          <Image
+            src="/examku-logo.png"
+            alt="Examku Octopus Logo"
+            height={42}
+            width={42}
+            className="rounded-xl"
+          />
           <h1 className="text-2xl font-extrabold tracking-wide text-green-600">
             Examku
           </h1>

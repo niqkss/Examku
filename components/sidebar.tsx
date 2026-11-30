@@ -46,7 +46,13 @@ export const Sidebar = ({ className }: SidebarProps) => {
     >
       <Link href="/learn" prefetch>
         <div className="flex items-center gap-x-3 pb-4 pl-3 pt-6">
-          <Image src="/mascot.svg" alt="Examku" height={38} width={38} />
+          <Image
+            src="/examku-logo.png"
+            alt="Examku Octopus Logo"
+            height={40}
+            width={40}
+            className="rounded-xl"
+          />
           <div>
             <h1 className="text-2xl font-extrabold tracking-wide text-green-600">
               Examku
