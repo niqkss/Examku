@@ -515,6 +515,10 @@ export function getAddmaths2024K2QuizItems(): QuizItem[] {
         ms: "Tugas Melukis Kertas 1 (S3a)(ii): Vektor a menuju 2 unit ke kanan dan 2 unit ke atas. Lakarkan vektor −4a dengan panjang 4 kali ganda dan arah anak panah yang bertentangan.",
       },
       options: [{ id: "draw-ok", text: { en: "Drawn & checked", ms: "Dilukis & disemak" }, correct: true }],
+      drawingChecklist: [
+        { en: "Line length is 4× vector a (spanning 8 units horizontally & 8 units vertically on grid)", ms: "Panjang garis adalah 4× vektor a (8 petak mengufuk dan 8 petak menegak)" },
+        { en: "Arrowhead points opposite to a (down-left) and is labelled −4a", ms: "Anak panah menghala bertentangan dengan a (kiri-bawah) dan dilabel −4a" },
+      ],
       sampleAnswer: {
         en: "Draw a straight diagonal line spanning 8 grid squares left and 8 grid squares down with the arrowhead pointing down-left, labelled −4a.",
         ms: "Lukis garis lurus menyerong sepanjang 8 petak ke kiri dan 8 petak ke bawah dengan anak panah menghala ke kiri-bawah, dilabel −4a.",
@@ -534,6 +538,10 @@ export function getAddmaths2024K2QuizItems(): QuizItem[] {
         ms: "Tugas Melukis Kertas 1 (S14b)(ii): Diberi graf y = g(x) bermula di (0, p), lakarkan garis pantulan y = x dan graf fungsi songsang y = g⁻¹(x) bermula dari (p, 0).",
       },
       options: [{ id: "draw-ok", text: { en: "Drawn & checked", ms: "Dilukis & disemak" }, correct: true }],
+      drawingChecklist: [
+        { en: "Dashed symmetry line y = x drawn through origin", ms: "Garis pantulan putus-putus y = x melalui asalan" },
+        { en: "Inverse curve starts at (p, 0) on the x-axis (concave downward below y = x)", ms: "Lengkung y = g⁻¹(x) bermula pada (p, 0) dan melengkung ke kanan di bawah y = x" },
+      ],
       sampleAnswer: {
         en: "Draw dashed diagonal y = x and reflect the curve horizontally to start at (p, 0) curving smoothly rightwards (concave down) below y = x.",
         ms: "Lakarkan garis putus-putus y = x dan pantulkan graf bermula dari (p, 0) melengkung ke kanan di bawah garis y = x.",
@@ -553,6 +561,10 @@ export function getAddmaths2024K2QuizItems(): QuizItem[] {
         ms: "Tugas Melakar Kertas 2 (S8b)(i): Lakar graf y = −|kos 2θ| + 4/5 untuk 0 ≤ θ ≤ 2π. Label nilai puncak maksimum (4/5) dan minimum (−1/5).",
       },
       options: [{ id: "draw-ok", text: { en: "Drawn & checked", ms: "Dilukis & disemak" }, correct: true }],
+      drawingChecklist: [
+        { en: "4 inverted arch cycles drawn accurately over 0 ≤ θ ≤ 2π", ms: "4 lengkungan terbalik dilukis lengkap bagi julat 0 ≤ θ ≤ 2π" },
+        { en: "Maximum peak marked y = 4/5 and minimum trough marked y = −1/5", ms: "Nilai puncak maksimum y = 4/5 dan minimum y = −1/5 dilabel jelas" },
+      ],
       sampleAnswer: {
         en: "Start at (0, −1/5), rise to 4 peaks of y = 4/5 at π/4, 3π/4, 5π/4, 7π/4, and touch y = −1/5 at π/2, π, 3π/2, 2π.",
         ms: "Mula di (0, −1/5), naik ke 4 puncak y = 4/5 dan menyentuh minimum y = −1/5 pada π/2, π, 3π/2, 2π.",
@@ -572,6 +584,11 @@ export function getAddmaths2024K2QuizItems(): QuizItem[] {
         ms: "Tugas Graf Kertas 2 (S13c): Lakar dan lorek rantau R yang memenuhi 4x + 2.5y ≤ 125 (garis penuh), y ≥ 20 − x (garis penuh), y > 2/3 x (garis sempang), x > 0, y > 0.",
       },
       options: [{ id: "draw-ok", text: { en: "Drawn & checked", ms: "Dilukis & disemak" }, correct: true }],
+      drawingChecklist: [
+        { en: "Solid boundary lines for 4x + 2.5y = 125 and y = 20 − x", ms: "Garis penuh bagi 4x + 2.5y = 125 dan y = 20 − x" },
+        { en: "Dashed boundary line for y = (2/3)x passing through (0, 0)", ms: "Garis sempang (putus-putus) bagi y = 2/3 x melalui asalan" },
+        { en: "Enclosed triangle shaded cleanly and labelled region R", ms: "Kawasan segi tiga terkurung dilorek kemas dan dilabel R" },
+      ],
       sampleAnswer: {
         en: "Solid line connecting (0, 50) to (31.25, 0) shaded below; solid line (0, 20)–(20, 0) shaded above; dashed line y = (2/3)x through (0,0) and (30,20) shaded above; label enclosed triangle R.",
         ms: "Garis penuh (0,50)–(31.25,0), garis penuh (0,20)–(20,0), garis putus-putus y = 2/3 x melalui (0,0) & (30,20); lorek rantau terkurung dan label R.",

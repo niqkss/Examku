@@ -1060,11 +1060,29 @@ export function getChemistry2024K2QuizItems(): QuizItem[] {
       inputMode: "drawing",
       yearTag: "SPM 2024 K2 • Q5(c) Drawing [2m]",
       question: {
-        en: "Paper 2 Drawing Task (Q5c): Ammonium ion (NH₄⁺) is formed through a dative bond between H⁺ and N in ammonia (NH₃). Draw the Lewis electron arrangement diagram of ammonium ion [NH₄]⁺ and label the dative bond (arrow →).",
-        ms: "Tugas Melukis Kertas 2 (S5c): Ion ammonium (NH₄⁺) terbentuk melalui ikatan datif antara ion H⁺ dengan atom N dalam molekul ammonia (NH₃). Lukis rajah susunan elektron ion ammonium dan labelkan ikatan datif (→).",
+        en: "Paper 2 Drawing Task (Q5c): Ammonium ion (NH₄⁺) is formed through a dative bond between H⁺ and N in ammonia (NH₃). Draw the Lewis structure (dot-and-cross diagram) of the ammonium ion [NH₄]⁺ and label the dative bond (arrow →).",
+        ms: "Tugas Melukis Kertas 2 (S5c): Ion ammonium (NH₄⁺) terbentuk melalui ikatan datif antara ion H⁺ dengan atom N dalam molekul ammonia (NH₃). Lukis struktur Lewis (titik-silang) bagi ion ammonium [NH₄]⁺ dan labelkan ikatan datif (→).",
       },
       options: [
         { id: "draw-ok", text: { en: "Drawn & checked against Skema", ms: "Dilukis & disemak dengan Skema" }, correct: true },
+      ],
+      drawingChecklist: [
+        {
+          en: "Central N atom surrounded by 4 H atoms (3 covalent dot-and-cross bonds ●×)",
+          ms: "Atom N di tengah dikelilingi 4 atom H (3 ikatan kovalen biasa titik-silang ●×)",
+        },
+        {
+          en: "1 dative bond with arrow (→) from N's lone pair (●●) pointing toward H",
+          ms: "1 ikatan datif dengan anak panah (→) daripada pasangan elektron bebas N (●●) ke arah H",
+        },
+        {
+          en: "Explicit label 'Dative bond' / 'Ikatan datif' on the arrow",
+          ms: "Label 'Ikatan datif' / 'Dative bond' pada anak panah",
+        },
+        {
+          en: "Square brackets [ ... ] around the whole ion with + charge at top right",
+          ms: "Kurungan siku [ ... ] mengelilingi struktur dengan cas + di penjuru kanan atas",
+        },
       ],
       sampleAnswer: {
         en: "Show central N bonded to 3 H atoms (dot-and-cross pairs) plus an arrow (→) from N's remaining lone pair pointing to the 4th H inside square brackets with charge +1, labelled 'Dative bond'.",
@@ -1086,6 +1104,20 @@ export function getChemistry2024K2QuizItems(): QuizItem[] {
       },
       options: [
         { id: "draw-ok", text: { en: "Drawn & checked against Skema", ms: "Dilukis & disemak dengan Skema" }, correct: true },
+      ],
+      drawingChecklist: [
+        {
+          en: "Reactant side shows n + styrene monomer with C=C double bond and benzene ring",
+          ms: "Bahagian bahan menunjukkan n + monomer stirena lengkap dengan C=C dan gelang benzena",
+        },
+        {
+          en: "Reaction arrow (→) leading to polystyrene repeating unit with C–C single bond",
+          ms: "Anak panah tindak balas (→) ke unit ulangan polistirena dengan ikatan tunggal C–C",
+        },
+        {
+          en: "Open bonds extending through square brackets [ ... ] with subscript n outside",
+          ms: "Ikatan terbuka merentasi kurungan siku [ ... ] berserta subskrip n di luar",
+        },
       ],
       sampleAnswer: {
         en: "n CH₂=CH(C₆H₅) → –[CH₂–CH(C₆H₅)]ₙ– (show open C–C bonds extending through the square brackets).",

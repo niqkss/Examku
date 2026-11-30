@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import Confetti from "react-confetti";
 import { useAudio, useWindowSize } from "react-use";
 
-import { DrawingPad } from "@/components/drawing-pad";
+import { DrawingPad, type DrawingMetrics } from "@/components/drawing-pad";
 import { LangToggle } from "@/components/lang-toggle";
 import { QuestionVisual } from "@/components/question-visual";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,7 @@ export type QuizItem = {
     correct: boolean;
   }[];
   correctKeywords?: string[];
+  drawingChecklist?: LocalizedText[];
   sampleAnswer?: LocalizedText | string;
   explanation: LocalizedText | string;
 };
@@ -85,7 +86,15 @@ export const SpmQuizRunner = ({
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [typedAnswer, setTypedAnswer] = useState("");
   const [hasDrawing, setHasDrawing] = useState(false);
-  const [status, setStatus] = useState<"none" | "correct" | "wrong">("none");
+  const [drawingMetrics, setDrawingMetrics] = useState<DrawingMetrics>({
+    hasStroke: false,
+    strokeCount: 0,
+    inkLength: 0,
+    coveragePct: 0,
+  });
+  const [checkedRubric, setCheckedRubric] = useState<Record<number, boolean>>({});
+  const [incompleteDrawingMsg, setIncompleteDrawingMsg] = useState(false);
+  const [status, setStatus] = useState<"none" | "review" | "correct" | "wrong">("none");
   const [correctCount, setCorrectCount] = useState(0);
   const [requeuedIds, setRequeuedIds] = useState<Record<string, boolean>>({});
   const [finished, setFinished] = useState(false);
@@ -96,11 +105,29 @@ export const SpmQuizRunner = ({
   const progressPct =
     queue.length === 0 ? 0 : (activeIndex / queue.length) * 100;
 
+  const activeChecklist = currentQuestion?.drawingChecklist ?? [
+    {
+      en: "Core atoms, curve/axes, or geometric structure drawn clearly",
+      ms: "Atom utama, paksi/lengkung atau struktur geometri dilukis jelas",
+    },
+    {
+      en: "All arrows, bonds, or solid/dashed lines match the SPM scheme",
+      ms: "Semua anak panah, ikatan atau garisan penuh/putus menepati skema SPM",
+    },
+    {
+      en: "Required labels, charges, brackets, or coordinates are included",
+      ms: "Label, cas, kurungan siku atau koordinat yang diperlukan lengkap",
+    },
+  ];
+  const allRubricChecked =
+    activeChecklist.length > 0 &&
+    activeChecklist.every((_, idx) => Boolean(checkedRubric[idx]));
+
   const canCheck =
-    status !== "none" ||
+    (status !== "none" && status !== "review") ||
     (mode === "choice" && !!selectedOptionId) ||
     (mode === "typed" && typedAnswer.trim().length > 0) ||
-    (mode === "drawing" && (hasDrawing || typedAnswer.trim().length > 0));
+    (mode === "drawing" && status === "none" && hasDrawing);
 
   const correctChoice = currentQuestion?.options.find((o) => o.correct);
   const correctDisplay = currentQuestion?.sampleAnswer
@@ -132,6 +159,9 @@ export const SpmQuizRunner = ({
         setSelectedOptionId(null);
         setTypedAnswer("");
         setHasDrawing(false);
+        setDrawingMetrics({ hasStroke: false, strokeCount: 0, inkLength: 0, coveragePct: 0 });
+        setCheckedRubric({});
+        setIncompleteDrawingMsg(false);
       }
     },
     [
@@ -146,6 +176,38 @@ export const SpmQuizRunner = ({
     ]
   );
 
+  const finalizeOutcome = useCallback(
+    (isCorrect: boolean) => {
+      if (!currentQuestion) return;
+      if (chapterId && !drillKind) {
+        recordQuestionResult({ subjectId, chapterId, form, isCorrect });
+      }
+      if (isCorrect) {
+        void correctControls.play();
+        setCorrectCount((c) => c + 1);
+        setStatus("correct");
+      } else {
+        void incorrectControls.play();
+        setStatus("wrong");
+        if (!requeuedIds[currentQuestion.id]) {
+          setRequeuedIds((prev) => ({ ...prev, [currentQuestion.id]: true }));
+          setQueue((prev) => [...prev, currentQuestion]);
+        }
+      }
+    },
+    [
+      chapterId,
+      correctControls,
+      currentQuestion,
+      drillKind,
+      form,
+      incorrectControls,
+      recordQuestionResult,
+      requeuedIds,
+      subjectId,
+    ]
+  );
+
   const handleCheckOrContinue = useCallback(() => {
     if (!currentQuestion) return;
 
@@ -154,6 +216,8 @@ export const SpmQuizRunner = ({
       advanceToNext(correctCount);
       return;
     }
+
+    if (status === "review") return;
 
     let isCorrect = false;
 
@@ -173,43 +237,30 @@ export const SpmQuizRunner = ({
           ? norm.length >= 2
           : kws.some((k) => norm.includes(k.toLowerCase()));
     } else if (mode === "drawing") {
-      // Drawing question accepts drawing + optional notes, then shows official diagram rubric
-      isCorrect = hasDrawing || typedAnswer.trim().length > 0;
-    }
-
-    if (chapterId && !drillKind) {
-      recordQuestionResult({ subjectId, chapterId, form, isCorrect });
-    }
-
-    if (isCorrect) {
-      void correctControls.play();
-      setCorrectCount((c) => c + 1);
-      setStatus("correct");
-    } else {
-      void incorrectControls.play();
-      setStatus("wrong");
-      // Re-appear wrong question at the end of the session once
-      if (!requeuedIds[currentQuestion.id]) {
-        setRequeuedIds((prev) => ({ ...prev, [currentQuestion.id]: true }));
-        setQueue((prev) => [...prev, currentQuestion]);
+      // Never auto-pass drawing: reject minimal doodles first, then enforce SPM Skema verification!
+      if (!drawingMetrics.hasStroke || drawingMetrics.strokeCount < 4 || drawingMetrics.inkLength < 150) {
+        setIncompleteDrawingMsg(true);
+        finalizeOutcome(false);
+        return;
       }
+      setIncompleteDrawingMsg(false);
+      setCheckedRubric({});
+      setStatus("review");
+      return;
     }
+
+    finalizeOutcome(isCorrect);
   }, [
     advanceToNext,
-    chapterId,
-    correctControls,
     correctCount,
     currentQuestion,
-    drillKind,
-    form,
-    hasDrawing,
-    incorrectControls,
+    drawingMetrics.hasStroke,
+    drawingMetrics.inkLength,
+    drawingMetrics.strokeCount,
+    finalizeOutcome,
     mode,
-    recordQuestionResult,
-    requeuedIds,
     selectedOptionId,
     status,
-    subjectId,
     typedAnswer,
   ]);
 
@@ -342,6 +393,9 @@ export const SpmQuizRunner = ({
                 setSelectedOptionId(null);
                 setTypedAnswer("");
                 setHasDrawing(false);
+                setDrawingMetrics({ hasStroke: false, strokeCount: 0, inkLength: 0, coveragePct: 0 });
+                setCheckedRubric({});
+                setIncompleteDrawingMsg(false);
                 setStatus("none");
                 setCorrectCount(0);
                 setRequeuedIds({});
@@ -498,7 +552,13 @@ export const SpmQuizRunner = ({
         {/* Mode 3: Drawing Canvas + Optional Label (Kertas 2 Graphs / Diagrams) */}
         {mode === "drawing" && (
           <div className="space-y-3">
-            <DrawingPad lang={lang} onDrawChange={setHasDrawing} />
+            <DrawingPad
+              key={`${currentQuestion.id}-${activeIndex}`}
+              lang={lang}
+              disabled={status !== "none"}
+              onDrawChange={setHasDrawing}
+              onMetricsChange={setDrawingMetrics}
+            />
             <input
               type="text"
               disabled={status !== "none"}
@@ -514,12 +574,93 @@ export const SpmQuizRunner = ({
           </div>
         )}
 
-        {status !== "none" && (
+        {/* Interactive SPM Skema Audit for Drawing Questions */}
+        {status === "review" && mode === "drawing" && (
+          <div className="mt-5 space-y-3 rounded-2xl border-2 border-sky-300 bg-sky-50/90 p-5 text-sm dark:border-sky-800 dark:bg-sky-950/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-extrabold text-sky-900 dark:text-sky-200">
+                {lang === "ms"
+                  ? "Semak Lukisan Anda Mengikut Skema Rasmi SPM:"
+                  : "Verify Your Diagram Against Official SPM Skema:"}
+              </p>
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-sky-700 dark:bg-slate-900 dark:text-sky-300">
+                {drawingMetrics.strokeCount}{" "}
+                {lang === "ms" ? "garisan dilukis" : "strokes drawn"} •{" "}
+                {drawingMetrics.coveragePct}%{" "}
+                {lang === "ms" ? "kawasan" : "area"}
+              </span>
+            </div>
+
+            {correctDisplay && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-950">
+                <span className="font-extrabold">
+                  {lang === "ms" ? "Rujukan Skema: " : "Skema Reference: "}
+                </span>
+                {correctDisplay}
+              </div>
+            )}
+
+            <div className="space-y-2">
+              {activeChecklist.map((item, idx) => (
+                <label
+                  key={idx}
+                  className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-sky-200 bg-white p-3 text-xs font-bold text-neutral-800 hover:bg-sky-50/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                >
+                  <input
+                    type="checkbox"
+                    checked={Boolean(checkedRubric[idx])}
+                    onChange={(e) =>
+                      setCheckedRubric((prev) => ({
+                        ...prev,
+                        [idx]: e.target.checked,
+                      }))
+                    }
+                    className="mt-0.5 h-4 w-4 accent-green-600"
+                  />
+                  <span>{t(item, lang)}</span>
+                </label>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="dangerOutline"
+                onClick={() => finalizeOutcome(false)}
+              >
+                {lang === "ms"
+                  ? "Ada Unsur Tertinggal / Salah (Ulang Semula)"
+                  : "Missing / Wrong Element (Redraw Later)"}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={!allRubricChecked}
+                onClick={() => finalizeOutcome(true)}
+              >
+                {lang === "ms"
+                  ? "Semua Syarat Skema Lengkap (+Markah)"
+                  : "All Checked Elements Correct (+Mark)"}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {(status === "correct" || status === "wrong") && (
           <div className="mt-5 rounded-xl border-2 border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <div className="mb-1 flex items-center gap-2 font-bold">
               <Lightbulb className="h-4 w-4 text-amber-600" />
               {t(UI_TEXT.quiz.explanation, lang)}
             </div>
+            {incompleteDrawingMsg && (
+              <p className="mb-1.5 font-extrabold text-rose-700">
+                {lang === "ms"
+                  ? "Lukisan terlalu ringkas / tidak lengkap (kurang unsur rajah atau label wajib)."
+                  : "Sketch too brief or incomplete — full SPM diagrams require structure, bonds/axes, and labels."}
+              </p>
+            )}
             <p>{t(currentQuestion.explanation, lang)}</p>
           </div>
         )}
@@ -551,22 +692,27 @@ export const SpmQuizRunner = ({
                 </div>
               </div>
             )}
+            {status === "review" && (
+              <p className="text-xs font-bold text-sky-700 dark:text-sky-300">
+                {lang === "ms"
+                  ? "Tandakan semua kotak skema di atas atau pilih 'Ada Unsur Tertinggal' untuk teruskan."
+                  : "Verify all Skema boxes above or choose 'Missing / Wrong Element' to grade your drawing."}
+              </p>
+            )}
           </div>
 
-          <Button
-            size="lg"
-            disabled={!canCheck}
-            variant={
-              status === "wrong"
-                ? "danger"
-                : "secondary"
-            }
-            onClick={handleCheckOrContinue}
-          >
-            {status === "none"
-              ? t(UI_TEXT.quiz.check, lang)
-              : t(UI_TEXT.quiz.continueBtn, lang)}
-          </Button>
+          {status !== "review" && (
+            <Button
+              size="lg"
+              disabled={!canCheck}
+              variant={status === "wrong" ? "danger" : "secondary"}
+              onClick={handleCheckOrContinue}
+            >
+              {status === "none"
+                ? t(UI_TEXT.quiz.check, lang)
+                : t(UI_TEXT.quiz.continueBtn, lang)}
+            </Button>
+          )}
         </div>
       </footer>
     </div>

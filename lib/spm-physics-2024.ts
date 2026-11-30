@@ -1250,6 +1250,11 @@ export function getPhysics2024K2QuizItems(): QuizItem[] {
         ms: "[Kertas 2 Q1] Lukis dua graf Halaju-Masa: Rajah 1.1 (berkadar songsang) dan Rajah 1.2 (bertambah secara linear dari asalan).",
       },
       options: [],
+      drawingChecklist: [
+        { en: "Axes labelled clearly (Velocity / Halaju vs Time / Masa)", ms: "Paksi berlabel jelas (Halaju lawan Masa)" },
+        { en: "Diagram 1.1: Smooth downward hyperbola curve (inversely proportional)", ms: "Rajah 1.1: Lengkung menurun licin (berkadar songsang)" },
+        { en: "Diagram 1.2: Straight upward line starting from origin (0, 0)", ms: "Rajah 1.2: Garis lurus menaik dari asalan (0, 0)" },
+      ],
       sampleAnswer: {
         en: "Diagram 1.1: Smooth downward curve; Diagram 1.2: Straight upward line from (0,0).",
         ms: "Rajah 1.1: Lengkung menurun; Rajah 1.2: Garis lurus menaik dari asalan.",
@@ -1389,6 +1394,11 @@ export function getPhysics2024K2QuizItems(): QuizItem[] {
         ms: "[Kertas 2 Q11(d)-(e)] Lukis rajah sinar cahaya dari duit syiling di dalam air ke mata pemerhati di udara (menjauhi normal) DAN pantulan dalam penuh dalam gentian optik.",
       },
       options: [],
+      drawingChecklist: [
+        { en: "Normal line perpendicular to water-air surface with ray bending AWAY from normal", ms: "Garis normal serenjang dengan permukaan air-udara dan sinar membias MENJAUHI normal" },
+        { en: "Arrowheads shown on rays travelling from coin to eye", ms: "Anak panah arah sinar ditunjukkan dari syiling ke mata" },
+        { en: "Optical fibre shows ray undergoing repeated Total Internal Reflection inside core (i > c)", ms: "Gentian optik menunjukkan sinar memantul dalam penuh berulang kali dalam teras" },
+      ],
       sampleAnswer: {
         en: "Ray refracts away from normal at water-air boundary; inside fibre, ray reflects totally inside high-n core.",
         ms: "Sinar membias menjauhi normal di sempadan air-udara; di dalam gentian optik, sinar mengalami pantulan dalam penuh.",
