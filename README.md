@@ -45,7 +45,7 @@ Here is the folder structure of this app.
 
 <!--- FOLDER_STRUCTURE_START --->
 ```bash
-duolingo-clone/
+examku/
   |- actions/
     |-- challenge-progress.ts
     |-- user-progress.ts
@@ -68,12 +68,14 @@ duolingo-clone/
     |-- ui/
     |-- banner.tsx
     |-- feed-wrapper.tsx
+    |-- lang-toggle.tsx
     |-- mobile-header.tsx
     |-- mobile-sidebar.tsx
     |-- promo.tsx
     |-- quests.tsx
     |-- sidebar-item.tsx
     |-- sidebar.tsx
+    |-- spm-quiz-runner.tsx
     |-- sticky-wrapper.tsx
     |-- user-progress.tsx
   |- config/
@@ -84,12 +86,20 @@ duolingo-clone/
     |-- schema.ts
   |- lib/
     |-- admin.ts
+    |-- analysis.ts
+    |-- api-validation.ts
+    |-- i18n.ts
+    |-- security.ts
+    |-- spm-data.ts
+    |-- spm-papers.ts
+    |-- spm-patterns.ts
     |-- stripe.ts
     |-- utils.ts
   |- public/
   |- scripts/
     |-- prod.ts
   |- store/
+    |-- use-examku-store.ts
     |-- use-exit-modal.ts
     |-- use-hearts-modal.ts
     |-- use-practice-modal.ts
