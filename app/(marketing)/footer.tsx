@@ -10,7 +10,7 @@ export const Footer = () => {
           {SPM_SUBJECTS.map((sub) => (
             <Link
               key={sub.id}
-              href="/courses"
+              href="/learn"
               className="inline-flex items-center gap-1.5 rounded-lg border bg-white px-3 py-1.5 text-xs font-bold text-neutral-700 shadow-sm transition hover:bg-green-50"
             >
               <span>{sub.emoji}</span>

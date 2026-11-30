@@ -9,7 +9,9 @@ import { useRouter } from "next/navigation";
 import Confetti from "react-confetti";
 import { useAudio, useWindowSize } from "react-use";
 
+import { DrawingPad } from "@/components/drawing-pad";
 import { LangToggle } from "@/components/lang-toggle";
+import { QuestionVisual } from "@/components/question-visual";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { MAX_HEARTS } from "@/constants";
@@ -20,6 +22,7 @@ import { useExamkuStore } from "@/store/use-examku-store";
 export type QuizItem = {
   id: string;
   type: "SELECT" | "KBAT";
+  inputMode?: "choice" | "typed" | "drawing";
   yearTag?: string;
   question: LocalizedText | string;
   options: {
@@ -27,6 +30,8 @@ export type QuizItem = {
     text: LocalizedText | string;
     correct: boolean;
   }[];
+  correctKeywords?: string[];
+  sampleAnswer?: LocalizedText | string;
   explanation: LocalizedText | string;
 };
 
@@ -69,28 +74,40 @@ export const SpmQuizRunner = ({
   });
   const [finishAudio] = useAudio({ src: "/finish.mp3", autoPlay: false });
 
+  // Dynamic queue so wrong questions automatically reappear at the end (Duolingo style)
+  const [queue, setQueue] = useState<QuizItem[]>(questions);
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+  const [typedAnswer, setTypedAnswer] = useState("");
+  const [hasDrawing, setHasDrawing] = useState(false);
   const [status, setStatus] = useState<"none" | "correct" | "wrong">("none");
   const [correctCount, setCorrectCount] = useState(0);
+  const [requeuedIds, setRequeuedIds] = useState<Record<string, boolean>>({});
   const [finished, setFinished] = useState(false);
 
-  const currentQuestion = questions[activeIndex];
+  const currentQuestion = queue[activeIndex];
+  const mode = currentQuestion?.inputMode ?? "choice";
+
   const progressPct =
-    questions.length === 0 ? 0 : (activeIndex / questions.length) * 100;
+    queue.length === 0 ? 0 : (activeIndex / queue.length) * 100;
 
-  const handleCheckOrNext = useCallback(() => {
-    if (!currentQuestion) return;
+  const canCheck =
+    status !== "none" ||
+    (mode === "choice" && !!selectedOptionId) ||
+    (mode === "typed" && typedAnswer.trim().length > 0) ||
+    (mode === "drawing" && (hasDrawing || typedAnswer.trim().length > 0));
 
-    if (status === "wrong") {
-      setStatus("none");
-      setSelectedOptionId(null);
-      return;
-    }
+  const correctChoice = currentQuestion?.options.find((o) => o.correct);
+  const correctDisplay = currentQuestion?.sampleAnswer
+    ? t(currentQuestion.sampleAnswer, lang)
+    : correctChoice
+      ? t(correctChoice.text, lang)
+      : "";
 
-    if (status === "correct") {
+  const advanceToNext = useCallback(
+    (finalCorrectCount: number) => {
       const nextIdx = activeIndex + 1;
-      if (nextIdx >= questions.length) {
+      if (nextIdx >= queue.length) {
         if (lessonId) {
           completeLesson(lessonId, questions.length * 10);
         }
@@ -99,7 +116,7 @@ export const SpmQuizRunner = ({
             drillId: lessonId ?? `${subjectId}-${drillKind}`,
             subjectId,
             kind: drillKind,
-            correct: correctCount,
+            correct: Math.min(finalCorrectCount, questions.length),
             total: questions.length,
           });
         }
@@ -108,17 +125,53 @@ export const SpmQuizRunner = ({
         setActiveIndex(nextIdx);
         setStatus("none");
         setSelectedOptionId(null);
+        setTypedAnswer("");
+        setHasDrawing(false);
       }
+    },
+    [
+      activeIndex,
+      completeLesson,
+      drillKind,
+      lessonId,
+      questions.length,
+      queue.length,
+      recordDrillResult,
+      subjectId,
+    ]
+  );
+
+  const handleCheckOrContinue = useCallback(() => {
+    if (!currentQuestion) return;
+
+    // Both "correct" and "wrong" now advance via CONTINUE!
+    if (status === "correct" || status === "wrong") {
+      advanceToNext(correctCount);
       return;
     }
 
-    if (!selectedOptionId) return;
-    const chosen = currentQuestion.options.find(
-      (opt) => opt.id === selectedOptionId
-    );
-    if (!chosen) return;
+    let isCorrect = false;
 
-    const isCorrect = chosen.correct;
+    if (mode === "choice") {
+      if (!selectedOptionId) return;
+      const chosen = currentQuestion.options.find(
+        (opt) => opt.id === selectedOptionId
+      );
+      if (!chosen) return;
+      isCorrect = chosen.correct;
+    } else if (mode === "typed") {
+      const norm = typedAnswer.trim().toLowerCase();
+      if (!norm) return;
+      const kws = currentQuestion.correctKeywords ?? [];
+      isCorrect =
+        kws.length === 0
+          ? norm.length >= 2
+          : kws.some((k) => norm.includes(k.toLowerCase()));
+    } else if (mode === "drawing") {
+      // Drawing question accepts drawing + optional notes, then shows official diagram rubric
+      isCorrect = hasDrawing || typedAnswer.trim().length > 0;
+    }
+
     if (chapterId && !drillKind) {
       recordQuestionResult({ subjectId, chapterId, form, isCorrect });
     }
@@ -130,33 +183,42 @@ export const SpmQuizRunner = ({
     } else {
       void incorrectControls.play();
       setStatus("wrong");
+      // Re-appear wrong question at the end of the session once
+      if (!requeuedIds[currentQuestion.id]) {
+        setRequeuedIds((prev) => ({ ...prev, [currentQuestion.id]: true }));
+        setQueue((prev) => [...prev, currentQuestion]);
+      }
     }
   }, [
-    activeIndex,
+    advanceToNext,
     chapterId,
-    completeLesson,
     correctControls,
     correctCount,
     currentQuestion,
     drillKind,
     form,
+    hasDrawing,
     incorrectControls,
-    lessonId,
-    questions.length,
-    recordDrillResult,
+    mode,
     recordQuestionResult,
+    requeuedIds,
     selectedOptionId,
     status,
     subjectId,
+    typedAnswer,
   ]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (finished || !currentQuestion) return;
-      if (e.key === "Enter") {
+      if (
+        e.key === "Enter" &&
+        mode === "choice" &&
+        document.activeElement?.tagName !== "TEXTAREA"
+      ) {
         e.preventDefault();
-        handleCheckOrNext();
-      } else if (status === "none") {
+        if (canCheck) handleCheckOrContinue();
+      } else if (status === "none" && mode === "choice") {
         const idx = ["1", "2", "3", "4"].indexOf(e.key);
         if (idx !== -1 && currentQuestion.options[idx]) {
           setSelectedOptionId(currentQuestion.options[idx].id);
@@ -165,17 +227,17 @@ export const SpmQuizRunner = ({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [currentQuestion, finished, handleCheckOrNext, status]);
+  }, [canCheck, currentQuestion, finished, handleCheckOrContinue, mode, status]);
 
   if (finished || !currentQuestion) {
     const accuracy =
       questions.length > 0
         ? Math.min(100, Math.round((correctCount / questions.length) * 100))
         : 100;
-    const xpEarned = correctCount * 10 + questions.length * 5;
+    const xpEarned = Math.min(correctCount, questions.length) * 10 + questions.length * 5;
 
     return (
-      <div className="flex min-h-screen flex-col justify-between bg-white">
+      <div className="flex min-h-screen flex-col justify-between bg-white dark:bg-[#131f24]">
         {finishAudio}
         <Confetti
           recycle={false}
@@ -186,8 +248,8 @@ export const SpmQuizRunner = ({
         />
 
         <div className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
-          <Image src="/finish.svg" alt="Finish" height={110} width={110} />
-          <h1 className="text-2xl font-extrabold text-neutral-800 lg:text-3xl">
+          <Image src="/octopus-study.png" alt="Examku Octopus" height={120} width={120} />
+          <h1 className="text-2xl font-extrabold text-neutral-800 dark:text-white lg:text-3xl">
             {t(UI_TEXT.quiz.completedTitle, lang)}
           </h1>
           <p className="text-sm font-semibold text-neutral-500">
@@ -222,16 +284,20 @@ export const SpmQuizRunner = ({
           </div>
         </div>
 
-        <footer className="border-t-2 bg-white px-6 py-5">
+        <footer className="border-t-2 bg-white px-6 py-5 dark:border-slate-700 dark:bg-[#1b2b34]">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
             <Button
               variant="primaryOutline"
               size="lg"
               onClick={() => {
+                setQueue(questions);
                 setActiveIndex(0);
                 setSelectedOptionId(null);
+                setTypedAnswer("");
+                setHasDrawing(false);
                 setStatus("none");
                 setCorrectCount(0);
+                setRequeuedIds({});
                 setFinished(false);
               }}
             >
@@ -260,7 +326,7 @@ export const SpmQuizRunner = ({
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-white">
+    <div className="flex min-h-screen flex-col justify-between bg-white dark:bg-[#131f24]">
       {correctAudio}
       {incorrectAudio}
 
@@ -285,8 +351,8 @@ export const SpmQuizRunner = ({
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-8">
-        <div className="mb-4 flex flex-wrap items-center gap-2">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-6">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-green-300 bg-green-50 px-3 py-1 text-xs font-bold text-green-700">
             {t(title, lang)}
           </span>
@@ -295,59 +361,111 @@ export const SpmQuizRunner = ({
               {currentQuestion.yearTag}
             </span>
           )}
-          <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">
-            {currentQuestion.type === "KBAT" ? "KBAT / HOTS" : "Objective"}
-          </span>
+          {requeuedIds[currentQuestion.id] && activeIndex >= questions.length && (
+            <span className="rounded-full border border-rose-300 bg-rose-50 px-3 py-1 text-xs font-extrabold text-rose-700">
+              {lang === "ms" ? "Ulang Jawab (Salah Tadi)" : "Mistake Review"}
+            </span>
+          )}
         </div>
 
-        <h2 className="mb-6 text-xl font-bold leading-snug text-neutral-800 lg:text-2xl">
+        {/* Attractive Visual Diagram / Octopus Buddy */}
+        <QuestionVisual
+          questionId={currentQuestion.id}
+          subjectId={subjectId}
+          yearTag={currentQuestion.yearTag}
+          lang={lang}
+        />
+
+        <h2 className="mb-5 text-lg font-bold leading-snug text-neutral-800 dark:text-white lg:text-2xl">
           {t(currentQuestion.question, lang)}
         </h2>
 
-        <div className="grid gap-3">
-          {currentQuestion.options.map((opt, idx) => {
-            const isSelected = selectedOptionId === opt.id;
-            const showCorrect = status === "correct" && isSelected;
-            const showWrong = status === "wrong" && isSelected;
+        {/* Mode 1: Multiple Choice (Kertas 1) */}
+        {mode === "choice" && (
+          <div className="grid gap-3">
+            {currentQuestion.options.map((opt, idx) => {
+              const isSelected = selectedOptionId === opt.id;
+              const showCorrect =
+                (status === "correct" && isSelected) ||
+                (status === "wrong" && opt.correct);
+              const showWrong = status === "wrong" && isSelected && !opt.correct;
 
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                disabled={status !== "none"}
-                onClick={() => setSelectedOptionId(opt.id)}
-                className={cn(
-                  "flex items-center justify-between rounded-xl border-2 border-b-4 p-4 text-left transition hover:bg-slate-50 active:border-b-2",
-                  isSelected &&
-                    status === "none" &&
-                    "border-sky-400 bg-sky-50 hover:bg-sky-50",
-                  showCorrect &&
-                    "border-green-500 bg-green-100 text-green-800 hover:bg-green-100",
-                  showWrong &&
-                    "border-rose-500 bg-rose-100 text-rose-800 hover:bg-rose-100"
-                )}
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className={cn(
-                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 text-xs font-extrabold",
-                      isSelected
-                        ? "border-sky-400 text-sky-600"
-                        : "border-neutral-200 text-neutral-500",
-                      showCorrect && "border-green-500 text-green-700",
-                      showWrong && "border-rose-500 text-rose-700"
-                    )}
-                  >
-                    {idx + 1}
-                  </span>
-                  <span className="font-semibold text-neutral-700">
-                    {t(opt.text, lang)}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={status !== "none"}
+                  onClick={() => setSelectedOptionId(opt.id)}
+                  className={cn(
+                    "flex items-center justify-between rounded-xl border-2 border-b-4 p-4 text-left transition hover:bg-slate-50 active:border-b-2 dark:border-slate-700 dark:hover:bg-[#1b2b34]",
+                    isSelected &&
+                      status === "none" &&
+                      "border-sky-400 bg-sky-50 hover:bg-sky-50 dark:bg-sky-950/40",
+                    showCorrect &&
+                      "border-green-500 bg-green-100 text-green-800 hover:bg-green-100 dark:bg-emerald-950/60 dark:text-emerald-200",
+                    showWrong &&
+                      "border-rose-500 bg-rose-100 text-rose-800 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-200"
+                  )}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={cn(
+                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 text-xs font-extrabold",
+                        isSelected
+                          ? "border-sky-400 text-sky-600"
+                          : "border-neutral-200 text-neutral-500",
+                        showCorrect && "border-green-500 text-green-700",
+                        showWrong && "border-rose-500 text-rose-700"
+                      )}
+                    >
+                      {idx + 1}
+                    </span>
+                    <span className="font-semibold text-neutral-700 dark:text-slate-100">
+                      {t(opt.text, lang)}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Mode 2: Typed Answer (Kertas 2 Structured / Calculations) */}
+        {mode === "typed" && (
+          <div className="space-y-3">
+            <textarea
+              rows={4}
+              disabled={status !== "none"}
+              value={typedAnswer}
+              onChange={(e) => setTypedAnswer(e.target.value)}
+              placeholder={
+                lang === "ms"
+                  ? "Taip jawapan & jalan kerja anda di sini..."
+                  : "Type your Kertas 2 answer & working here..."
+              }
+              className="w-full rounded-xl border-2 border-slate-300 bg-slate-50 p-4 text-sm font-medium outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-[#1b2b34] dark:text-white"
+            />
+          </div>
+        )}
+
+        {/* Mode 3: Drawing Canvas + Optional Label (Kertas 2 Graphs / Diagrams) */}
+        {mode === "drawing" && (
+          <div className="space-y-3">
+            <DrawingPad lang={lang} onDrawChange={setHasDrawing} />
+            <input
+              type="text"
+              disabled={status !== "none"}
+              value={typedAnswer}
+              onChange={(e) => setTypedAnswer(e.target.value)}
+              placeholder={
+                lang === "ms"
+                  ? "Nota / label tambahan rajah anda (pilihan)..."
+                  : "Optional notes / labels for your diagram..."
+              }
+              className="w-full rounded-xl border-2 border-slate-200 px-3 py-2 text-xs font-medium outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-[#1b2b34] dark:text-white"
+            />
+          </div>
+        )}
 
         {status !== "none" && (
           <div className="mt-5 rounded-xl border-2 border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -362,45 +480,45 @@ export const SpmQuizRunner = ({
 
       <footer
         className={cn(
-          "border-t-2 px-6 py-5 transition-colors",
-          status === "correct" && "border-green-200 bg-green-100",
-          status === "wrong" && "border-rose-200 bg-rose-100"
+          "border-t-2 px-6 py-5 transition-colors dark:border-slate-700",
+          status === "correct" && "border-green-200 bg-green-100 dark:bg-emerald-950/60",
+          status === "wrong" && "border-rose-200 bg-rose-100 dark:bg-rose-950/60"
         )}
       >
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
-          <div className="flex items-center gap-2 font-bold">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3 font-bold">
             {status === "correct" && (
-              <span className="flex items-center gap-2 text-green-600">
-                <CheckCircle2 className="h-6 w-6" />
-                {t(UI_TEXT.quiz.correctMsg, lang)}
-              </span>
+              <div className="flex items-center gap-2 text-green-700 dark:text-emerald-300">
+                <CheckCircle2 className="h-7 w-7 shrink-0" />
+                <span>{t(UI_TEXT.quiz.correctMsg, lang)}</span>
+              </div>
             )}
             {status === "wrong" && (
-              <span className="flex items-center gap-2 text-rose-600">
-                <XCircle className="h-6 w-6" />
-                {t(UI_TEXT.quiz.wrongMsg, lang)}
-              </span>
+              <div className="flex items-start gap-3 text-rose-700 dark:text-rose-300">
+                <XCircle className="mt-0.5 h-7 w-7 shrink-0" />
+                <div>
+                  <p className="text-sm font-extrabold">
+                    {lang === "ms" ? "Jawapan betul:" : "Correct solution:"}
+                  </p>
+                  <p className="text-sm font-semibold">{correctDisplay}</p>
+                </div>
+              </div>
             )}
           </div>
 
           <Button
             size="lg"
-            disabled={!selectedOptionId}
+            disabled={!canCheck}
             variant={
               status === "wrong"
                 ? "danger"
-                : status === "correct"
-                  ? "secondary"
-                  : "secondary"
+                : "secondary"
             }
-            onClick={handleCheckOrNext}
+            onClick={handleCheckOrContinue}
           >
-            {status === "none" && t(UI_TEXT.quiz.check, lang)}
-            {status === "wrong" && t(UI_TEXT.quiz.retry, lang)}
-            {status === "correct" &&
-              (activeIndex + 1 >= questions.length
-                ? t(UI_TEXT.quiz.continueBtn, lang)
-                : t(UI_TEXT.quiz.next, lang))}
+            {status === "none"
+              ? t(UI_TEXT.quiz.check, lang)
+              : t(UI_TEXT.quiz.continueBtn, lang)}
           </Button>
         </div>
       </footer>

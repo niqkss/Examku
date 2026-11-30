@@ -22,7 +22,7 @@ export default function MarketingPage() {
 
   const handleGuestStart = () => {
     enterGuestMode();
-    router.push("/courses");
+    router.push("/learn");
   };
 
   return (

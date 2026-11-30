@@ -1,3 +1,5 @@
+import type { QuizItem } from "@/components/spm-quiz-runner";
+
 import type { LocalizedText } from "./i18n";
 import type { SpmQuestion } from "./spm-data";
 
@@ -1235,3 +1237,167 @@ export const PHYSICS_2024_K2_SECTIONS: Paper2SectionQuestion[] = [
     ],
   },
 ];
+
+export function getPhysics2024K2QuizItems(): QuizItem[] {
+  return [
+    {
+      id: "phy-2024-k2-draw-q1",
+      type: "KBAT",
+      inputMode: "drawing",
+      yearTag: "SPM 2024 K2 • Q1 (Drawing)",
+      question: {
+        en: "[Kertas 2 Q1] Sketch the two Velocity-Time graphs: Diagram 1.1 (velocity inversely proportional to time) and Diagram 1.2 (velocity linearly increasing from origin).",
+        ms: "[Kertas 2 Q1] Lukis dua graf Halaju-Masa: Rajah 1.1 (berkadar songsang) dan Rajah 1.2 (bertambah secara linear dari asalan).",
+      },
+      options: [],
+      sampleAnswer: {
+        en: "Diagram 1.1: Smooth downward curve; Diagram 1.2: Straight upward line from (0,0).",
+        ms: "Rajah 1.1: Lengkung menurun; Rajah 1.2: Garis lurus menaik dari asalan.",
+      },
+      explanation: {
+        en: "1 mark for Diagram 1.1 (Inversely proportional curve) + 1 mark for Diagram 1.2 (Linearly increasing line).",
+        ms: "1 markah untuk lengkung berkadar songsang (Rajah 1.1) dan 1 markah untuk garis lurus linear (Rajah 1.2).",
+      },
+    },
+    {
+      id: "phy-2024-k2-type-q2",
+      type: "KBAT",
+      inputMode: "typed",
+      yearTag: "SPM 2024 K2 • Q2 (Typed)",
+      question: {
+        en: "[Kertas 2 Q2(b)] A boy of weight W = 300 N slides down a 30° rough inclined plane. Type your calculation and final value for Wx (in N).",
+        ms: "[Kertas 2 Q2(b)] Berat budak lelaki ialah W = 300 N di atas satah condong 30°. Taip jalan kira dan nilai komponen berat selari satah, Wx (dalam N).",
+      },
+      options: [],
+      correctKeywords: ["150"],
+      sampleAnswer: {
+        en: "Wx = 300 sin 30° = 150 N",
+        ms: "Wx = 300 sin 30° = 150 N",
+      },
+      explanation: {
+        en: "1 mark for substitution (300 sin 30°) + 1 mark for correct answer with unit (150 N).",
+        ms: "1 markah untuk gantian (300 sin 30°) dan 1 markah untuk jawapan dengan unit (150 N).",
+      },
+    },
+    {
+      id: "phy-2024-k2-type-q3",
+      type: "KBAT",
+      inputMode: "typed",
+      yearTag: "SPM 2024 K2 • Q3 (Typed)",
+      question: {
+        en: "[Kertas 2 Q3(b)(ii)] Given mass defect = 8.5158 × 10⁻²⁸ kg and c = 3 × 10⁸ m s⁻¹, calculate the nuclear energy released E = mc² (in J).",
+        ms: "[Kertas 2 Q3(b)(ii)] Diberi cacat jisim = 8.5158 × 10⁻²⁸ kg dan c = 3 × 10⁸ m s⁻¹. Hitung tenaga nuklear dibebaskan E = mc² (dalam J).",
+      },
+      options: [],
+      correctKeywords: ["7.66", "7.664"],
+      sampleAnswer: {
+        en: "7.6642 × 10⁻¹¹ J",
+        ms: "7.6642 × 10⁻¹¹ J",
+      },
+      explanation: {
+        en: "E = 8.5158 × 10⁻²⁸ × (3 × 10⁸)² = 7.6642 × 10⁻¹¹ J (2 marks).",
+        ms: "E = 8.5158 × 10⁻²⁸ × (3 × 10⁸)² = 7.6642 × 10⁻¹¹ J (2 markah).",
+      },
+    },
+    {
+      id: "phy-2024-k2-type-q4",
+      type: "KBAT",
+      inputMode: "typed",
+      yearTag: "SPM 2024 K2 • Q4 (Typed)",
+      question: {
+        en: "[Kertas 2 Q4(b)(i)] A hydrometer has mass 0.028 kg (g = 9.81 m s⁻²). Type its weight W (in N).",
+        ms: "[Kertas 2 Q4(b)(i)] Hidrometer berjisim 0.028 kg (g = 9.81 m s⁻²). Taip berat hidrometer W (dalam N).",
+      },
+      options: [],
+      correctKeywords: ["0.274", "0.275", "0.2747"],
+      sampleAnswer: {
+        en: "W = 0.028 × 9.81 = 0.2747 N",
+        ms: "W = 0.028 × 9.81 = 0.2747 N",
+      },
+      explanation: {
+        en: "W = mg = 0.028 × 9.81 = 0.2747 N (or 0.275 N).",
+        ms: "W = mg = 0.028 × 9.81 = 0.2747 N.",
+      },
+    },
+    {
+      id: "phy-2024-k2-type-q5",
+      type: "KBAT",
+      inputMode: "typed",
+      yearTag: "SPM 2024 K2 • Q5(e) (Typed)",
+      question: {
+        en: "[Kertas 2 Q5(e)] A 0.04 kg magnet accelerates at 0.05 m s⁻² with thrust T = 0.3 N. Using T - Fp = ma, calculate repulsive force Fp (in N).",
+        ms: "[Kertas 2 Q5(e)] Magnet 0.04 kg memecut 0.05 m s⁻² dengan daya tujah T = 0.3 N. Hitung daya tolakan Fp (dalam N).",
+      },
+      options: [],
+      correctKeywords: ["0.298"],
+      sampleAnswer: {
+        en: "0.3 - Fp = 0.04 × 0.05 → Fp = 0.298 N",
+        ms: "0.3 - Fp = 0.04 × 0.05 → Fp = 0.298 N",
+      },
+      explanation: {
+        en: "0.3 - Fp = 0.002 → Fp = 0.298 N (2 marks).",
+        ms: "0.3 - Fp = 0.002 → Fp = 0.298 N (2 markah).",
+      },
+    },
+    {
+      id: "phy-2024-k2-type-q6",
+      type: "KBAT",
+      inputMode: "typed",
+      yearTag: "SPM 2024 K2 • Q6(e) (Typed)",
+      question: {
+        en: "[Kertas 2 Q6(e)] Using Charles' Law (V₁/301 = 33.5/363), calculate the volume V₁ (in cm³) of the dented ping pong ball at 28°C.",
+        ms: "[Kertas 2 Q6(e)] Menggunakan Hukum Charles (V₁/301 = 33.5/363), hitung isi padu V₁ (dalam cm³) bola ping pong pada 28°C.",
+      },
+      options: [],
+      correctKeywords: ["27.78", "27.8"],
+      sampleAnswer: {
+        en: "V₁ = 27.78 cm³",
+        ms: "V₁ = 27.78 cm³",
+      },
+      explanation: {
+        en: "Convert 28°C = 301 K and 90°C = 363 K. V₁ = (33.5 × 301) / 363 = 27.78 cm³.",
+        ms: "V₁ = (33.5 × 301) / 363 = 27.78 cm³.",
+      },
+    },
+    {
+      id: "phy-2024-k2-type-q7",
+      type: "KBAT",
+      inputMode: "typed",
+      yearTag: "SPM 2024 K2 • Q7(b) (Typed)",
+      question: {
+        en: "[Kertas 2 Q7(b)] Calculate resistance R = ρl/A where l = 0.54 m, A = 1.25 × 10⁻⁹ m², and ρ = 5.6 × 10⁻⁸ Ω m (give value in Ω).",
+        ms: "[Kertas 2 Q7(b)] Hitung rintangan R = ρl/A apabila l = 0.54 m, A = 1.25 × 10⁻⁹ m², dan ρ = 5.6 × 10⁻⁸ Ω m (dalam Ω).",
+      },
+      options: [],
+      correctKeywords: ["24.19", "24.2"],
+      sampleAnswer: {
+        en: "24.192 Ω",
+        ms: "24.192 Ω",
+      },
+      explanation: {
+        en: "R = (5.6 × 10⁻⁸ × 0.54) / (1.25 × 10⁻⁹) = 24.192 Ω.",
+        ms: "R = (5.6 × 10⁻⁸ × 0.54) / (1.25 × 10⁻⁹) = 24.192 Ω.",
+      },
+    },
+    {
+      id: "phy-2024-k2-draw-q11",
+      type: "KBAT",
+      inputMode: "drawing",
+      yearTag: "SPM 2024 K2 • Q11 (Drawing)",
+      question: {
+        en: "[Kertas 2 Q11(d)-(e)] Draw the ray diagram showing light travelling from the coin underwater into the observer's eye in air (bending away from normal) AND total internal reflection inside an optical fibre core.",
+        ms: "[Kertas 2 Q11(d)-(e)] Lukis rajah sinar cahaya dari duit syiling di dalam air ke mata pemerhati di udara (menjauhi normal) DAN pantulan dalam penuh dalam gentian optik.",
+      },
+      options: [],
+      sampleAnswer: {
+        en: "Ray refracts away from normal at water-air boundary; inside fibre, ray reflects totally inside high-n core.",
+        ms: "Sinar membias menjauhi normal di sempadan air-udara; di dalam gentian optik, sinar mengalami pantulan dalam penuh.",
+      },
+      explanation: {
+        en: "Light speeds up in air (refracts away from normal → apparent depth). In optical fibre, high-n inner core and low-n outer cladding keep light trapped via TIR.",
+        ms: "Cahaya dibiaskan menjauhi normal menghasilkan dalam ketara. Teras dalam berindeks biasan tinggi memantulkan cahaya sepenuhnya.",
+      },
+    },
+  ];
+}
+

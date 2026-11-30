@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import {
-  ArrowLeft,
   BarChart3,
   BookOpen,
   CheckCircle2,
@@ -17,25 +16,54 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 
-import { SpmQuizRunner } from "@/components/spm-quiz-runner";
+import {
+  DuolingoRoadmap,
+  type RoadmapNode,
+} from "@/components/duolingo-roadmap";
+import type { QuizItem } from "@/components/spm-quiz-runner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { MAX_HEARTS } from "@/constants";
 import { calculateStudentAnalysis } from "@/lib/analysis";
-import { t, UI_TEXT } from "@/lib/i18n";
-import { getSubjectById } from "@/lib/spm-data";
+import { t, UI_TEXT, type LocalizedText } from "@/lib/i18n";
+import {
+  getSubjectById,
+  SPM_SUBJECTS,
+  type SpmChapter,
+  type SpmQuestion,
+} from "@/lib/spm-data";
 import {
   getPastYearPapersForSubject,
   PAST_YEAR_SPM_YEARS,
   type PastYearSpmPaper,
 } from "@/lib/spm-past-years";
+import { getPhysics2024K2QuizItems } from "@/lib/spm-physics-2024";
 import { cn } from "@/lib/utils";
 import { useExamkuStore } from "@/store/use-examku-store";
+
+type ActiveRoadmapState = {
+  headerTag: LocalizedText;
+  title: LocalizedText;
+  chapterId?: string;
+  form?: 4 | 5;
+  drillKind?: "prediction" | "mrsm" | "sbp" | "school";
+  nodes: RoadmapNode[];
+  paper2Sections?: PastYearSpmPaper["paper2Sections"];
+};
+
+function chunkQuestions(questions: SpmQuestion[], size = 10): SpmQuestion[][] {
+  const chunks: SpmQuestion[][] = [];
+  for (let i = 0; i < questions.length; i += size) {
+    chunks.push(questions.slice(i, i + size));
+  }
+  return chunks;
+}
 
 export default function LearnPage() {
   const {
     lang,
     activeSubjectId,
+    setActiveSubject,
     activeFormFilter,
     setActiveFormFilter,
     hearts,
@@ -52,35 +80,187 @@ export default function LearnPage() {
   const [expandedPaperIds, setExpandedPaperIds] = useState<
     Record<string, boolean>
   >({});
-  const [expandedPaper2Ids, setExpandedPaper2Ids] = useState<
-    Record<string, boolean>
-  >({});
-  const [revealedK2Ids, setRevealedK2Ids] = useState<Record<string, boolean>>(
-    {}
-  );
   const [expandedChapterIds, setExpandedChapterIds] = useState<
     Record<string, boolean>
   >({});
-  const [activePastPaper, setActivePastPaper] =
-    useState<PastYearSpmPaper | null>(null);
+  const [activeRoadmap, setActiveRoadmap] =
+    useState<ActiveRoadmapState | null>(null);
 
   const subject = getSubjectById(activeSubjectId);
   const completedSet = new Set(completedLessonIds);
   const pastYearPapers = getPastYearPapersForSubject(subject.id);
 
-  if (activePastPaper) {
+  // Open Duolingo-style Zig-Zag Roadmap for either an SPM Past Paper (K1 + K2 merged) OR a Chapter!
+  if (activeRoadmap) {
     return (
-      <SpmQuizRunner
-        title={activePastPaper.title}
-        subjectId={activePastPaper.subjectId}
-        lessonId={activePastPaper.id}
-        drillKind="prediction"
-        questions={activePastPaper.questions}
-        backHref="/learn"
-        onFinishCustom={() => setActivePastPaper(null)}
+      <DuolingoRoadmap
+        headerTag={activeRoadmap.headerTag}
+        title={activeRoadmap.title}
+        subjectId={subject.id}
+        chapterId={activeRoadmap.chapterId}
+        form={activeRoadmap.form}
+        drillKind={activeRoadmap.drillKind}
+        nodes={activeRoadmap.nodes}
+        paper2Sections={activeRoadmap.paper2Sections}
+        onBack={() => setActiveRoadmap(null)}
       />
     );
   }
+
+  const openPastPaperRoadmap = (paper: PastYearSpmPaper) => {
+    const k1Chunks = chunkQuestions(paper.questions, 10);
+    const nodes: RoadmapNode[] = k1Chunks.map((chunk, idx) => {
+      const startNum = idx * 10 + 1;
+      const endNum = idx * 10 + chunk.length;
+      return {
+        id: `${paper.id}-k1-part-${idx + 1}`,
+        label: {
+          en: `Paper 1 • Q${startNum}–Q${endNum}`,
+          ms: `Kertas 1 • Soalan ${startNum}–${endNum}`,
+        },
+        kind: "k1",
+        questions: chunk,
+      };
+    });
+
+    // If paper has real K2 structured/drawing questions (e.g. SPM 2024 Physics)
+    if (paper.id === "spm-physics-2024") {
+      nodes.push({
+        id: `${paper.id}-k2-interactive`,
+        label: {
+          en: "Paper 2 • Typed & Drawing",
+          ms: "Kertas 2 • Taip & Lukis Rajah",
+        },
+        kind: "k2",
+        questions: getPhysics2024K2QuizItems(),
+      });
+    } else {
+      // Also attach a Kertas 2 Typed KBAT reflection checkpoint for every SPM year
+      const firstQ = paper.questions[0];
+      if (firstQ) {
+        const ans = firstQ.options.find((o) => o.correct);
+        const typedQ: QuizItem = {
+          id: `${paper.id}-k2-typed`,
+          type: "KBAT",
+          inputMode: "typed",
+          yearTag: `SPM ${paper.year} K2`,
+          question: {
+            en: `[Kertas 2 Written Practice] Explain the key SPM concept behind: "${firstQ.question.en}"`,
+            ms: `[Latihan Bertulis Kertas 2] Terangkan konsep SPM utama bagi: "${firstQ.question.ms}"`,
+          },
+          options: [],
+          correctKeywords: ans ? [ans.text.en.slice(0, 6), ans.text.ms.slice(0, 6)] : [],
+          sampleAnswer: firstQ.explanation,
+          explanation: firstQ.explanation,
+        };
+        nodes.push({
+          id: `${paper.id}-k2-checkpoint`,
+          label: {
+            en: "Paper 2 • Written KBAT",
+            ms: "Kertas 2 • Bertulis KBAT",
+          },
+          kind: "k2",
+          questions: [typedQ],
+        });
+      }
+    }
+
+    setActiveRoadmap({
+      headerTag: {
+        en: `SPM ${paper.year} • ${subject.shortTitle}`,
+        ms: `SPM ${paper.year} • ${subject.shortTitle}`,
+      },
+      title: paper.title,
+      drillKind: "prediction",
+      nodes,
+      paper2Sections: paper.paper2Sections,
+    });
+  };
+
+  const openChapterRoadmap = (chapter: SpmChapter) => {
+    const chapterQuestions = chapter.lessons.flatMap((l) => l.questions);
+    const firstQ = chapterQuestions[0];
+    const correctOpt = firstQ?.options.find((o) => o.correct);
+
+    const nodes: RoadmapNode[] = [
+      {
+        id: `${chapter.id}-node-1`,
+        label: {
+          en: `Part 1: Concept Quiz`,
+          ms: `Bahagian 1: Kuiz Konsep`,
+        },
+        kind: "chapter",
+        questions: chapterQuestions,
+      },
+      {
+        id: `${chapter.id}-node-2`,
+        label: {
+          en: `Part 2: Written / Typed Drill`,
+          ms: `Bahagian 2: Latihan Taip`,
+        },
+        kind: "k2",
+        questions: firstQ
+          ? [
+              {
+                id: `${chapter.id}-typed-1`,
+                type: "KBAT",
+                inputMode: "typed",
+                yearTag: `F${chapter.form} Ch.${chapter.chapterNumber}`,
+                question: {
+                  en: `Explain in your own words: ${firstQ.question.en}`,
+                  ms: `Terangkan dengan ringkas: ${firstQ.question.ms}`,
+                },
+                options: [],
+                correctKeywords: correctOpt
+                  ? [
+                      correctOpt.text.en.split(" ")[0],
+                      correctOpt.text.ms.split(" ")[0],
+                    ]
+                  : [],
+                sampleAnswer: correctOpt
+                  ? correctOpt.text
+                  : firstQ.explanation,
+                explanation: firstQ.explanation,
+              },
+            ]
+          : chapterQuestions,
+      },
+      {
+        id: `${chapter.id}-node-3`,
+        label: {
+          en: `Part 3: Diagram / Mind-Map Sketch`,
+          ms: `Bahagian 3: Lakaran Rajah / Peta Minda`,
+        },
+        kind: "crown",
+        questions: [
+          {
+            id: `${chapter.id}-draw-1`,
+            type: "KBAT",
+            inputMode: "drawing",
+            yearTag: `F${chapter.form} Ch.${chapter.chapterNumber}`,
+            question: {
+              en: `Sketch a quick diagram, graph, or concept map summarizing "${chapter.title.en}".`,
+              ms: `Lakar rajah, graf atau peta minda ringkas bagi "${chapter.title.ms}".`,
+            },
+            options: [],
+            sampleAnswer: chapter.description,
+            explanation: firstQ?.explanation ?? chapter.description,
+          },
+        ],
+      },
+    ];
+
+    setActiveRoadmap({
+      headerTag: {
+        en: `FORM ${chapter.form} • CHAPTER ${chapter.chapterNumber}`,
+        ms: `TINGKATAN ${chapter.form} • BAB ${chapter.chapterNumber}`,
+      },
+      title: chapter.title,
+      chapterId: chapter.id,
+      form: chapter.form,
+      nodes,
+    });
+  };
 
   const analysis = calculateStudentAnalysis(
     chapterAttempts,
@@ -104,15 +284,15 @@ export default function LearnPage() {
   return (
     <div className="flex flex-col-reverse gap-8 px-4 pb-16 lg:flex-row-reverse lg:px-6">
       {/* Right Sticky Panel */}
-      <aside className="w-full shrink-0 space-y-5 lg:w-[320px]">
+      <aside className="w-full shrink-0 space-y-5 lg:w-[300px]">
         <div className="rounded-2xl border-2 bg-white p-4">
           <div className="flex items-center justify-between gap-2">
-            <Link href="/courses" className="flex items-center gap-2 font-bold">
+            <div className="flex items-center gap-2 font-bold">
               <span className="text-2xl">{subject.emoji}</span>
               <span className="text-sm text-neutral-700">
                 {subject.shortTitle}
               </span>
-            </Link>
+            </div>
 
             <div className="flex items-center gap-3">
               <div className="flex items-center font-bold text-orange-500">
@@ -200,24 +380,37 @@ export default function LearnPage() {
 
       {/* Main Content */}
       <div className="flex-1">
-        {/* Top Bar with 3 Mode Buttons: SPM | Form 4 | Form 5 */}
+        {/* Top Bar: Inline All-Subjects Selector + SPM | Form 4 | Form 5 Buttons */}
         <div className="sticky top-0 z-20 mb-6 space-y-3 border-b-2 bg-white pb-4 pt-1">
+          {/* Subject Pills directly inside Learn (since Subjects sidebar menu was removed) */}
+          <div className="flex flex-wrap gap-1.5">
+            {SPM_SUBJECTS.map((sub) => (
+              <Button
+                key={sub.id}
+                size="sm"
+                variant={activeSubjectId === sub.id ? "secondary" : "ghost"}
+                onClick={() => setActiveSubject(sub.id)}
+                className="h-8 px-2.5 text-xs font-extrabold"
+              >
+                <span className="mr-1">{sub.emoji}</span>
+                {sub.shortTitle}
+              </Button>
+            ))}
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Link href="/courses">
-                <Button size="sm" variant="ghost">
-                  <ArrowLeft className="h-5 w-5 text-neutral-500" />
-                </Button>
-              </Link>
-              <div>
-                <h1 className="text-lg font-extrabold text-neutral-800">
-                  {subject.emoji} {t(subject.title, lang)}
-                </h1>
-                <p className="text-xs text-neutral-500">
-                  SPM Code {subject.code} •{" "}
-                  {t(UI_TEXT.learnPage.changeSubject, lang)}
-                </p>
-              </div>
+            <div>
+              <h1 className="text-lg font-extrabold text-neutral-800">
+                {subject.emoji} {t(subject.title, lang)}
+              </h1>
+              <p className="text-xs text-neutral-500">
+                SPM Code {subject.code} •{" "}
+                {subject.category === "main"
+                  ? lang === "ms"
+                    ? "Subjek Teras"
+                    : "Main Subject"
+                  : "STEM Elective"}
+              </p>
             </div>
 
             <div className="flex gap-2">
@@ -248,11 +441,11 @@ export default function LearnPage() {
             </div>
           </div>
 
-          {/* When SPM is selected, show the 5 Past Year buttons */}
+          {/* 5 Past Year quick selector in SPM mode */}
           {activeFormFilter === "all" && (
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="text-xs font-extrabold uppercase tracking-wide text-neutral-500">
-                {lang === "ms" ? "5 Tahun SPM Lepas:" : "5 Past Years SPM:"}
+                {lang === "ms" ? "5 Tahun SPM:" : "5 Past Years:"}
               </span>
               <Button
                 size="sm"
@@ -275,18 +468,25 @@ export default function LearnPage() {
           )}
         </div>
 
-        {/* ================= SPM MODE: 5 PAST-YEAR SPM SECTION CARDS ================= */}
+        {/* ================= SPM MODE: 5 PAST-YEAR CARDS (ONE MERGED K1+K2 ROADMAP BUTTON) ================= */}
         {activeFormFilter === "all" && (
           <div className="space-y-5">
             {visiblePastPapers.map((paper, idx) => {
-              const drillRec = drillAttempts[paper.id];
-              const pct = drillRec
-                ? Math.round((drillRec.correct / drillRec.total) * 100)
-                : 0;
+              const totalNodes =
+                Math.ceil(paper.questions.length / 10) + 1;
+              const doneNodes = Array.from({ length: totalNodes }).filter(
+                (_, i) =>
+                  completedSet.has(`${paper.id}-k1-part-${i + 1}`) ||
+                  completedSet.has(`${paper.id}-k2-interactive`) ||
+                  completedSet.has(`${paper.id}-k2-checkpoint`)
+              ).length;
+              const pct = Math.min(
+                100,
+                Math.round((doneNodes / totalNodes) * 100)
+              );
               const isCompleted = pct === 100;
               const isHighlight = idx === 0 && !isCompleted;
               const showQA = !!expandedPaperIds[paper.id];
-              const showK2 = !!expandedPaper2Ids[paper.id];
 
               return (
                 <div
@@ -301,10 +501,9 @@ export default function LearnPage() {
                   )}
                 >
                   <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                    {/* Left Info + Progress + Action Button */}
                     <div className="flex-1 space-y-4">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                        <span>SPM {paper.year}</span>
+                        <span>SPM {paper.year} • K1 &amp; K2</span>
                         <span>•</span>
                         <button
                           type="button"
@@ -354,48 +553,25 @@ export default function LearnPage() {
                         </div>
                       )}
 
-                      <div className="flex flex-wrap gap-3 pt-1">
+                      {/* ONE unified button opening K1 + K2 Roadmap */}
+                      <div className="pt-1">
                         <Button
                           size="lg"
                           variant={isHighlight ? "primary" : "primaryOutline"}
-                          className="w-full sm:w-auto sm:min-w-[220px]"
-                          onClick={() => setActivePastPaper(paper)}
+                          className="w-full sm:w-auto sm:min-w-[240px]"
+                          onClick={() => openPastPaperRoadmap(paper)}
                         >
                           {isCompleted
                             ? lang === "ms"
-                              ? `ULANG KAJI K1 (${paper.questions.length} SOALAN)`
-                              : `REVIEW K1 (${paper.questions.length} Qs)`
+                              ? `ULANG KAJI SPM ${paper.year}`
+                              : `REVIEW SPM ${paper.year}`
                             : lang === "ms"
-                              ? `MULA KERTAS 1 (${paper.questions.length} SOALAN)`
-                              : `START PAPER 1 (${paper.questions.length} Qs)`}
+                              ? `MULA K1 & K2 SPM ${paper.year}`
+                              : `CONTINUE SPM ${paper.year}`}
                         </Button>
-
-                        {paper.paper2Sections && paper.paper2Sections.length > 0 && (
-                          <Button
-                            size="lg"
-                            variant="secondary"
-                            className="w-full sm:w-auto"
-                            onClick={() =>
-                              setExpandedPaper2Ids((prev) => ({
-                                ...prev,
-                                [paper.id]: !prev[paper.id],
-                              }))
-                            }
-                          >
-                            <FileSpreadsheet className="mr-2 h-4 w-4" />
-                            {showK2
-                              ? lang === "ms"
-                                ? "TUTUP KERTAS 2"
-                                : "HIDE PAPER 2"
-                              : lang === "ms"
-                                ? `KERTAS 2 & SKEMA (${paper.paper2Sections.length} SOALAN)`
-                                : `PAPER 2 & SCHEME (${paper.paper2Sections.length} Qs)`}
-                          </Button>
-                        )}
                       </div>
                     </div>
 
-                    {/* Right Speech Bubble + Original Octopus Mascot */}
                     <div className="flex flex-col items-center md:w-[220px]">
                       <div className="relative mb-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-xs font-semibold text-neutral-700 shadow-sm dark:border-slate-600 dark:bg-[#1c2d35] dark:text-slate-100">
                         <p className="line-clamp-2">
@@ -412,137 +588,29 @@ export default function LearnPage() {
                     </div>
                   </div>
 
-                  {/* Expandable Kertas 2 (Structured & Essay + Skema Pemarkahan) */}
-                  {showK2 && paper.paper2Sections && (
-                    <div className="mt-5 space-y-4 border-t border-slate-200 pt-4 dark:border-slate-700">
-                      <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                        {lang === "ms"
-                          ? `Kertas 2 (Bahagian A, B & C) + Skema Pemarkahan Rasmi SPM ${paper.year}`
-                          : `Paper 2 (Sections A, B & C) + Official Marking Scheme — SPM ${paper.year}`}
-                      </p>
-                      {paper.paper2Sections.map((secQ) => {
-                        const isRevealed = !!revealedK2Ids[secQ.id];
-                        return (
-                          <div
-                            key={secQ.id}
-                            className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-[#1a2830]"
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="rounded-md bg-indigo-100 px-2.5 py-0.5 text-xs font-extrabold text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200">
-                                {lang === "ms"
-                                  ? `Bahagian ${secQ.section} • Soalan ${secQ.questionNumber}`
-                                  : `Section ${secQ.section} • Question ${secQ.questionNumber}`}
-                              </span>
-                              <span className="text-xs font-extrabold text-neutral-500">
-                                [{secQ.totalMarks}{" "}
-                                {lang === "ms" ? "markah" : "marks"}]
-                              </span>
-                            </div>
-
-                            <p className="font-bold text-neutral-800 dark:text-white">
-                              {t(secQ.stem, lang)}
-                            </p>
-
-                            <div className="space-y-2">
-                              {secQ.parts.map((part) => (
-                                <div
-                                  key={part.label}
-                                  className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs dark:border-slate-700 dark:bg-[#131f24]"
-                                >
-                                  <div className="flex items-start justify-between gap-2 font-semibold text-neutral-700 dark:text-slate-200">
-                                    <span>
-                                      <strong>{part.label}</strong>{" "}
-                                      {t(part.prompt, lang)}
-                                    </span>
-                                    <span className="shrink-0 text-[11px] font-bold text-neutral-500">
-                                      [{part.marks}m]
-                                    </span>
-                                  </div>
-                                  {isRevealed && (
-                                    <p className="mt-2 rounded-md bg-green-100 px-2.5 py-1.5 font-semibold text-green-800 dark:bg-emerald-900/60 dark:text-emerald-300">
-                                      ✓ {t(part.answer, lang)}
-                                    </p>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-
-                            <Button
-                              size="sm"
-                              variant={isRevealed ? "ghost" : "primaryOutline"}
-                              onClick={() =>
-                                setRevealedK2Ids((prev) => ({
-                                  ...prev,
-                                  [secQ.id]: !prev[secQ.id],
-                                }))
-                              }
-                            >
-                              {isRevealed ? (
-                                <>
-                                  <EyeOff className="mr-1.5 h-3.5 w-3.5" />
-                                  {lang === "ms"
-                                    ? "Sembunyi Skema"
-                                    : "Hide Marking Scheme"}
-                                </>
-                              ) : (
-                                <>
-                                  <Eye className="mr-1.5 h-3.5 w-3.5" />
-                                  {lang === "ms"
-                                    ? "Semak Skema Jawapan"
-                                    : "Reveal Marking Scheme"}
-                                </>
-                              )}
-                            </Button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {/* Expandable Exact SPM Questions & Answers Sheet */}
                   {showQA && (
                     <div className="mt-5 space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700">
-                      <p className="text-xs font-extrabold uppercase tracking-wider text-green-700 dark:text-emerald-400">
-                        {lang === "ms"
-                          ? `Koleksi Soalan & Jawapan Rasmi SPM ${paper.year}`
-                          : `Exact Questions & Answers — SPM ${paper.year}`}
-                      </p>
-                      {paper.questions.map((q, qIdx) => {
+                      {paper.questions.slice(0, 10).map((q, qIdx) => {
                         const correctOpt = q.options.find((o) => o.correct);
                         return (
                           <div
                             key={q.id}
-                            className="rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-[#1a2830]"
+                            className="rounded-xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-700 dark:bg-[#1a2830]"
                           >
                             <p className="font-bold text-neutral-800 dark:text-white">
                               {qIdx + 1}. {t(q.question, lang)}
                             </p>
-                            <ul className="mt-2 grid gap-1 text-xs text-neutral-600 dark:text-slate-300 sm:grid-cols-2">
-                              {q.options.map((opt, oIdx) => (
-                                <li
-                                  key={opt.id}
-                                  className={cn(
-                                    "rounded-md px-2 py-1",
-                                    opt.correct &&
-                                      "bg-green-100 font-bold text-green-800 dark:bg-emerald-900/60 dark:text-emerald-300"
-                                  )}
-                                >
-                                  {String.fromCharCode(65 + oIdx)}.{" "}
-                                  {t(opt.text, lang)}
-                                  {opt.correct ? " ✓" : ""}
-                                </li>
-                              ))}
-                            </ul>
-                            <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-                              <strong>
-                                {lang === "ms" ? "Jawapan:" : "Answer:"}
-                              </strong>{" "}
-                              {correctOpt ? t(correctOpt.text, lang) : ""} —{" "}
-                              {t(q.explanation, lang)}
+                            <p className="mt-1 font-semibold text-green-700 dark:text-emerald-400">
+                              ✓ {correctOpt ? t(correctOpt.text, lang) : ""}
                             </p>
                           </div>
                         );
                       })}
+                      {paper.questions.length > 10 && (
+                        <p className="text-xs font-bold text-sky-600">
+                          +{paper.questions.length - 10} more questions inside the SPM {paper.year} Roadmap!
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
@@ -551,23 +619,18 @@ export default function LearnPage() {
           </div>
         )}
 
-        {/* ================= FORM 4 / FORM 5 MODE: CHAPTER SECTION CARDS ================= */}
+        {/* ================= FORM 4 / FORM 5 MODE: CHAPTER CARDS -> CHAPTER ROADMAP ================= */}
         {(activeFormFilter === 4 || activeFormFilter === 5) && (
           <div className="space-y-5">
             {formChapters.map((chapter, idx) => {
-              const allLessonsDone =
-                chapter.lessons.length > 0 &&
-                chapter.lessons.every((l) => completedSet.has(l.id));
-              const chAttempt = chapterAttempts[chapter.id];
-              const pct = allLessonsDone
-                ? 100
-                : chAttempt && chAttempt.total > 0
-                  ? Math.round((chAttempt.correct / chAttempt.total) * 100)
-                  : 0;
-              const isHighlight = idx === 0 && !allLessonsDone;
+              const doneCount = [1, 2, 3].filter((n) =>
+                completedSet.has(`${chapter.id}-node-${n}`)
+              ).length;
+              const pct = Math.round((doneCount / 3) * 100);
+              const allDone = pct === 100;
+              const isHighlight = idx === 0 && !allDone;
 
-              const firstLesson = chapter.lessons[0];
-              const sampleQ = firstLesson?.questions[0];
+              const sampleQ = chapter.lessons[0]?.questions[0];
               const showQuestions = !!expandedChapterIds[chapter.id];
 
               return (
@@ -577,13 +640,12 @@ export default function LearnPage() {
                     "overflow-hidden rounded-2xl border-2 p-5 shadow-sm transition-colors",
                     isHighlight
                       ? "border-[#84d8ff] bg-[#ddf4ff] text-neutral-800 dark:border-sky-700 dark:bg-[#1b2b34] dark:text-white"
-                      : allLessonsDone
+                      : allDone
                         ? "border-slate-200 bg-[#f7f7f7] text-neutral-800 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
                         : "border-slate-200 bg-white text-neutral-800 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
                   )}
                 >
                   <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                    {/* Left Column */}
                     <div className="flex-1 space-y-4">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                         <span>
@@ -626,7 +688,7 @@ export default function LearnPage() {
                         </p>
                       </div>
 
-                      {allLessonsDone ? (
+                      {allDone ? (
                         <div className="flex items-center gap-2 text-sm font-extrabold text-green-600 dark:text-emerald-400">
                           <CheckCircle2 className="h-5 w-5" />
                           {lang === "ms" ? "BAB SELESAI!" : "COMPLETED!"}
@@ -646,29 +708,24 @@ export default function LearnPage() {
                         </div>
                       )}
 
-                      {firstLesson && (
-                        <div className="pt-1">
-                          <Button
-                            size="lg"
-                            variant={isHighlight ? "primary" : "primaryOutline"}
-                            className="w-full sm:w-auto sm:min-w-[230px]"
-                            asChild
-                          >
-                            <Link href={`/lesson/${firstLesson.id}`}>
-                              {allLessonsDone
-                                ? lang === "ms"
-                                  ? "ULANG KAJI BAB"
-                                  : "REVIEW CHAPTER"
-                                : lang === "ms"
-                                  ? "MULA SOALAN BAB"
-                                  : "CONTINUE CHAPTER"}
-                            </Link>
-                          </Button>
-                        </div>
-                      )}
+                      <div className="pt-1">
+                        <Button
+                          size="lg"
+                          variant={isHighlight ? "primary" : "primaryOutline"}
+                          className="w-full sm:w-auto sm:min-w-[230px]"
+                          onClick={() => openChapterRoadmap(chapter)}
+                        >
+                          {allDone
+                            ? lang === "ms"
+                              ? "ULANG KAJI BAB"
+                              : "REVIEW CHAPTER"
+                            : lang === "ms"
+                              ? "BUKA PETA BAB"
+                              : "CONTINUE CHAPTER"}
+                        </Button>
+                      </div>
                     </div>
 
-                    {/* Right Column: Speech Bubble + Octopus Mascot */}
                     <div className="flex flex-col items-center md:w-[220px]">
                       {sampleQ && (
                         <div className="mb-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-xs font-semibold text-neutral-700 shadow-sm dark:border-slate-600 dark:bg-[#1c2d35] dark:text-slate-100">
@@ -687,7 +744,6 @@ export default function LearnPage() {
                     </div>
                   </div>
 
-                  {/* Expandable One-by-One Chapter Questions Preview */}
                   {showQuestions && (
                     <div className="mt-5 space-y-2 border-t border-slate-200 pt-4 dark:border-slate-700">
                       {chapter.lessons.flatMap((l) =>

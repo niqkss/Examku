@@ -9,7 +9,6 @@ import {
 } from "@clerk/nextjs";
 import {
   BarChart3,
-  BookOpen,
   Camera,
   Copyright,
   FileSpreadsheet,
@@ -73,11 +72,6 @@ export const Sidebar = ({ className }: SidebarProps) => {
           label={t(UI_TEXT.nav.learn, lang)}
           href="/learn"
           iconSrc="/learn.svg"
-        />
-        <SidebarItem
-          label={t(UI_TEXT.nav.subjects, lang)}
-          href="/courses"
-          icon={<BookOpen className="h-5 w-5 text-sky-600" />}
         />
         <SidebarItem
           label={t(UI_TEXT.nav.analysis, lang)}

@@ -23,7 +23,7 @@ export const Header = () => {
 
   const handleGuest = () => {
     enterGuestMode();
-    router.push("/courses");
+    router.push("/learn");
   };
 
   return (
