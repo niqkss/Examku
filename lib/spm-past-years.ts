@@ -1,5 +1,10 @@
 import type { LocalizedText } from "./i18n";
 import type { SpmQuestion } from "./spm-data";
+import {
+  PHYSICS_2024_K1_QUESTIONS,
+  PHYSICS_2024_K2_SECTIONS,
+  type Paper2SectionQuestion,
+} from "./spm-physics-2024";
 
 export type PastYearSpmPaper = {
   id: string;
@@ -9,6 +14,7 @@ export type PastYearSpmPaper = {
   paperFocus: LocalizedText;
   samplePreview: LocalizedText;
   questions: SpmQuestion[];
+  paper2Sections?: Paper2SectionQuestion[];
 };
 
 export const PAST_YEAR_SPM_YEARS = [2021, 2022, 2023, 2024, 2025] as const;
@@ -647,10 +653,30 @@ const OTHER_SUBJECT_PAST_PAPERS: Omit<PastYearSpmPaper, "id">[] = (
 
 export const ALL_PAST_YEAR_SPM_PAPERS: PastYearSpmPaper[] = [
   ...PAST_YEAR_SPM_PAPERS,
-  ...OTHER_SUBJECT_PAST_PAPERS.map((p) => ({
-    ...p,
-    id: `spm-${p.subjectId}-${p.year}`,
-  })),
+  ...OTHER_SUBJECT_PAST_PAPERS.map((p) => {
+    const id = `spm-${p.subjectId}-${p.year}`;
+    if (id === "spm-physics-2024") {
+      return {
+        ...p,
+        id,
+        title: {
+          en: "SPM 2024 — Physics (4531) • Real K1 & K2",
+          ms: "SPM 2024 — Fizik (4531) • Kertas 1 & 2 Sebenar",
+        },
+        paperFocus: {
+          en: "Official SPM 2024: 40 Paper 1 Objective Qs + Paper 2 Sections A, B & C + Marking Scheme",
+          ms: "Rasmi SPM 2024: 40 Soalan Kertas 1 + Kertas 2 Bahagian A, B & C + Skema Jawapan",
+        },
+        samplePreview: {
+          en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2024!",
+          ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2024!",
+        },
+        questions: PHYSICS_2024_K1_QUESTIONS,
+        paper2Sections: PHYSICS_2024_K2_SECTIONS,
+      };
+    }
+    return { ...p, id };
+  }),
 ];
 
 export function getPastYearPapersForSubject(subjectId: string) {

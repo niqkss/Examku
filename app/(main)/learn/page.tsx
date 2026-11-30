@@ -52,6 +52,12 @@ export default function LearnPage() {
   const [expandedPaperIds, setExpandedPaperIds] = useState<
     Record<string, boolean>
   >({});
+  const [expandedPaper2Ids, setExpandedPaper2Ids] = useState<
+    Record<string, boolean>
+  >({});
+  const [revealedK2Ids, setRevealedK2Ids] = useState<Record<string, boolean>>(
+    {}
+  );
   const [expandedChapterIds, setExpandedChapterIds] = useState<
     Record<string, boolean>
   >({});
@@ -280,6 +286,7 @@ export default function LearnPage() {
               const isCompleted = pct === 100;
               const isHighlight = idx === 0 && !isCompleted;
               const showQA = !!expandedPaperIds[paper.id];
+              const showK2 = !!expandedPaper2Ids[paper.id];
 
               return (
                 <div
@@ -356,12 +363,35 @@ export default function LearnPage() {
                         >
                           {isCompleted
                             ? lang === "ms"
-                              ? `ULANG KAJI SPM ${paper.year}`
-                              : `REVIEW SPM ${paper.year}`
+                              ? `ULANG KAJI K1 (${paper.questions.length} SOALAN)`
+                              : `REVIEW K1 (${paper.questions.length} Qs)`
                             : lang === "ms"
-                              ? `MULA SOALAN SPM ${paper.year}`
-                              : `START SPM ${paper.year}`}
+                              ? `MULA KERTAS 1 (${paper.questions.length} SOALAN)`
+                              : `START PAPER 1 (${paper.questions.length} Qs)`}
                         </Button>
+
+                        {paper.paper2Sections && paper.paper2Sections.length > 0 && (
+                          <Button
+                            size="lg"
+                            variant="secondary"
+                            className="w-full sm:w-auto"
+                            onClick={() =>
+                              setExpandedPaper2Ids((prev) => ({
+                                ...prev,
+                                [paper.id]: !prev[paper.id],
+                              }))
+                            }
+                          >
+                            <FileSpreadsheet className="mr-2 h-4 w-4" />
+                            {showK2
+                              ? lang === "ms"
+                                ? "TUTUP KERTAS 2"
+                                : "HIDE PAPER 2"
+                              : lang === "ms"
+                                ? `KERTAS 2 & SKEMA (${paper.paper2Sections.length} SOALAN)`
+                                : `PAPER 2 & SCHEME (${paper.paper2Sections.length} Qs)`}
+                          </Button>
+                        )}
                       </div>
                     </div>
 
@@ -381,6 +411,93 @@ export default function LearnPage() {
                       />
                     </div>
                   </div>
+
+                  {/* Expandable Kertas 2 (Structured & Essay + Skema Pemarkahan) */}
+                  {showK2 && paper.paper2Sections && (
+                    <div className="mt-5 space-y-4 border-t border-slate-200 pt-4 dark:border-slate-700">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                        {lang === "ms"
+                          ? `Kertas 2 (Bahagian A, B & C) + Skema Pemarkahan Rasmi SPM ${paper.year}`
+                          : `Paper 2 (Sections A, B & C) + Official Marking Scheme — SPM ${paper.year}`}
+                      </p>
+                      {paper.paper2Sections.map((secQ) => {
+                        const isRevealed = !!revealedK2Ids[secQ.id];
+                        return (
+                          <div
+                            key={secQ.id}
+                            className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-sm dark:border-slate-700 dark:bg-[#1a2830]"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="rounded-md bg-indigo-100 px-2.5 py-0.5 text-xs font-extrabold text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200">
+                                {lang === "ms"
+                                  ? `Bahagian ${secQ.section} • Soalan ${secQ.questionNumber}`
+                                  : `Section ${secQ.section} • Question ${secQ.questionNumber}`}
+                              </span>
+                              <span className="text-xs font-extrabold text-neutral-500">
+                                [{secQ.totalMarks}{" "}
+                                {lang === "ms" ? "markah" : "marks"}]
+                              </span>
+                            </div>
+
+                            <p className="font-bold text-neutral-800 dark:text-white">
+                              {t(secQ.stem, lang)}
+                            </p>
+
+                            <div className="space-y-2">
+                              {secQ.parts.map((part) => (
+                                <div
+                                  key={part.label}
+                                  className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs dark:border-slate-700 dark:bg-[#131f24]"
+                                >
+                                  <div className="flex items-start justify-between gap-2 font-semibold text-neutral-700 dark:text-slate-200">
+                                    <span>
+                                      <strong>{part.label}</strong>{" "}
+                                      {t(part.prompt, lang)}
+                                    </span>
+                                    <span className="shrink-0 text-[11px] font-bold text-neutral-500">
+                                      [{part.marks}m]
+                                    </span>
+                                  </div>
+                                  {isRevealed && (
+                                    <p className="mt-2 rounded-md bg-green-100 px-2.5 py-1.5 font-semibold text-green-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+                                      ✓ {t(part.answer, lang)}
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+
+                            <Button
+                              size="sm"
+                              variant={isRevealed ? "ghost" : "primaryOutline"}
+                              onClick={() =>
+                                setRevealedK2Ids((prev) => ({
+                                  ...prev,
+                                  [secQ.id]: !prev[secQ.id],
+                                }))
+                              }
+                            >
+                              {isRevealed ? (
+                                <>
+                                  <EyeOff className="mr-1.5 h-3.5 w-3.5" />
+                                  {lang === "ms"
+                                    ? "Sembunyi Skema"
+                                    : "Hide Marking Scheme"}
+                                </>
+                              ) : (
+                                <>
+                                  <Eye className="mr-1.5 h-3.5 w-3.5" />
+                                  {lang === "ms"
+                                    ? "Semak Skema Jawapan"
+                                    : "Reveal Marking Scheme"}
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
 
                   {/* Expandable Exact SPM Questions & Answers Sheet */}
                   {showQA && (
