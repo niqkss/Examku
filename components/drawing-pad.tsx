@@ -7,11 +7,24 @@ import { Eraser, Grid, Pen, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+export type StrokePoint = {
+  x: number;
+  y: number;
+};
+
 export type DrawingMetrics = {
   hasStroke: boolean;
   strokeCount: number;
   inkLength: number;
   coveragePct: number;
+};
+
+export type DrawingData = {
+  strokes: StrokePoint[][];
+  metrics: DrawingMetrics;
+  dataUrl: string;
+  width: number;
+  height: number;
 };
 
 const EMPTY_METRICS: DrawingMetrics = {
@@ -26,6 +39,7 @@ type DrawingPadProps = {
   disabled?: boolean;
   onDrawChange?: (hasDrawing: boolean) => void;
   onMetricsChange?: (metrics: DrawingMetrics) => void;
+  onDataChange?: (data: DrawingData) => void;
 };
 
 const COLORS = [
@@ -40,6 +54,7 @@ export const DrawingPad = ({
   disabled = false,
   onDrawChange,
   onMetricsChange,
+  onDataChange,
 }: DrawingPadProps) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
@@ -47,6 +62,9 @@ export const DrawingPad = ({
   const [isEraser, setIsEraser] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
   const [metrics, setMetrics] = useState<DrawingMetrics>(EMPTY_METRICS);
+
+  const strokesRef = useRef<StrokePoint[][]>([]);
+  const currentStrokeRef = useRef<StrokePoint[] | null>(null);
 
   const statsRef = useRef({
     strokeCount: 0,
@@ -69,7 +87,21 @@ export const DrawingPad = ({
     ctx.lineJoin = "round";
   }, []);
 
-  const publishMetrics = () => {
+  const exportWhiteBgPng = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return "";
+    const tmp = document.createElement("canvas");
+    tmp.width = canvas.width;
+    tmp.height = canvas.height;
+    const tctx = tmp.getContext("2d");
+    if (!tctx) return "";
+    tctx.fillStyle = "#ffffff";
+    tctx.fillRect(0, 0, tmp.width, tmp.height);
+    tctx.drawImage(canvas, 0, 0);
+    return tmp.toDataURL("image/png");
+  };
+
+  const publishMetrics = (includeDataUrl = true) => {
     const canvas = canvasRef.current;
     const s = statsRef.current;
     const width = canvas?.width ?? 640;
@@ -89,6 +121,15 @@ export const DrawingPad = ({
     setMetrics(next);
     onDrawChange?.(next.hasStroke);
     onMetricsChange?.(next);
+    if (includeDataUrl) {
+      onDataChange?.({
+        strokes: strokesRef.current.map((st) => [...st]),
+        metrics: next,
+        dataUrl: next.hasStroke ? exportWhiteBgPng() : "",
+        width,
+        height,
+      });
+    }
   };
 
   const getCoords = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -120,11 +161,24 @@ export const DrawingPad = ({
     s.lastX = x;
     s.lastY = y;
     s.currentStrokeDist = 0;
+
     if (!isEraser) {
+      // Draw immediate dot cap so single-click electron dots (●) render and register cleanly
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+
+      currentStrokeRef.current = [{ x, y }];
       s.minX = Math.min(s.minX, x);
       s.maxX = Math.max(s.maxX, x);
       s.minY = Math.min(s.minY, y);
       s.maxY = Math.max(s.maxY, y);
+      s.inkLength += 4;
+    } else {
+      currentStrokeRef.current = null;
     }
     setIsDrawing(true);
   };
@@ -150,9 +204,12 @@ export const DrawingPad = ({
       s.maxX = Math.max(s.maxX, x);
       s.minY = Math.min(s.minY, y);
       s.maxY = Math.max(s.maxY, y);
+      if (currentStrokeRef.current && dist >= 2) {
+        currentStrokeRef.current.push({ x, y });
+      }
       if (s.currentStrokeDist >= 6 && s.strokeCount === 0) {
         s.strokeCount = 1;
-        publishMetrics();
+        publishMetrics(false);
       }
     }
   };
@@ -161,15 +218,12 @@ export const DrawingPad = ({
     if (!isDrawing) return;
     setIsDrawing(false);
     const s = statsRef.current;
-    if (!isEraser && s.currentStrokeDist >= 6) {
-      // Only increment if this wasn't already counted as the very first live stroke trigger
-      const existingFirstStroke =
-        s.strokeCount === 1 && s.inkLength === s.currentStrokeDist;
-      if (!existingFirstStroke) {
-        s.strokeCount += 1;
-      }
+    if (!isEraser && currentStrokeRef.current) {
+      strokesRef.current.push(currentStrokeRef.current);
+      s.strokeCount = strokesRef.current.length;
     }
-    publishMetrics();
+    currentStrokeRef.current = null;
+    publishMetrics(true);
   };
 
   const clearCanvas = () => {
@@ -179,6 +233,8 @@ export const DrawingPad = ({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    strokesRef.current = [];
+    currentStrokeRef.current = null;
     statsRef.current = {
       strokeCount: 0,
       inkLength: 0,
@@ -193,6 +249,13 @@ export const DrawingPad = ({
     setMetrics(EMPTY_METRICS);
     onDrawChange?.(false);
     onMetricsChange?.(EMPTY_METRICS);
+    onDataChange?.({
+      strokes: [],
+      metrics: EMPTY_METRICS,
+      dataUrl: "",
+      width: canvas.width,
+      height: canvas.height,
+    });
   };
 
   return (
