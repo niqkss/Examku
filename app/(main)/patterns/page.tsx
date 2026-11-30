@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 
-import { Check, Sparkles, TrendingUp } from "lucide-react";
-import Link from "next/link";
+import { Check, TrendingUp } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
@@ -36,13 +35,6 @@ export default function PatternsPage() {
               : "Track identical recurring topics, sections, and exam patterns across past SPM years."}
           </p>
         </div>
-
-        <Button variant="super" size="sm" asChild className="gap-1.5">
-          <Link href="/predictions">
-            <Sparkles className="h-4 w-4" />
-            {lang === "ms" ? "Lihat Soalan Ramalan" : "Go to Predictions"}
-          </Link>
-        </Button>
       </div>
 
       {/* Subject Pills */}

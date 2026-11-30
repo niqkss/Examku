@@ -1,27 +1,118 @@
 import type { LocalizedText } from "./i18n";
 import {
+  ADDMATHS_2021_K1_QUESTIONS,
+  ADDMATHS_2021_K2_SECTIONS,
+} from "./spm-addmaths-2021";
+import {
+  ADDMATHS_2022_K1_QUESTIONS,
+  ADDMATHS_2022_K2_SECTIONS,
+} from "./spm-addmaths-2022";
+import {
+  ADDMATHS_2023_K1_QUESTIONS,
+  ADDMATHS_2023_K2_SECTIONS,
+} from "./spm-addmaths-2023";
+import {
   ADDMATHS_2024_K1_QUESTIONS,
   ADDMATHS_2024_K2_SECTIONS,
 } from "./spm-addmaths-2024";
-import { BIOLOGY_2024_K1_QUESTIONS } from "./spm-biology-2024";
+import {
+  ADDMATHS_2025_K1_QUESTIONS,
+  ADDMATHS_2025_K2_SECTIONS,
+} from "./spm-addmaths-2025";
+import {
+  BIOLOGY_2021_K1_QUESTIONS,
+  BIOLOGY_2021_K2_SECTIONS,
+} from "./spm-biology-2021";
+import {
+  BIOLOGY_2023_K1_QUESTIONS,
+  BIOLOGY_2023_K2_SECTIONS,
+} from "./spm-biology-2023";
+import {
+  BIOLOGY_2024_K1_QUESTIONS,
+  BIOLOGY_2024_K2_SECTIONS,
+} from "./spm-biology-2024";
+import {
+  CHEMISTRY_2021_K1_QUESTIONS,
+  CHEMISTRY_2021_K2_SECTIONS,
+} from "./spm-chemistry-2021";
+import {
+  CHEMISTRY_2022_K1_QUESTIONS,
+  CHEMISTRY_2022_K2_SECTIONS,
+} from "./spm-chemistry-2022";
+import {
+  CHEMISTRY_2023_K1_QUESTIONS,
+  CHEMISTRY_2023_K2_SECTIONS,
+} from "./spm-chemistry-2023";
 import {
   CHEMISTRY_2024_K1_QUESTIONS,
   CHEMISTRY_2024_K2_SECTIONS,
 } from "./spm-chemistry-2024";
+import {
+  CHEMISTRY_2025_K1_QUESTIONS,
+  CHEMISTRY_2025_K2_SECTIONS,
+} from "./spm-chemistry-2025";
 import type { SpmQuestion } from "./spm-data";
+import {
+  MATEMATIK_2021_K1_QUESTIONS,
+  MATEMATIK_2021_K2_SECTIONS,
+} from "./spm-matematik-2021";
+import {
+  MATEMATIK_2022_K1_QUESTIONS,
+  MATEMATIK_2022_K2_SECTIONS,
+} from "./spm-matematik-2022";
+import {
+  MATEMATIK_2023_K1_QUESTIONS,
+  MATEMATIK_2023_K2_SECTIONS,
+} from "./spm-matematik-2023";
 import {
   MATEMATIK_2024_K1_QUESTIONS,
   MATEMATIK_2024_K2_SECTIONS,
 } from "./spm-matematik-2024";
+import {
+  MATEMATIK_2025_K1_QUESTIONS,
+  MATEMATIK_2025_K2_SECTIONS,
+} from "./spm-matematik-2025";
+import {
+  PHYSICS_2021_K1_QUESTIONS,
+  PHYSICS_2021_K2_SECTIONS,
+} from "./spm-physics-2021";
+import {
+  PHYSICS_2022_K1_QUESTIONS,
+  PHYSICS_2022_K2_SECTIONS,
+} from "./spm-physics-2022";
+import {
+  PHYSICS_2023_K1_QUESTIONS,
+  PHYSICS_2023_K2_SECTIONS,
+} from "./spm-physics-2023";
 import {
   PHYSICS_2024_K1_QUESTIONS,
   PHYSICS_2024_K2_SECTIONS,
   type Paper2SectionQuestion,
 } from "./spm-physics-2024";
 import {
+  PHYSICS_2025_K1_QUESTIONS,
+  PHYSICS_2025_K2_SECTIONS,
+} from "./spm-physics-2025";
+import {
+  SEJARAH_2021_K1_QUESTIONS,
+  SEJARAH_2021_K2_SECTIONS,
+} from "./spm-sejarah-2021";
+import {
+  SEJARAH_2022_K1_QUESTIONS,
+  SEJARAH_2022_K2_SECTIONS,
+} from "./spm-sejarah-2022";
+import {
+  SEJARAH_2023_K1_QUESTIONS,
+  SEJARAH_2023_K2_SECTIONS,
+} from "./spm-sejarah-2023";
+import {
   SEJARAH_2024_K1_QUESTIONS,
   SEJARAH_2024_K2_SECTIONS,
 } from "./spm-sejarah-2024";
+import {
+  SEJARAH_2025_K1_QUESTIONS,
+  SEJARAH_2025_K2_SECTIONS,
+} from "./spm-sejarah-2025";
 
 export type PastYearSpmPaper = {
   id: string;
@@ -664,18 +755,371 @@ const REAL_2024_PAPERS: Record<
   },
   "spm-biology-2024": {
     title: {
-      en: "SPM 2024 — Biology (4551) • Real K1",
-      ms: "SPM 2024 — Biologi (4551) • Kertas 1 Sebenar",
+      en: "SPM 2024 — Biology (4551) • Real K1 & K2",
+      ms: "SPM 2024 — Biologi (4551) • Kertas 1 & 2 Sebenar",
     },
     paperFocus: {
-      en: "Official SPM 2024: All 40 Paper 1 Objective Qs + Full KSSM Answers & Explanations",
-      ms: "Rasmi SPM 2024: Semua 40 Soalan Kertas 1 Sebenar + Jawapan & Huraian KSSM",
+      en: "Official SPM 2024: 40 Paper 1 Objective Qs + 11 Paper 2 Qs (A, B & C) + Skema",
+      ms: "Rasmi SPM 2024: 40 Soalan Kertas 1 + 11 Soalan Kertas 2 (A, B & C) + Skema",
     },
     samplePreview: {
-      en: "40 Soalan Kertas 1 Biologi Sebenar SPM 2024 + Penjelasan KSSM!",
-      ms: "40 Soalan Kertas 1 Biologi Sebenar SPM 2024 + Penjelasan KSSM!",
+      en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2024!",
+      ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2024!",
     },
     questions: BIOLOGY_2024_K1_QUESTIONS,
+    paper2Sections: BIOLOGY_2024_K2_SECTIONS,
+  },
+  "spm-sejarah-2021": {
+    title: {
+      en: "SPM 2021 — History (1249) • Real K1 & K2",
+      ms: "SPM 2021 — Sejarah (1249) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2021: 40 Paper 1 Objective Qs + Paper 2 Q1–Q9 + Skema",
+      ms: "Rasmi SPM 2021: 40 Soalan Kertas 1 + Kertas 2 S1–S9 + Skema Jawapan",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 9 Soalan K2 & Skema Rasmi SPM 2021!",
+      ms: "40 Soalan K1 + 9 Soalan K2 & Skema Rasmi SPM 2021!",
+    },
+    questions: SEJARAH_2021_K1_QUESTIONS,
+    paper2Sections: SEJARAH_2021_K2_SECTIONS,
+  },
+  "spm-sejarah-2022": {
+    title: {
+      en: "SPM 2022 — History (1249) • Real K1 & K2",
+      ms: "SPM 2022 — Sejarah (1249) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2022: 40 Paper 1 Objective Qs + Paper 2 Q1–Q9 + Skema",
+      ms: "Rasmi SPM 2022: 40 Soalan Kertas 1 + Kertas 2 S1–S9 + Skema Jawapan",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 9 Soalan K2 & Skema Rasmi SPM 2022!",
+      ms: "40 Soalan K1 + 9 Soalan K2 & Skema Rasmi SPM 2022!",
+    },
+    questions: SEJARAH_2022_K1_QUESTIONS,
+    paper2Sections: SEJARAH_2022_K2_SECTIONS,
+  },
+  "spm-sejarah-2023": {
+    title: {
+      en: "SPM 2023 — History (1249) • Real K1 & K2",
+      ms: "SPM 2023 — Sejarah (1249) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2023: 40 Paper 1 Objective Qs + Paper 2 Q1–Q9 + Skema",
+      ms: "Rasmi SPM 2023: 40 Soalan Kertas 1 + Kertas 2 S1–S9 + Skema Jawapan",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 9 Soalan K2 & Skema Rasmi SPM 2023!",
+      ms: "40 Soalan K1 + 9 Soalan K2 & Skema Rasmi SPM 2023!",
+    },
+    questions: SEJARAH_2023_K1_QUESTIONS,
+    paper2Sections: SEJARAH_2023_K2_SECTIONS,
+  },
+  "spm-matematik-2021": {
+    title: {
+      en: "SPM 2021 — Mathematics (1449) • Real K1 & K2",
+      ms: "SPM 2021 — Matematik (1449) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2021: 40 Paper 1 Objective Qs + 17 Paper 2 Qs (A, B & C) + Skema",
+      ms: "Rasmi SPM 2021: 40 Soalan Kertas 1 + 17 Soalan Kertas 2 (A, B & C) + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 17 Soalan K2 & Skema Rasmi SPM 2021!",
+      ms: "40 Soalan K1 + 17 Soalan K2 & Skema Rasmi SPM 2021!",
+    },
+    questions: MATEMATIK_2021_K1_QUESTIONS,
+    paper2Sections: MATEMATIK_2021_K2_SECTIONS,
+  },
+  "spm-matematik-2022": {
+    title: {
+      en: "SPM 2022 — Mathematics (1449) • Real K1 & K2",
+      ms: "SPM 2022 — Matematik (1449) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2022: 40 Paper 1 Objective Qs + 17 Paper 2 Qs (A, B & C) + Skema",
+      ms: "Rasmi SPM 2022: 40 Soalan Kertas 1 + 17 Soalan Kertas 2 (A, B & C) + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 17 Soalan K2 & Skema Rasmi SPM 2022!",
+      ms: "40 Soalan K1 + 17 Soalan K2 & Skema Rasmi SPM 2022!",
+    },
+    questions: MATEMATIK_2022_K1_QUESTIONS,
+    paper2Sections: MATEMATIK_2022_K2_SECTIONS,
+  },
+  "spm-matematik-2023": {
+    title: {
+      en: "SPM 2023 — Mathematics (1449) • Real K1 & K2",
+      ms: "SPM 2023 — Matematik (1449) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2023: 40 Paper 1 Objective Qs + 17 Paper 2 Qs (A, B & C) + Skema",
+      ms: "Rasmi SPM 2023: 40 Soalan Kertas 1 + 17 Soalan Kertas 2 (A, B & C) + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 17 Soalan K2 & Skema Rasmi SPM 2023!",
+      ms: "40 Soalan K1 + 17 Soalan K2 & Skema Rasmi SPM 2023!",
+    },
+    questions: MATEMATIK_2023_K1_QUESTIONS,
+    paper2Sections: MATEMATIK_2023_K2_SECTIONS,
+  },
+  "spm-matematik-2025": {
+    title: {
+      en: "SPM 2025 — Mathematics (1449) • Real K1 & K2",
+      ms: "SPM 2025 — Matematik (1449) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2025: 40 Paper 1 Objective Qs + 17 Paper 2 Qs (A, B & C) + Skema",
+      ms: "Rasmi SPM 2025: 40 Soalan Kertas 1 + 17 Soalan Kertas 2 (A, B & C) + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 17 Soalan K2 & Skema Rasmi SPM 2025!",
+      ms: "40 Soalan K1 + 17 Soalan K2 & Skema Rasmi SPM 2025!",
+    },
+    questions: MATEMATIK_2025_K1_QUESTIONS,
+    paper2Sections: MATEMATIK_2025_K2_SECTIONS,
+  },
+  "spm-sejarah-2025": {
+    title: {
+      en: "SPMU 2025 — History (1249) • Real K1 & K2",
+      ms: "SPMU 2025 — Sejarah (1249) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPMU 2025: 40 Paper 1 Objective Qs + Paper 2 Q1–Q9 + Skema",
+      ms: "Rasmi SPMU 2025: 40 Soalan Kertas 1 + Kertas 2 S1–S9 + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 9 Soalan K2 & Skema Rasmi SPMU 2025!",
+      ms: "40 Soalan K1 + 9 Soalan K2 & Skema Rasmi SPMU 2025!",
+    },
+    questions: SEJARAH_2025_K1_QUESTIONS,
+    paper2Sections: SEJARAH_2025_K2_SECTIONS,
+  },
+  "spm-addmaths-2021": {
+    title: {
+      en: "SPM 2021 — Additional Maths (3472) • Real K1 & K2",
+      ms: "SPM 2021 — Matematik Tambahan (3472) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2021: 15 Paper 1 Qs + 15 Paper 2 Qs (A, B & C) + Skema",
+      ms: "Rasmi SPM 2021: 15 Soalan Kertas 1 + 15 Soalan Kertas 2 (A, B & C) + Skema",
+    },
+    samplePreview: {
+      en: "15 Soalan K1 + 15 Soalan K2 & Skema Rasmi SPM 2021!",
+      ms: "15 Soalan K1 + 15 Soalan K2 & Skema Rasmi SPM 2021!",
+    },
+    questions: ADDMATHS_2021_K1_QUESTIONS,
+    paper2Sections: ADDMATHS_2021_K2_SECTIONS,
+  },
+  "spm-addmaths-2022": {
+    title: {
+      en: "SPM 2022 — Additional Maths (3472) • Real K1 & K2",
+      ms: "SPM 2022 — Matematik Tambahan (3472) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2022: 15 Paper 1 Qs + 15 Paper 2 Qs (A, B & C) + Skema",
+      ms: "Rasmi SPM 2022: 15 Soalan Kertas 1 + 15 Soalan Kertas 2 (A, B & C) + Skema",
+    },
+    samplePreview: {
+      en: "15 Soalan K1 + 15 Soalan K2 & Skema Rasmi SPM 2022!",
+      ms: "15 Soalan K1 + 15 Soalan K2 & Skema Rasmi SPM 2022!",
+    },
+    questions: ADDMATHS_2022_K1_QUESTIONS,
+    paper2Sections: ADDMATHS_2022_K2_SECTIONS,
+  },
+  "spm-addmaths-2023": {
+    title: {
+      en: "SPM 2023 — Additional Maths (3472) • Real K1 & K2",
+      ms: "SPM 2023 — Matematik Tambahan (3472) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2023: 15 Paper 1 Qs + 15 Paper 2 Qs (A, B & C) + Skema",
+      ms: "Rasmi SPM 2023: 15 Soalan Kertas 1 + 15 Soalan Kertas 2 (A, B & C) + Skema",
+    },
+    samplePreview: {
+      en: "15 Soalan K1 + 15 Soalan K2 & Skema Rasmi SPM 2023!",
+      ms: "15 Soalan K1 + 15 Soalan K2 & Skema Rasmi SPM 2023!",
+    },
+    questions: ADDMATHS_2023_K1_QUESTIONS,
+    paper2Sections: ADDMATHS_2023_K2_SECTIONS,
+  },
+  "spm-addmaths-2025": {
+    title: {
+      en: "SPM 2025 — Additional Maths (3472) • Real K1 & K2",
+      ms: "SPM 2025 — Matematik Tambahan (3472) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2025: 15 Paper 1 Qs + 15 Paper 2 Qs (A, B & C) + Skema",
+      ms: "Rasmi SPM 2025: 15 Soalan Kertas 1 + 15 Soalan Kertas 2 (A, B & C) + Skema",
+    },
+    samplePreview: {
+      en: "15 Soalan K1 + 15 Soalan K2 & Skema Rasmi SPM 2025!",
+      ms: "15 Soalan K1 + 15 Soalan K2 & Skema Rasmi SPM 2025!",
+    },
+    questions: ADDMATHS_2025_K1_QUESTIONS,
+    paper2Sections: ADDMATHS_2025_K2_SECTIONS,
+  },
+  "spm-biology-2021": {
+    title: {
+      en: "SPM 2021 — Biology (4551) • Real K1 & K2",
+      ms: "SPM 2021 — Biologi (4551) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2021: 40 Paper 1 Objective Qs + 11 Paper 2 Qs (A, B & C) + Skema",
+      ms: "Rasmi SPM 2021: 40 Soalan Kertas 1 + 11 Soalan Kertas 2 (A, B & C) + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2021!",
+      ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2021!",
+    },
+    questions: BIOLOGY_2021_K1_QUESTIONS,
+    paper2Sections: BIOLOGY_2021_K2_SECTIONS,
+  },
+  "spm-biology-2023": {
+    title: {
+      en: "SPM 2023 — Biology (4551) • Real K1 & K2",
+      ms: "SPM 2023 — Biologi (4551) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2023: 40 Paper 1 Objective Qs + 11 Paper 2 Qs (A, B & C) + Skema",
+      ms: "Rasmi SPM 2023: 40 Soalan Kertas 1 + 11 Soalan Kertas 2 (A, B & C) + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2023!",
+      ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2023!",
+    },
+    questions: BIOLOGY_2023_K1_QUESTIONS,
+    paper2Sections: BIOLOGY_2023_K2_SECTIONS,
+  },
+  "spm-chemistry-2021": {
+    title: {
+      en: "SPM 2021 — Chemistry (4541) • Real K1 & K2",
+      ms: "SPM 2021 — Kimia (4541) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2021: 40 Paper 1 Objective Qs + 11 Paper 2 Qs + Skema",
+      ms: "Rasmi SPM 2021: 40 Soalan Kertas 1 + 11 Soalan Kertas 2 + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2021!",
+      ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2021!",
+    },
+    questions: CHEMISTRY_2021_K1_QUESTIONS,
+    paper2Sections: CHEMISTRY_2021_K2_SECTIONS,
+  },
+  "spm-chemistry-2022": {
+    title: {
+      en: "SPM 2022 — Chemistry (4541) • Real K1 & K2",
+      ms: "SPM 2022 — Kimia (4541) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2022: 40 Paper 1 Objective Qs + 11 Paper 2 Qs + Skema",
+      ms: "Rasmi SPM 2022: 40 Soalan Kertas 1 + 11 Soalan Kertas 2 + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2022!",
+      ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2022!",
+    },
+    questions: CHEMISTRY_2022_K1_QUESTIONS,
+    paper2Sections: CHEMISTRY_2022_K2_SECTIONS,
+  },
+  "spm-chemistry-2023": {
+    title: {
+      en: "SPM 2023 — Chemistry (4541) • Real K2 + Practice",
+      ms: "SPM 2023 — Kimia (4541) • Kertas 2 Sebenar + Latihan",
+    },
+    paperFocus: {
+      en: "Official SPM 2023: 11 Paper 2 Qs + 18 Topic Practice Qs + Skema",
+      ms: "Rasmi SPM 2023: 11 Soalan Kertas 2 + 18 Soalan Latihan Topik + Skema",
+    },
+    samplePreview: {
+      en: "11 Soalan Kertas 2 Kimia Sebenar SPM 2023 + Skema!",
+      ms: "11 Soalan Kertas 2 Kimia Sebenar SPM 2023 + Skema!",
+    },
+    questions: CHEMISTRY_2023_K1_QUESTIONS,
+    paper2Sections: CHEMISTRY_2023_K2_SECTIONS,
+  },
+  "spm-chemistry-2025": {
+    title: {
+      en: "SPM 2025 — Chemistry (4541) • Real K2 + Practice",
+      ms: "SPM 2025 — Kimia (4541) • Kertas 2 Sebenar + Latihan",
+    },
+    paperFocus: {
+      en: "Official SPM 2025: 11 Paper 2 Qs + 18 Topic Practice Qs + Skema",
+      ms: "Rasmi SPM 2025: 11 Soalan Kertas 2 + 18 Soalan Latihan Topik + Skema",
+    },
+    samplePreview: {
+      en: "11 Soalan Kertas 2 Kimia SPM 2025 + Skema!",
+      ms: "11 Soalan Kertas 2 Kimia SPM 2025 + Skema!",
+    },
+    questions: CHEMISTRY_2025_K1_QUESTIONS,
+    paper2Sections: CHEMISTRY_2025_K2_SECTIONS,
+  },
+  "spm-physics-2021": {
+    title: {
+      en: "SPM 2021 — Physics (4531) • Real K1 & K2",
+      ms: "SPM 2021 — Fizik (4531) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2021: 40 Paper 1 Objective Qs + 11 Paper 2 Qs + Skema",
+      ms: "Rasmi SPM 2021: 40 Soalan Kertas 1 + 11 Soalan Kertas 2 + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2021!",
+      ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2021!",
+    },
+    questions: PHYSICS_2021_K1_QUESTIONS,
+    paper2Sections: PHYSICS_2021_K2_SECTIONS,
+  },
+  "spm-physics-2022": {
+    title: {
+      en: "SPM 2022 — Physics (4531) • Real K1 & K2",
+      ms: "SPM 2022 — Fizik (4531) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2022: 40 Paper 1 Objective Qs + 11 Paper 2 Qs + Skema",
+      ms: "Rasmi SPM 2022: 40 Soalan Kertas 1 + 11 Soalan Kertas 2 + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2022!",
+      ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2022!",
+    },
+    questions: PHYSICS_2022_K1_QUESTIONS,
+    paper2Sections: PHYSICS_2022_K2_SECTIONS,
+  },
+  "spm-physics-2023": {
+    title: {
+      en: "SPM 2023 — Physics (4531) • Real K1 & K2",
+      ms: "SPM 2023 — Fizik (4531) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2023: 40 Paper 1 Objective Qs + 11 Paper 2 Qs + Skema",
+      ms: "Rasmi SPM 2023: 40 Soalan Kertas 1 + 11 Soalan Kertas 2 + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2023!",
+      ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2023!",
+    },
+    questions: PHYSICS_2023_K1_QUESTIONS,
+    paper2Sections: PHYSICS_2023_K2_SECTIONS,
+  },
+  "spm-physics-2025": {
+    title: {
+      en: "SPM 2025 — Physics (4531) • Real K1 & K2",
+      ms: "SPM 2025 — Fizik (4531) • Kertas 1 & 2 Sebenar",
+    },
+    paperFocus: {
+      en: "Official SPM 2025: 40 Paper 1 Objective Qs + 11 Paper 2 Qs + Skema",
+      ms: "Rasmi SPM 2025: 40 Soalan Kertas 1 + 11 Soalan Kertas 2 + Skema",
+    },
+    samplePreview: {
+      en: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2025!",
+      ms: "40 Soalan K1 + 11 Soalan K2 & Skema Rasmi SPM 2025!",
+    },
+    questions: PHYSICS_2025_K1_QUESTIONS,
+    paper2Sections: PHYSICS_2025_K2_SECTIONS,
   },
 };
 

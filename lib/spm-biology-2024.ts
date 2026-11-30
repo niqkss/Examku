@@ -1,4 +1,7 @@
+import type { QuizItem } from "@/components/spm-quiz-runner";
+
 import type { SpmQuestion } from "./spm-data";
+import type { Paper2SectionQuestion } from "./spm-physics-2024";
 
 export const BIOLOGY_2024_K1_QUESTIONS: SpmQuestion[] = [
   {
@@ -762,3 +765,582 @@ export const BIOLOGY_2024_K1_QUESTIONS: SpmQuestion[] = [
     },
   },
 ];
+
+export const BIOLOGY_2024_K2_SECTIONS: Paper2SectionQuestion[] = [
+  {
+    id: "bio-2024-k2-q1",
+    section: "A",
+    questionNumber: 1,
+    totalMarks: 6,
+    stem: {
+      en: "Diagram 1.1 shows cell components producing an extracellular enzyme (K = Golgi apparatus); Diagram 1.2 shows part of the digestive system (Duct L = bile duct, Organ M = pancreas).",
+      ms: "Rajah 1.1 menunjukkan komponen sel penghasilan enzim luar sel (K = jasad Golgi); Rajah 1.2 menunjukkan sistem pencernaan (Salur L = duktus hempedu, Organ M = pankreas).",
+    },
+    parts: [
+      {
+        label: "(a)(i)-(iii) [3m]",
+        prompt: {
+          en: "State where to label ribosome on 1.1, state the function of K, and give one example of an extracellular enzyme produced.",
+          ms: "Nyatakan kedudukan label ribosom pada 1.1, nyatakan fungsi K dan berikan satu contoh enzim luar sel yang dihasilkan.",
+        },
+        answer: {
+          en: "Ribosome: small black dots attached on the rough endoplasmic reticulum. Function of K (Golgi apparatus): modifies, sorts, and packages proteins/enzymes into secretory vesicles. Example: Amylase / Trypsin / Lipase / Pepsin.",
+          ms: "Ribosom: bintik hitam kecil pada jalinan endoplasma kasar. Fungsi K (jasad Golgi): mengubah suai, mengisih dan membungkus protein/enzim ke dalam vesikel rembesan. Contoh: Amilase / Tripsin / Lipase.",
+        },
+        marks: 3,
+      },
+      {
+        label: "(b)(i)-(iii) [3m]",
+        prompt: {
+          en: "Name organ M, give one characteristic of the enzyme it secretes, and explain why lipid digestion slows in the duodenum when duct L is blocked.",
+          ms: "Nyatakan nama organ M, berikan satu sifat enzim yang dirembeskannya dan nyatakan mengapa pencernaan lipid perlahan jika salur L tersumbat.",
+        },
+        answer: {
+          en: "Organ M: Pancreas. Enzyme characteristic: Specific to substrate / protein in nature / acts as biological catalyst / optimal at alkaline pH (~8). Blocked Duct L (bile duct): Bile cannot enter the duodenum to emulsify large lipid droplets into small droplets, reducing total surface area for lipase action.",
+          ms: "Organ M: Pankreas. Sifat enzim: Khusus bagi substrat / terbina daripada protein / mangkin biologi. Salur L tersumbat: Hempedu tidak dapat mengalir ke duodenum untuk mengemulsikan lipid menjadi titisan kecil, mengurangkan luas permukaan bagi tindakan lipase.",
+        },
+        marks: 3,
+      },
+    ],
+  },
+  {
+    id: "bio-2024-k2-q2",
+    section: "A",
+    questionNumber: 2,
+    totalMarks: 6,
+    stem: {
+      en: "Diagram 2 shows ciliated mucus-producing tissue on the trachea surface (projection P = cilia); part (c) asks about a sprinter's intensive training increasing muscle mitochondrion density.",
+      ms: "Rajah 2 menunjukkan tisu pada permukaan trakea (unjuran P = silia) yang menghasilkan mukus; bahagian (c) tentang peningkatan kepadatan mitokondria dalam otot pelari pecut.",
+    },
+    parts: [
+      {
+        label: "(a) & (b)(i) [2m]",
+        prompt: {
+          en: "State the name of projection P and the name of the tissue in Diagram 2.",
+          ms: "Nyatakan nama unjuran P dan nama tisu dalam Rajah 2.",
+        },
+        answer: {
+          en: "Projection P: Cilia (cilium). Tissue: Ciliated epithelial tissue (epithelial tissue).",
+          ms: "Unjuran P: Silium (silia). Tisu: Tisu epitelium bersilium (tisu epitelium).",
+        },
+        marks: 2,
+      },
+      {
+        label: "(b)(ii) [2m]",
+        prompt: {
+          en: "Explain the role of mucus in the first line of body defence.",
+          ms: "Terangkan peranan mukus dalam barisan pertahanan badan pertama.",
+        },
+        answer: {
+          en: "Sticky mucus traps dust particles, foreign substances, and bacteria entering the respiratory tract, and contains lysozyme to destroy bacteria before cilia sweep it out.",
+          ms: "Mukus yang melekit memerangkap habuk, bendasing dan bakteria yang memasuki salur pernafasan serta mengandungi lisozim untuk memusnahkan bakteria sebelum disapu keluar oleh silia.",
+        },
+        marks: 2,
+      },
+      {
+        label: "(c) [2m]",
+        prompt: {
+          en: "Explain how the increase in the density of mitochondria helps the sprinter during a tournament.",
+          ms: "Terangkan bagaimana peningkatan kepadatan mitokondria membantu pelari pecut itu semasa pertandingan.",
+        },
+        answer: {
+          en: "More mitochondria increase the rate of aerobic cellular respiration in muscle cells, generating more ATP energy for rapid and powerful muscle contractions during sprinting.",
+          ms: "Lebih banyak mitokondria meningkatkan kadar respirasi sel aerob untuk menjana lebih banyak tenaga ATP bagi pengecutan otot yang pantas dan kuat semasa larian pecut.",
+        },
+        marks: 2,
+      },
+    ],
+  },
+  {
+    id: "bio-2024-k2-q3",
+    section: "A",
+    questionNumber: 3,
+    totalMarks: 7,
+    stem: {
+      en: "Diagram 3.1 classifies main inorganic plant nutrients; 3.2 shows a chlorotic leaf lacking a macronutrient; 3.3 shows a eudicot root cross-section with root hair cells.",
+      ms: "Rajah 3.1 mengelaskan nutrien tak organik utama tumbuhan; 3.2 menunjukkan daun yang kekurangan makronutrien; 3.3 keratan rentas akar eudikot.",
+    },
+    parts: [
+      {
+        label: "(a)(i)-(ii) [2m]",
+        prompt: {
+          en: "State one example of a macronutrient required by plants and complete Diagram 3.1.",
+          ms: "Nyatakan satu contoh makronutrien tumbuhan dan lengkapkan Rajah 3.1.",
+        },
+        answer: {
+          en: "Macronutrient example: Nitrogen / Phosphorus / Potassium / Calcium / Magnesium / Sulphur. Diagram 3.1(a)(ii): Micronutrients.",
+          ms: "Contoh makronutrien: Nitrogen / Fosforus / Kalium / Kalsium / Magnesium / Sulfur. Rajah 3.1(a)(ii): Mikronutrien.",
+        },
+        marks: 2,
+      },
+      {
+        label: "(b) [3m]",
+        prompt: {
+          en: "Explain how the lack of the macronutrient causes the yellowing (chlorosis) seen in Diagram 3.2.",
+          ms: "Terangkan bagaimana kekurangan makronutrien itu menyebabkan kesan kekuningan pada Rajah 3.2.",
+        },
+        answer: {
+          en: "Deficiency of magnesium (or nitrogen) prevents chlorophyll synthesis; leaves become pale yellow (chlorosis), reducing sunlight absorption and lowering the rate of photosynthesis.",
+          ms: "Kekurangan magnesium (atau nitrogen) menghalang sintesis klorofil; daun menjadi kuning (klorosis), mengurangkan penyerapan cahaya dan menurunkan kadar fotosintesis.",
+        },
+        marks: 3,
+      },
+      {
+        label: "(c) [2m]",
+        prompt: {
+          en: "Describe how to draw one root hair cell structure and label X (increasing water/mineral uptake) in the space provided.",
+          ms: "Terangkan lukisan satu struktur sel rambut akar dan label X yang meningkatkan pengambilan air dan garam mineral.",
+        },
+        answer: {
+          en: "Draw a single epidermal cell with a long, thin tubular projection extending outward, and label X on the long root hair projection (which increases total surface area for water and mineral absorption).",
+          ms: "Lukis sel epidermis dengan unjuran tiub yang panjang dan halus keluar dari dinding sel, serta labelkan X pada unjuran rambut akar tersebut.",
+        },
+        marks: 2,
+      },
+    ],
+  },
+  {
+    id: "bio-2024-k2-q4",
+    section: "A",
+    questionNumber: 4,
+    totalMarks: 7,
+    stem: {
+      en: "Table 1 shows human ABO blood group genotypes and phenotypes; Diagram 4 shows an earlobe inheritance cross (Ee × ee).",
+      ms: "Jadual 1 menunjukkan genotip dan fenotip kumpulan darah ABO; Rajah 4 menunjukkan rajah skema kacukan cuping telinga (Ee × ee).",
+    },
+    parts: [
+      {
+        label: "(a)(i)-(ii) [3m]",
+        prompt: {
+          en: "Complete Table 1 (phenotype of IᴬIᴼ and genotype of Blood group B) and explain why phenotype AB is expressed for IᴬIᴮ.",
+          ms: "Lengkapkan Jadual 1 (fenotip IᴬIᴼ dan genotip darah B) serta terangkan mengapa fenotip AB ditunjukkan apabila genotip ialah IᴬIᴮ.",
+        },
+        answer: {
+          en: "IᴬIᴼ: Blood group A. Blood group B: IᴮIᴮ or IᴮIᴼ. Blood group AB: Both Iᴬ and Iᴮ alleles are codominant, so both antigen A and antigen B are equally expressed on red blood cells.",
+          ms: "IᴬIᴼ: Kumpulan darah A. Darah B: IᴮIᴮ atau IᴮIᴼ. Kumpulan darah AB: Alel Iᴬ dan Iᴮ adalah kodominan, maka kedua-dua ciri ditunjukkan secara serentak.",
+        },
+        marks: 3,
+      },
+      {
+        label: "(b) [2m]",
+        prompt: {
+          en: "State the probability of getting a child with attached earlobe (ee) from Ee × ee and show your calculation.",
+          ms: "Nyatakan kebarangkalian mendapat anak cuping telinga melekap (ee) daripada Ee × ee dan tunjukkan pengiraan.",
+        },
+        answer: {
+          en: "F₁ genotypes are Ee, Ee, ee, ee (2 out of 4 are ee). Probability = 2/4 = 1/2 = 0.5 (or 50%).",
+          ms: "Genotip F₁ ialah Ee, Ee, ee, ee (2 daripada 4 ialah ee). Kebarangkalian = 2/4 = 1/2 atau 50%.",
+        },
+        marks: 2,
+      },
+      {
+        label: "(c) [2m]",
+        prompt: {
+          en: "Compare the inheritance in Table 1 (ABO blood group) and Diagram 4 (earlobe shape).",
+          ms: "Bandingkan pewarisan dalam Jadual 1 dengan pewarisan pada Rajah 4.",
+        },
+        answer: {
+          en: "Similarity: Both are monohybrid inheritance controlled by a single gene locus. Difference: ABO blood group involves multiple alleles (Iᴬ, Iᴮ, Iᴼ) and codominance, whereas earlobe shape involves two alleles (E, e) with complete dominance.",
+          ms: "Persamaan: Kedua-duanya pewarisan monohibrid yang dikawal oleh satu gen. Perbezaan: Jadual 1 melibatkan alel berganda dan kodominan, manakala Rajah 4 melibatkan dua alel dengan kedominanan lengkap.",
+        },
+        marks: 2,
+      },
+    ],
+  },
+  {
+    id: "bio-2024-k2-q5",
+    section: "A",
+    questionNumber: 5,
+    totalMarks: 8,
+    stem: {
+      en: "Diagram 5.1 shows a leaf lamina cross-section (Cell Q = palisade mesophyll, Cell R = guard cell); Diagram 5.2 shows an indoor plant under a 16°C air conditioner.",
+      ms: "Rajah 5.1 menunjukkan keratan rentas lamina daun (Sel Q = mesofil palisad, Sel R = sel pengawal); Rajah 5.2 menunjukkan tumbuhan di ruang tamu berpenyaman udara 16°C.",
+    },
+    parts: [
+      {
+        label: "(a)(i)-(ii) [2m]",
+        prompt: {
+          en: "State the name of cell Q and give one adaptation of cell Q to carry out its function.",
+          ms: "Nyatakan nama sel Q dan berikan satu penyesuaian sel Q untuk menjalankan fungsinya.",
+        },
+        answer: {
+          en: "Cell Q: Palisade mesophyll cell. Adaptation: Contains abundant chloroplasts / arranged tightly and vertically below the upper epidermis to maximise light absorption for photosynthesis.",
+          ms: "Sel Q: Sel mesofil palisad. Penyesuaian: Mengandungi banyak kloroplas / tersusun tegak dan rapat di bawah epidermis atas untuk menyerap cahaya maksimum.",
+        },
+        marks: 2,
+      },
+      {
+        label: "(b)(i)-(ii) [3m]",
+        prompt: {
+          en: "State the name of cell R and explain one difference in characteristic between cell R and an epidermal cell.",
+          ms: "Nyatakan nama sel R dan terangkan satu perbezaan ciri antara sel R dengan sel epidermis.",
+        },
+        answer: {
+          en: "Cell R: Guard cell. Difference: Guard cell R contains chloroplasts to perform photosynthesis (and has uneven cell wall thickness), whereas epidermal cells lack chloroplasts (and have uniform thin walls).",
+          ms: "Sel R: Sel pengawal. Perbezaan: Sel pengawal R mempunyai kloroplas (dan dinding sel tidak sekata), manakala sel epidermis tidak mempunyai kloroplas.",
+        },
+        marks: 3,
+      },
+      {
+        label: "(c) [3m]",
+        prompt: {
+          en: "Explain the effect on the photosynthesis rate of the plant in Diagram 5.2 if the air conditioner (16°C) is used throughout the day.",
+          ms: "Terangkan kesan kepada kadar fotosintesis tumbuhan tersebut jika pendingin hawa (16°C) digunakan sepanjang hari.",
+        },
+        answer: {
+          en: "Low temperature (16°C) reduces the kinetic energy of photosynthetic enzymes and substrates; fewer enzyme-substrate complexes form per unit time, slowing light-independent reactions and decreasing the rate of photosynthesis.",
+          ms: "Suhu rendah (16°C) mengurangkan tenaga kinetik enzim fotosintesis dan substrat; kurang kompleks enzim-substrat terbentuk menyebabkan kadar fotosintesis menurun.",
+        },
+        marks: 3,
+      },
+    ],
+  },
+  {
+    id: "bio-2024-k2-q6",
+    section: "A",
+    questionNumber: 6,
+    totalMarks: 8,
+    stem: {
+      en: "Diagram 6.1 shows flower petals open at 12.30 p.m. and closed at 7.00 p.m.; 6.2 shows an agar block experiment on coleoptiles; 6.3 shows auxin concentration effects on shoot and root.",
+      ms: "Rajah 6.1 menunjukkan gerak balas kelopak bunga terhadap cahaya; 6.2 eksperimen blok agar pada koleoptil; 6.3 graf kesan kepekatan hormon terhadap pucuk dan akar.",
+    },
+    parts: [
+      {
+        label: "(a)(i)-(ii) [3m]",
+        prompt: {
+          en: "State the type of response in 6.1 and explain how the flower petals respond at 12.30 p.m. the next day after being moved into a dark cupboard.",
+          ms: "Nyatakan jenis gerak balas pada 6.1 dan terangkan bagaimana kelopak bunga bergerak balas pada jam 12.30 p.m. di dalam almari gelap.",
+        },
+        answer: {
+          en: "Response: Nastic response / Photonasty. In a dark cupboard at 12.30 p.m., the petals remain closed because there is no light stimulus to trigger photonasty.",
+          ms: "Gerak balas: Gerak balas nasti / Fotonasti. Kelopak bunga kekal kuncup/tertutup kerana ketiadaan rangsangan cahaya di dalam almari gelap.",
+        },
+        marks: 3,
+      },
+      {
+        label: "(b)(i)-(ii) [2m]",
+        prompt: {
+          en: "Describe the growth observation after two days in Diagram 6.2 (agar block on left side) and state the hormone involved.",
+          ms: "Terangkan pemerhatian pertumbuhan selepas dua hari dalam Rajah 6.2 dan nyatakan hormon yang terlibat.",
+        },
+        answer: {
+          en: "Observation: The coleoptile grows and bends to the right (away from the side with the agar block). Hormone: Auxin.",
+          ms: "Pemerhatian: Koleoptil tumbuh membengkok ke kanan (menjauhi sisi yang diletakkan blok agar). Hormon: Auksin.",
+        },
+        marks: 2,
+      },
+      {
+        label: "(b)(iii) & (c) [3m]",
+        prompt: {
+          en: "Explain the effects of hormone concentration Z on shoot and root growth in Diagram 6.3, and state why cytokinin is added to tissue culture medium.",
+          ms: "Terangkan kesan kepekatan hormon Z terhadap pemanjangan pucuk dan akar pada Rajah 6.3, serta nyatakan mengapa sitokinin ditambah dalam kultur tisu.",
+        },
+        answer: {
+          en: "At concentration Z: auxin stimulates shoot elongation/growth while inhibiting root elongation/growth. Cytokinin in tissue culture: stimulates cell division (mitosis) and promotes shoot/bud formation.",
+          ms: "Pada kepekatan Z: auksin merangsang pemanjangan pucuk tetapi merencatkan pemanjangan akar. Sitokinin dalam kultur tisu: merangsang pembahagian sel (mitosis) dan pembentukan pucuk.",
+        },
+        marks: 3,
+      },
+    ],
+  },
+  {
+    id: "bio-2024-k2-q7",
+    section: "A",
+    questionNumber: 7,
+    totalMarks: 9,
+    stem: {
+      en: "Diagram 7 shows frog respiratory structures S (skin) and T (buccal cavity); (c) describes thalassemia symptoms; (d) advises asthma students to stay indoors during haze.",
+      ms: "Rajah 7 menunjukkan struktur respirasi katak S dan T; (c) simptom talasemia; (d) nasihat kepada pelajar asma semasa jerebu.",
+    },
+    parts: [
+      {
+        label: "(a)-(b) [3m]",
+        prompt: {
+          en: "Name structures S and T, and give one adaptation of respiratory structure S.",
+          ms: "Nyatakan nama bagi S dan T, serta berikan satu penyesuaian struktur respirasi S.",
+        },
+        answer: {
+          en: "S: Skin; T: Buccal cavity (mouth cavity). Adaptation of S: Thin (one-cell thick epidermis), moist with mucus, and richly supplied with blood capillaries for rapid gas diffusion.",
+          ms: "S: Kulit; T: Rongga mulut (bukofarinks). Penyesuaian S: Nipis, sentiasa lembap dan mempunyai banyak jaringan kapilari darah.",
+        },
+        marks: 3,
+      },
+      {
+        label: "(c) [3m]",
+        prompt: {
+          en: "Based on transport of respiratory gases, explain why thalassemia patients (smaller red blood cells) tire easily, look pale, and feel fatigued.",
+          ms: "Berdasarkan pengangkutan gas respirasi, terangkan mengapa penghidap talasemia mudah penat, muka pucat dan lesu.",
+        },
+        answer: {
+          en: "Smaller, abnormal red blood cells carry less haemoglobin, reducing oxygen binding and transport to body cells; lower oxygen delivery reduces aerobic cellular respiration and ATP production, causing fatigue and pale appearance.",
+          ms: "Sel darah merah yang kecil mengandungi kurang hemoglobin, mengurangkan pengangkutan oksigen ke sel badan; kurang respirasi sel dan tenaga ATP menyebabkan lesu, penat dan muka pucat.",
+        },
+        marks: 3,
+      },
+      {
+        label: "(d) [3m]",
+        prompt: {
+          en: "Explain the benefits of advising students with asthma not to carry out outdoor co-curricular activities during haze.",
+          ms: "Terangkan kebaikan nasihat agar pelajar asma tidak menjalankan aktiviti luar bilik darjah ketika jerebu.",
+        },
+        answer: {
+          en: "Haze contains fine smoke/dust particles that irritate airways, causing bronchiole inflammation, smooth muscle constriction, and excessive mucus secretion; staying indoors minimises inhalation of triggers and prevents narrowed airways and shortness of breath.",
+          ms: "Jerebu mengandungi zarah debu/asap yang merengsakan salur pernafasan dan menyebabkan bronkiol membengkak serta sempit dengan mukus; berada di dalam kelas mengurangkan penyedutan bahan pencemar dan mengelakkan sesak nafas.",
+        },
+        marks: 3,
+      },
+    ],
+  },
+  {
+    id: "bio-2024-k2-q8",
+    section: "A",
+    questionNumber: 8,
+    totalMarks: 9,
+    stem: {
+      en: "Diagram 8.1 shows blood clotting (platelets & fibrin); 8.2 compares thrombus and embolus; 8(c) discusses incompatible blood between twins; 8.3 shows coronary artery plaque.",
+      ms: "Rajah 8.1 mekanisme pembekuan darah; 8.2 trombus dan embolus; 8(c) ketidakserasian darah kembar; 8.3 plak arteri koronari.",
+    },
+    parts: [
+      {
+        label: "(a) [3m]",
+        prompt: {
+          en: "Describe the roles of platelets and fibrin in the blood clotting mechanism in Diagram 8.1.",
+          ms: "Huraikan peranan platlet dan fibrin dalam mekanisme pembekuan darah pada Rajah 8.1.",
+        },
+        answer: {
+          en: "Clumped platelets release thrombokinase which (with Ca²⁺ and vitamin K) converts prothrombin to thrombin; thrombin converts soluble fibrinogen into insoluble fibrin threads that form a mesh trapping red blood cells to seal the wound.",
+          ms: "Platlet bergumpal dan membebaskan trombokinase yang menukarkan protrombin kepada trombin; trombin menukarkan fibrinogen terlarut kepada bebenang fibrin tak terlarut untuk memerangkap sel darah merah dan menutup luka.",
+        },
+        marks: 3,
+      },
+      {
+        label: "(b) [1m]",
+        prompt: {
+          en: "Give one difference between a thrombus and an embolus.",
+          ms: "Berikan satu perbezaan antara trombus dengan embolus.",
+        },
+        answer: {
+          en: "A thrombus is a stationary blood clot attached to the blood vessel wall, whereas an embolus is a blood clot that breaks loose and travels in the bloodstream.",
+          ms: "Trombus ialah darah beku yang melekat/pegun pada dinding salur darah, manakala embolus ialah darah beku yang tercabut dan bergerak dalam aliran darah.",
+        },
+        marks: 1,
+      },
+      {
+        label: "(c) [3m]",
+        prompt: {
+          en: "A man with type O blood needs blood, and his twin's blood group is incompatible. Explain why.",
+          ms: "Lelaki berdarah O memerlukan darah tetapi kumpulan darah kembarnya tidak serasi. Terangkan mengapa.",
+        },
+        answer: {
+          en: "They are fraternal (non-identical) twins from two different zygotes, so the twin can inherit a different ABO blood group (A, B, or AB); type O recipient plasma has both anti-A and anti-B antibodies that would agglutinate donor red blood cells carrying antigen A or B.",
+          ms: "Mereka ialah kembar tak seiras daripada dua zigot berbeza dan boleh mempunyai kumpulan darah berlainan (A, B atau AB); plasma darah O mengandungi antibodi anti-A dan anti-B yang akan mengaglutinatkan sel darah merah penderma.",
+        },
+        marks: 3,
+      },
+      {
+        label: "(d) [2m]",
+        prompt: {
+          en: "Suggest two healthy lifestyles to prevent the coronary artery plaque situation in Diagram 8.3 from getting worse.",
+          ms: "Cadangkan dua amalan gaya hidup sihat bagi mengelakkan keadaan plak arteri koronari dalam Rajah 8.3 menjadi semakin teruk.",
+        },
+        answer: {
+          en: "Practise a balanced diet low in saturated fats and cholesterol (high in fibre/vegetables), exercise regularly, and avoid smoking.",
+          ms: "Mengamalkan diet seimbang rendah lemak tepu dan kolesterol, bersenam secara kerap serta tidak merokok.",
+        },
+        marks: 2,
+      },
+    ],
+  },
+  {
+    id: "bio-2024-k2-q9",
+    section: "B",
+    questionNumber: 9,
+    totalMarks: 20,
+    stem: {
+      en: "Diagram 9.1 shows vertebrae Q (cervical) and R (lumbar); 9.2 shows an athlete progressing from lifting 5.0 kg to 20.0 kg; 9.3 shows bone diseases S (osteoporosis) and T (rickets).",
+      ms: "Rajah 9.1 menunjukkan vertebra Q dan R; 9.2 atlet mengangkat dumbel 5.0 kg ke 20.0 kg; 9.3 penyakit sistem otot rangka S dan T.",
+    },
+    parts: [
+      {
+        label: "(a)(i)-(ii) [6m]",
+        prompt: {
+          en: "State functions of the human skeletal system and state observable structural differences between vertebrae Q and R.",
+          ms: "Nyatakan fungsi sistem rangka manusia dan nyatakan perbezaan ciri yang diperhatikan bagi vertebra Q dan vertebra R.",
+        },
+        answer: {
+          en: "Functions: Supports body weight/shape, protects internal organs, provides muscle attachment for movement, produces blood cells in bone marrow, stores minerals. Differences: Q (cervical) has a smaller centrum, transverse foramina in transverse processes, and a short/bifid spinous process; R (lumbar) has a large thick centrum, no transverse foramina, and a short broad blunt spinous process.",
+          ms: "Fungsi: Menyokong badan, melindungi organ dalaman, membolehkan pergerakan, menghasilkan sel darah. Perbezaan: Q (serviks) mempunyai sentrum kecil, foramen melintang dan cuaran spina pendek/bercabang; R (lumbar) mempunyai sentrum besar/tebal tanpa foramen melintang dan cuaran spina pendek lebar.",
+        },
+        marks: 6,
+      },
+      {
+        label: "(b)(i)-(ii) [8m]",
+        prompt: {
+          en: "Explain how increased biceps size and mitochondria number enable lifting 20.0 kg, and how a serious biceps injury interferes with arm movement.",
+          ms: "Terangkan bagaimana perubahan saiz biseps dan bilangan mitokondria membolehkan atlet mengangkat 20.0 kg, serta bagaimana kecederaan biseps mengganggu pergerakan lengan.",
+        },
+        answer: {
+          en: "Larger biceps contain more muscle fibres/myofibrils (actin and myosin), generating greater pulling force on the radius; more mitochondria carry out faster aerobic respiration to supply abundant ATP needed for strong, sustained contractions. If injured, damaged biceps cannot contract effectively to pull the radius, disrupting antagonistic action with the triceps and preventing flexion of the forearm at the elbow joint.",
+          ms: "Saiz biseps besar mempunyai lebih banyak gentian otot untuk menghasilkan daya tarikan lebih kuat; lebih banyak mitokondria menjana lebih banyak ATP melalui respirasi aerob. Jika cedera, otot biseps gagal mengecut dengan berkesan untuk membengkokkan lengan di sendi siku.",
+        },
+        marks: 8,
+      },
+      {
+        label: "(c) [6m]",
+        prompt: {
+          en: "Compare and contrast Disease S (suffered by elderly women) and Disease T (occurs in children) in Diagram 9.3.",
+          ms: "Banding bezakan antara penyakit S (wanita lanjut usia) dengan penyakit T (kanak-kanak) dalam Rajah 9.3.",
+        },
+        answer: {
+          en: "Similarity: Both are skeletal bone disorders involving calcium/vitamin D deficiency that weaken bones. Differences: S is osteoporosis occurring in elderly women (due to low oestrogen after menopause), making bones porous, low in bone mass, and brittle/easily fractured. T is rickets occurring in growing children (due to vitamin D/calcium/phosphorus deficiency), causing soft, weak, bowed/curved leg bones.",
+          ms: "Persamaan: Kedua-duanya ialah penyakit tulang akibat kekurangan kalsium/vitamin D yang melemahkan tulang. Perbezaan: S ialah osteoporosis pada wanita tua (kurang hormon estrogen) menjadikan tulang berliang dan rapuh; T ialah riket pada kanak-kanak menyebabkan tulang lembut dan kaki membengkok.",
+        },
+        marks: 6,
+      },
+    ],
+  },
+  {
+    id: "bio-2024-k2-q10",
+    section: "B",
+    questionNumber: 10,
+    totalMarks: 20,
+    stem: {
+      en: "Diagram 10.1 shows organisms in a tropical rainforest; Diagram 10.2 compares lotus population distribution in Pond X (shaded) and Pond Y (open sunlight with livestock).",
+      ms: "Rajah 10.1 menunjukkan organisma dalam ekosistem hutan hujan tropika; Rajah 10.2 membandingkan taburan populasi teratai di Kolam X dan Kolam Y.",
+    },
+    parts: [
+      {
+        label: "(a)(i)-(ii) [6m]",
+        prompt: {
+          en: "Explain the meaning of community and construct a food web with at least two food chains (including one 4-trophic-level chain) from Diagram 10.1.",
+          ms: "Terangkan maksud komuniti dan bina satu siratan makanan (sekurang-kurangnya dua rantai makanan dengan satu daripadanya empat aras trof) daripada Rajah 10.1.",
+        },
+        answer: {
+          en: "Community: Populations of different species (plants, animals, microorganisms) living together and interacting in the same habitat. Food web example: Plants/Grass → Rabbit → Snake → Eagle (4 trophic levels) AND Plants/Grass → Deer → Tiger (3 trophic levels), with Rabbit/Deer also linked to Tiger/Eagle.",
+          ms: "Komuniti: Pelbagai populasi organisma berlainan spesies yang hidup bersama dan saling berinteraksi dalam satu habitat. Siratan makanan: Tumbuhan/Rumput → Arnab → Ular → Helang (4 aras trof) dan Tumbuhan/Rumput → Rusa → Harimau.",
+        },
+        marks: 6,
+      },
+      {
+        label: "(a)(iii) [4m]",
+        prompt: {
+          en: "Draw and label one 4-trophic-level energy pyramid based on the food chain constructed in 10(a)(ii).",
+          ms: "Lukis dan labelkan satu piramid tenaga empat aras trof berdasarkan rantai makanan dalam 10(a)(ii).",
+        },
+        answer: {
+          en: "Draw a pyramid widest at base narrowing to apex: Level 1 (Producer: Grass/Plants, 100%) → Level 2 (Primary consumer: Rabbit, 10%) → Level 3 (Secondary consumer: Snake, 1%) → Level 4 (Tertiary consumer: Eagle, 0.1%); ~90% energy is lost at each level via respiration, heat, and excretion.",
+          ms: "Lukis piramid tenaga dari tapak lebar ke puncak: Pengeluar (Tumbuhan) → Pengguna primer (Arnab) → Pengguna sekunder (Ular) → Pengguna tertier (Helang); tenaga berkurang pada setiap aras trof kerana hilang sebagai haba/respirasi.",
+        },
+        marks: 4,
+      },
+      {
+        label: "(b) [10m]",
+        prompt: {
+          en: "Compare and discuss the distribution of lotus population in Pond X and Pond Y based on temperature, light, and nutrient content.",
+          ms: "Bandingkan dan bincangkan taburan populasi teratai di Kolam X dan Kolam Y berdasarkan faktor suhu, cahaya dan kandungan nutrien.",
+        },
+        answer: {
+          en: "Lotus population in Pond Y is much higher than in Pond X. Light: Pond Y is unshaded and receives high sunlight intensity for maximum photosynthesis, whereas Pond X is shaded by big trees receiving low light. Temperature: Pond Y has a warmer, optimum water temperature supporting faster enzyme activity for growth, whereas shaded Pond X is cooler. Nutrient content: Pond Y receives rich nitrates/phosphates from nearby cattle/animal waste runoff supporting chlorophyll/protein synthesis and vegetative growth, whereas Pond X has fewer nutrients.",
+          ms: "Populasi teratai di Kolam Y jauh lebih banyak berbanding Kolam X. Cahaya: Kolam Y terdedah kepada cahaya matahari terik untuk fotosintesis maksimum berbanding Kolam X yang dilitupi pokok besar. Suhu: Kolam Y lebih panas/optimum bagi aktiviti enzim pertumbuhan berbanding Kolam X yang teduh dan sejuk. Kandungan nutrien: Kolam Y kaya dengan nutrien (nitrat/fosfat daripada najis ternakan) yang menyokong pertumbuhan pesat teratai.",
+        },
+        marks: 10,
+      },
+    ],
+  },
+  {
+    id: "bio-2024-k2-q11",
+    section: "C",
+    questionNumber: 11,
+    totalMarks: 20,
+    stem: {
+      en: "Diagram 11.1 shows karyokinesis & cytokinesis; 11.2 shows human life cycle cell divisions L (meiosis) and M (mitosis); 11.3 shows pineapple tissue culture; 11.4 shows cancer factors.",
+      ms: "Rajah 11.1 kariokinesis & sitokinesis; 11.2 pembahagian sel L dan M dalam kitar hidup manusia; 11.3 kultur tisu nanas; 11.4 faktor penyebab kanser.",
+    },
+    parts: [
+      {
+        label: "(a) [3m]",
+        prompt: {
+          en: "Define both stages of cell division in Diagram 11.1: karyokinesis and cytokinesis.",
+          ms: "Definisikan kedua-dua peringkat pembahagian sel dalam Rajah 11.1: kariokinesis dan sitokinesis.",
+        },
+        answer: {
+          en: "Karyokinesis is the division of the nucleus (genetic material/chromosomes) into two daughter nuclei; cytokinesis is the division of the cytoplasm following karyokinesis to form two separate daughter cells.",
+          ms: "Kariokinesis ialah pembahagian nukleus membentuk dua nukleus anak; sitokinesis ialah pembahagian sitoplasma selepas kariokinesis untuk membentuk dua sel anak berasingan.",
+        },
+        marks: 3,
+      },
+      {
+        label: "(b) [7m]",
+        prompt: {
+          en: "Describe the importance of cell division processes L and M in the human life cycle (Diagram 11.2).",
+          ms: "Huraikan kepentingan proses pembahagian sel L dan M dalam kitar hidup manusia (Rajah 11.2).",
+        },
+        answer: {
+          en: "Process L (Meiosis) occurs in testes/ovaries to produce haploid gametes (sperm and ovum, n = 23), halving chromosome number so fertilisation restores the diploid number (2n = 46) in the zygote across generations while generating genetic variation via crossing over and independent assortment. Process M (Mitosis) produces genetically identical diploid cells (2n = 46) for embryonic development, growth of the human body, and replacement/repair of damaged or dead tissues.",
+          ms: "Proses L (Meiosis) menghasilkan gamet haploid (n = 23) supaya bilangan kromosom diploid (2n = 46) dikekalkan selepas persenyawaan serta mewujudkan variasi genetik. Proses M (Mitosis) menghasilkan sel diploid seiras untuk perkembangan embrio, pertumbuhan dan menggantikan sel rosak atau mati.",
+        },
+        marks: 7,
+      },
+      {
+        label: "(c) [6m]",
+        prompt: {
+          en: "Discuss the advantages and disadvantages of the pineapple tissue culture technique in Diagram 11.3.",
+          ms: "Bincangkan kebaikan dan keburukan teknik kultur tisu nanas yang dipilih oleh petani dalam Rajah 11.3.",
+        },
+        answer: {
+          en: "Advantages: Rapidly produces thousands of genetically identical, disease-free young pineapple plants with desirable high-yield traits in a small space regardless of season. Disadvantages: High setup cost requiring sterile laboratory conditions and skilled personnel; uniform clones lack genetic variation, making the entire crop vulnerable to the same disease, pest, or environmental stress.",
+          ms: "Kebaikan: Menghasilkan ribuan anak pokok nanas yang seragam, bebas penyakit dan berbaka baik dengan cepat dalam ruang kecil tanpa bergantung kepada musim. Keburukan: Kos permulaan tinggi dan memerlukan makmal steril; ketiadaan variasi genetik menyebabkan semua klon mudah dijangkiti penyakit atau perosak yang sama.",
+        },
+        marks: 6,
+      },
+      {
+        label: "(d) [4m]",
+        prompt: {
+          en: "Suggest and explain preventive measures to reduce the risk of lung, skin, and colon cancer based on Diagram 11.4 (dietary and lifestyle factors).",
+          ms: "Cadang dan terangkan langkah-langkah pencegahan untuk mengurangkan risiko kanser peparu, kulit dan kolon berdasarkan Rajah 11.4.",
+        },
+        answer: {
+          en: "Lifestyle: Avoid smoking and secondhand smoke to prevent lung cancer (carcinogens like tar); apply sunscreen/protective clothing and avoid prolonged midday UV exposure to prevent skin cancer; exercise regularly. Dietary: Consume a high-fibre diet (fruits, vegetables, whole grains) and reduce processed, red, or charred meats and food preservatives to reduce colon cancer risk.",
+          ms: "Gaya hidup: Elakkan merokok dan asap rokok untuk mencegah kanser peparu; guna krim pelindung suria dan kurangkan pendedahan sinaran UV berlebihan untuk mengelakkan kanser kulit; bersenam secara berkala. Pemakanan: Ambil makanan tinggi serat (sayur dan buah) serta kurangkan daging diproses/terbakar untuk mengurangkan risiko kanser kolon.",
+        },
+        marks: 4,
+      },
+    ],
+  },
+];
+
+export function getBiology2024K2QuizItems(): QuizItem[] {
+  return BIOLOGY_2024_K2_SECTIONS.map((sec) => ({
+    id: `${sec.id}-typed`,
+    type: "KBAT",
+    inputMode: "typed",
+    yearTag: `SPM 2024 K2 • Q${sec.questionNumber} [${sec.totalMarks}m]`,
+    question: {
+      en: `[Kertas 2 Section ${sec.section} Q${sec.questionNumber}] ${sec.stem.en} — ${sec.parts[0].prompt.en}`,
+      ms: `[Kertas 2 Bahagian ${sec.section} S${sec.questionNumber}] ${sec.stem.ms} — ${sec.parts[0].prompt.ms}`,
+    },
+    options: [],
+    correctKeywords: sec.parts
+      .flatMap((p) =>
+        p.answer.en
+          .toLowerCase()
+          .split(/[\s,;•()/:–—-]+/)
+          .filter((w) => w.length >= 4)
+          .slice(0, 4)
+      )
+      .concat(
+        sec.parts.flatMap((p) =>
+          p.answer.ms
+            .toLowerCase()
+            .split(/[\s,;•()/:–—-]+/)
+            .filter((w) => w.length >= 4)
+            .slice(0, 4)
+        )
+      ),
+    sampleAnswer: sec.parts[0].answer,
+    explanation: {
+      en: sec.parts.map((p) => `${p.label}: ${p.answer.en}`).join(" | "),
+      ms: sec.parts.map((p) => `${p.label}: ${p.answer.ms}`).join(" | "),
+    },
+  }));
+}

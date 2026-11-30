@@ -14,7 +14,6 @@ import {
   FileSpreadsheet,
   Loader,
   Settings,
-  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import Image from "next/image";
@@ -81,11 +80,6 @@ export const Sidebar = ({ className }: SidebarProps) => {
           label={t(UI_TEXT.nav.patterns, lang)}
           href="/patterns"
           icon={<TrendingUp className="h-5 w-5 text-indigo-600" />}
-        />
-        <SidebarItem
-          label={t(UI_TEXT.nav.predictions, lang)}
-          href="/predictions"
-          icon={<Sparkles className="h-5 w-5 text-amber-500" />}
         />
         <SidebarItem
           label={t(UI_TEXT.nav.papers, lang)}

@@ -91,6 +91,28 @@ function getBounds(analyzed: AnalyzedStroke[]) {
   };
 }
 
+function countOccupiedGridCells(
+  strokes: StrokePoint[][],
+  width: number,
+  height: number,
+  cols = 12,
+  rows = 6
+): number {
+  if (width <= 0 || height <= 0) return 0;
+  const cells = new Set<string>();
+  const cellW = width / cols;
+  const cellH = height / rows;
+
+  for (const stroke of strokes) {
+    for (const pt of stroke) {
+      const cx = Math.max(0, Math.min(cols - 1, Math.floor(pt.x / cellW)));
+      const cy = Math.max(0, Math.min(rows - 1, Math.floor(pt.y / cellH)));
+      cells.add(`${cx},${cy}`);
+    }
+  }
+  return cells.size;
+}
+
 /**
  * Deterministic client-side geometry & layout analyzer for SPM Paper 2 drawings.
  * Inspects actual strokes drawn on the canvas rather than trusting manual checkboxes.
@@ -108,6 +130,7 @@ export function verifyDrawingLocally(params: {
   const analyzed = analyzeStrokes(strokes);
   const b = getBounds(analyzed);
   const n = analyzed.length;
+  const occupiedCells = countOccupiedGridCells(strokes, width, height);
 
   const makeResult = (checks: DrawingCheckItem[]): DrawingVerificationResult => {
     const failedCount = checks.filter((c) => !c.passed).length;
@@ -130,64 +153,89 @@ export function verifyDrawingLocally(params: {
 
   // 1. Chemistry 2024 Q5(c): Ammonium ion [NH4]+ Lewis structure + dative bond
   if (questionId === "chem-2024-k2-draw-ammonium") {
-    const hasEnoughComplexity = n >= 12 && metrics.inkLength >= 220;
+    const hasEnoughComplexity =
+      n >= 16 &&
+      metrics.inkLength >= 320 &&
+      occupiedCells >= 12 &&
+      b.spanW >= 150 &&
+      b.spanH >= 95;
 
-    // Detect tall left bracket '[' and tall right bracket ']'
-    const leftEdgeThreshold = b.minX + Math.max(24, b.spanW * 0.25);
-    const rightEdgeThreshold = b.maxX - Math.max(24, b.spanW * 0.25);
-    const minBracketH = Math.max(45, b.spanH * 0.35);
+    // Detect tall enclosing left '[' and right ']' brackets (narrow, tall, flanking)
+    const leftEdgeThreshold = b.minX + Math.max(22, b.spanW * 0.2);
+    const rightEdgeThreshold = b.maxX - Math.max(22, b.spanW * 0.2);
+    const minBracketH = Math.max(70, b.spanH * 0.62);
 
     const hasLeftBracket = analyzed.some(
-      (s) => s.h >= minBracketH && s.minX <= leftEdgeThreshold && s.w <= b.spanW * 0.32
+      (s) =>
+        s.h >= minBracketH &&
+        s.minX <= leftEdgeThreshold &&
+        s.w <= b.spanW * 0.25 &&
+        s.h / s.w >= 1.8
     );
     const hasRightBracket = analyzed.some(
-      (s) => s.h >= minBracketH && s.maxX >= rightEdgeThreshold && s.w <= b.spanW * 0.32
+      (s) =>
+        s.h >= minBracketH &&
+        s.maxX >= rightEdgeThreshold &&
+        s.w <= b.spanW * 0.25 &&
+        s.h / s.w >= 1.8
     );
-    const hasBrackets = b.spanW >= 110 && hasLeftBracket && hasRightBracket;
+    const hasBrackets = b.spanW >= 150 && hasLeftBracket && hasRightBracket;
 
-    // Detect 4-way interior structure around centroid (central N + top/bottom/left/right H & bonds)
+    // Detect central N + 4-way interior structure (top, bottom, left, right H & bonds)
     const interior = analyzed.filter(
-      (s) => s.cx > b.minX + b.spanW * 0.14 && s.cx < b.maxX - b.spanW * 0.14
+      (s) => s.cx > b.minX + b.spanW * 0.16 && s.cx < b.maxX - b.spanW * 0.16
     );
     const midX = b.minX + b.spanW * 0.5;
     const midY = b.minY + b.spanH * 0.5;
-    const hasTop = interior.some((s) => s.cy < midY - b.spanH * 0.14);
-    const hasBottom = interior.some((s) => s.cy > midY + b.spanH * 0.14);
-    const hasLeft = interior.some((s) => s.cx < midX - b.spanW * 0.12);
-    const hasRight = interior.some((s) => s.cx > midX + b.spanW * 0.12);
+    const hasCenter = interior.some(
+      (s) =>
+        Math.abs(s.cx - midX) <= b.spanW * 0.14 &&
+        Math.abs(s.cy - midY) <= b.spanH * 0.18
+    );
+    const hasTop = interior.some((s) => s.cy < midY - b.spanH * 0.15);
+    const hasBottom = interior.some((s) => s.cy > midY + b.spanH * 0.15);
+    const hasLeft = interior.some((s) => s.cx < midX - b.spanW * 0.13);
+    const hasRight = interior.some((s) => s.cx > midX + b.spanW * 0.13);
     const hasCrossStructure =
-      interior.length >= 8 && hasTop && hasBottom && hasLeft && hasRight;
+      interior.length >= 10 &&
+      hasCenter &&
+      hasTop &&
+      hasBottom &&
+      hasLeft &&
+      hasRight;
 
     // Detect small dot/cross/charge strokes (electrons ● × and '+' charge)
-    const smallMarks = analyzed.filter((s) => s.length <= 45 && s.w <= 35 && s.h <= 35);
+    const smallMarks = analyzed.filter(
+      (s) => s.length <= 42 && s.w <= 32 && s.h <= 32
+    );
     const hasChargeTopRight = analyzed.some(
       (s) =>
-        s.cx >= b.maxX - Math.max(45, b.spanW * 0.22) &&
-        s.cy <= b.minY + Math.max(45, b.spanH * 0.38) &&
-        s.length <= 65
+        s.cx >= b.maxX - Math.max(40, b.spanW * 0.18) &&
+        s.cy <= b.minY + Math.max(40, b.spanH * 0.32) &&
+        s.length <= 60
     );
-    const hasElectronsAndCharge = smallMarks.length >= 4 && hasChargeTopRight;
+    const hasElectronsAndCharge = smallMarks.length >= 6 && hasChargeTopRight;
 
     return makeResult([
       {
         passed: hasEnoughComplexity,
         label: {
-          en: `Diagram stroke detail (${n}/12+ strokes, ${metrics.inkLength}/220px ink needed for N, 4 H, electrons & bonds)`,
-          ms: `Perincian garisan (${n}/12+ garisan diperlukan untuk N, 4 H, elektron & ikatan)`,
+          en: `Full diagram detail (${n}/16+ strokes, ${metrics.inkLength}/320px ink, ${occupiedCells}/12+ grid cells for N, 4 H, electrons & bonds)`,
+          ms: `Perincian rajah lengkap (${n}/16+ garisan, ${metrics.inkLength}/320px dakwat untuk N, 4 H, elektron & ikatan)`,
         },
       },
       {
         passed: hasBrackets,
         label: {
-          en: "Enclosing left & right square brackets [ ... ] flanking the ion",
-          ms: "Kurungan siku kiri & kanan [ ... ] mengapit keseluruhan ion",
+          en: "Tall enclosing left & right square brackets [ ... ] flanking the ion",
+          ms: "Kurungan siku kiri & kanan [ ... ] yang tinggi mengapit keseluruhan ion",
         },
       },
       {
         passed: hasCrossStructure,
         label: {
-          en: "Central atom surrounded in 4 directions (top, bottom, left & right H + dative bond)",
-          ms: "Atom pusat dikelilingi 4 arah (atas, bawah, kiri & kanan atom H + ikatan datif)",
+          en: "Central N atom surrounded in 4 directions (top, bottom, left & right H + dative bond)",
+          ms: "Atom pusat N dikelilingi 4 arah (atas, bawah, kiri & kanan atom H + ikatan datif)",
         },
       },
       {
@@ -202,14 +250,17 @@ export function verifyDrawingLocally(params: {
 
   // 2. Chemistry 2024 Q7(a)(iii): Polystyrene polymerisation equation
   if (questionId === "chem-2024-k2-draw-polystyrene") {
-    const hasWideEquation = b.spanW >= width * 0.42 && b.spanH >= 48;
-    const hasComplexity = n >= 12 && metrics.inkLength >= 260;
+    const hasWideEquation =
+      b.spanW >= width * 0.48 && b.spanH >= 60 && occupiedCells >= 14;
+    const hasComplexity = n >= 16 && metrics.inkLength >= 340;
     const leftSide = analyzed.filter((s) => s.cx < width * 0.45);
     const rightSide = analyzed.filter((s) => s.cx > width * 0.52);
-    const hasReactantAndProduct = leftSide.length >= 4 && rightSide.length >= 5;
-    const rightMinBracket = Math.max(40, b.spanH * 0.32);
+    const hasReactantAndProduct = leftSide.length >= 5 && rightSide.length >= 7;
+    const rightMinBracket = Math.max(55, b.spanH * 0.5);
     const hasPolymerBrackets =
-      rightSide.filter((s) => s.h >= rightMinBracket && s.w <= 75).length >= 2;
+      rightSide.filter(
+        (s) => s.h >= rightMinBracket && s.w <= 65 && s.h / s.w >= 1.6
+      ).length >= 2;
 
     return makeResult([
       {
@@ -256,7 +307,10 @@ export function verifyDrawingLocally(params: {
       pointsDownLeft = (p1.x - p0.x) * (p1.y - p0.y) < 0;
     }
 
-    const hasArrowAndLabel = n >= 4 && (notes.toLowerCase().includes("4a") || n >= 5);
+    const hasArrowAndLabel =
+      n >= 5 &&
+      metrics.inkLength >= 180 &&
+      (notes.toLowerCase().includes("4a") || n >= 6);
 
     return makeResult([
       {
@@ -300,10 +354,14 @@ export function verifyDrawingLocally(params: {
 
     return makeResult([
       {
-        passed: n >= 5 && b.spanW >= width * 0.28,
+        passed:
+          n >= 6 &&
+          metrics.inkLength >= 220 &&
+          occupiedCells >= 12 &&
+          b.spanW >= width * 0.32,
         label: {
-          en: `Diagram breadth and detail (${n}/5+ strokes)`,
-          ms: `Keluasan dan perincian rajah (${n}/5+ garisan)`,
+          en: `Diagram breadth and detail (${n}/6+ strokes, ${occupiedCells}/12+ grid cells)`,
+          ms: `Keluasan dan perincian rajah (${n}/6+ garisan)`,
         },
       },
       {
@@ -314,7 +372,7 @@ export function verifyDrawingLocally(params: {
         },
       },
       {
-        passed: hasDiagonalYEqualsX || hasCurve,
+        passed: hasDiagonalYEqualsX && hasCurve,
         label: {
           en: "Reflection line y = x and inverse curve starting on the x-axis (p, 0)",
           ms: "Garis pantulan y = x dan lengkung songsang bermula di paksi-x (p, 0)",
@@ -325,7 +383,11 @@ export function verifyDrawingLocally(params: {
 
   // 5. Addmaths 2024 K2 Q8(b)(i): Modulus cosine wave (-|cos 2θ| + 4/5)
   if (questionId === "addm-2024-draw-trig-k2") {
-    const hasWideWave = b.spanW >= width * 0.42 && b.spanH >= height * 0.3;
+    const hasWideWave =
+      b.spanW >= width * 0.45 &&
+      b.spanH >= height * 0.32 &&
+      occupiedCells >= 14 &&
+      metrics.inkLength >= 280;
     // Detect multiple vertical direction reversals along horizontal sweep
     let peaksAndTroughs = 0;
     const waveStroke = analyzed.reduce<AnalyzedStroke | null>(
@@ -378,7 +440,11 @@ export function verifyDrawingLocally(params: {
     const hasAxes =
       analyzed.some((s) => s.h >= height * 0.35) &&
       analyzed.some((s) => s.w >= width * 0.3);
-    const hasShadingAndLabels = n >= 10 && b.spanW >= width * 0.3;
+    const hasShadingAndLabels =
+      n >= 12 &&
+      metrics.inkLength >= 300 &&
+      occupiedCells >= 14 &&
+      b.spanW >= width * 0.35;
 
     return makeResult([
       {
@@ -412,24 +478,28 @@ export function verifyDrawingLocally(params: {
 
     return makeResult([
       {
-        passed: leftStrokes.length >= 3,
+        passed: leftStrokes.length >= 4,
         label: {
           en: "Left graph (Diagram 1.1: axes + downward curve) drawn on left half",
           ms: "Graf kiri (Rajah 1.1: paksi + lengkung menurun) dilukis di sebelah kiri",
         },
       },
       {
-        passed: rightStrokes.length >= 3,
+        passed: rightStrokes.length >= 4,
         label: {
           en: "Right graph (Diagram 1.2: axes + upward line from origin) drawn on right half",
           ms: "Graf kanan (Rajah 1.2: paksi + garis lurus menaik) dilukis di sebelah kanan",
         },
       },
       {
-        passed: n >= 7 && b.spanW >= width * 0.5,
+        passed:
+          n >= 9 &&
+          metrics.inkLength >= 260 &&
+          occupiedCells >= 14 &&
+          b.spanW >= width * 0.55,
         label: {
-          en: `Both graphs clearly separated across canvas (${n}/7+ strokes)`,
-          ms: `Kedua-dua graf dipisahkan jelas pada kanvas (${n}/7+ garisan)`,
+          en: `Both graphs clearly separated across canvas (${n}/9+ strokes, ${occupiedCells}/14+ grid cells)`,
+          ms: `Kedua-dua graf dipisahkan jelas pada kanvas (${n}/9+ garisan)`,
         },
       },
     ]);
@@ -440,10 +510,14 @@ export function verifyDrawingLocally(params: {
     const slantedRays = analyzed.filter((s) => s.length >= 40 && s.w >= 20 && s.h >= 15);
     return makeResult([
       {
-        passed: n >= 7 && b.spanW >= width * 0.42,
+        passed:
+          n >= 9 &&
+          metrics.inkLength >= 260 &&
+          occupiedCells >= 13 &&
+          b.spanW >= width * 0.45,
         label: {
-          en: `Full multi-part optics diagram drawn (${n}/7+ strokes, ${Math.round((b.spanW / width) * 100)}% width)`,
-          ms: `Rajah optik lengkap dilukis (${n}/7+ garisan)`,
+          en: `Full multi-part optics diagram drawn (${n}/9+ strokes, ${occupiedCells}/13+ grid cells)`,
+          ms: `Rajah optik lengkap dilukis (${n}/9+ garisan)`,
         },
       },
       {
@@ -476,37 +550,46 @@ export function verifyDrawingLocally(params: {
 
     return makeResult([
       {
-        passed: hasAxes || (n >= 4 && b.spanH >= height * 0.4 && b.spanW >= width * 0.35),
+        passed: hasAxes,
         label: {
           en: "Cartesian x and y axes clearly drawn",
           ms: "Paksi-x dan paksi-y dilukis dengan jelas",
         },
       },
       {
-        passed: hasInvertedArch || (wideOrCurvedStrokes.length >= 1 && n >= 4 && b.spanH >= height * 0.42),
+        passed: hasInvertedArch,
         label: {
           en: "Inverted U-shaped quadratic parabola y = -x² + 4 detected",
           ms: "Lengkung parabola kuadratik y = -x² + 4 berpuncak maksimum dikesan",
         },
       },
       {
-        passed: n >= 4 && metrics.inkLength >= 140,
+        passed:
+          n >= 5 &&
+          metrics.inkLength >= 200 &&
+          occupiedCells >= 11 &&
+          b.spanW >= width * 0.3,
         label: {
-          en: `Sufficient plotted points/labels drawn (${n}/4+ strokes)`,
-          ms: `Titik plot dan label mencukupi dilukis (${n}/4+ garisan)`,
+          en: `Sufficient plotted points/labels drawn (${n}/5+ strokes, ${occupiedCells}/11+ grid cells)`,
+          ms: `Titik plot dan label mencukupi dilukis (${n}/5+ garisan)`,
         },
       },
     ]);
   }
 
   // Fallback generic verifier
-  const genericOk = n >= 6 && metrics.inkLength >= 180 && metrics.coveragePct >= 14;
+  const genericOk =
+    n >= 8 &&
+    metrics.inkLength >= 240 &&
+    occupiedCells >= 12 &&
+    b.spanW >= width * 0.28 &&
+    b.spanH >= height * 0.28;
   return makeResult([
     {
       passed: genericOk,
       label: {
-        en: `Complete diagram geometry (${n}/6+ strokes, ${metrics.inkLength}/180px ink, ${metrics.coveragePct}%/14% area)`,
-        ms: `Geometri rajah lengkap (${n}/6+ garisan, ${metrics.coveragePct}%/14% kawasan)`,
+        en: `Complete diagram geometry (${n}/8+ strokes, ${metrics.inkLength}/240px ink, ${occupiedCells}/12+ grid cells)`,
+        ms: `Geometri rajah lengkap (${n}/8+ garisan, ${occupiedCells}/12+ sel grid)`,
       },
     },
   ]);

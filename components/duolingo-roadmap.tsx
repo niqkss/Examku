@@ -13,9 +13,9 @@ import {
   PenTool,
   Star,
 } from "lucide-react";
-import Image from "next/image";
 
 import { SpmQuizRunner, type QuizItem } from "@/components/spm-quiz-runner";
+import { SubjectAvatar } from "@/components/subject-avatar";
 import { Button } from "@/components/ui/button";
 import { t, type LocalizedText } from "@/lib/i18n";
 import type { Paper2SectionQuestion } from "@/lib/spm-physics-2024";
@@ -270,7 +270,7 @@ export const DuolingoRoadmap = ({
                         marginTop: nodeIdx === 0 ? 8 : 26,
                       }}
                     >
-                      {/* Alternating Octopus Character Stickers along the side of the roadmap */}
+                      {/* Subject-Themed Character Stickers along the side of the roadmap */}
                       {nodeIdx === 1 && (
                         <div
                           className={cn(
@@ -278,15 +278,17 @@ export const DuolingoRoadmap = ({
                             secIdx % 2 === 0 ? "-right-36" : "-left-36"
                           )}
                         >
-                          <Image
-                            src="/octopus-study.png"
-                            alt="Examku Octopus"
-                            width={88}
-                            height={88}
-                            className={cn(
-                              "object-contain",
-                              !sectionCompleted && secIdx > 1 && "opacity-85"
-                            )}
+                          <SubjectAvatar
+                            subjectId={subjectId}
+                            state={
+                              sectionCompleted
+                                ? "correct"
+                                : secIdx % 2 === 0
+                                  ? "thinking"
+                                  : "ready"
+                            }
+                            size={84}
+                            className={cn(!sectionCompleted && secIdx > 1 && "opacity-85")}
                           />
                         </div>
                       )}

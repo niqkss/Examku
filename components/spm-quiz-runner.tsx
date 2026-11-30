@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { CheckCircle2, Cpu, Heart, Lightbulb, X, XCircle } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Confetti from "react-confetti";
@@ -12,6 +11,7 @@ import { useAudio, useWindowSize } from "react-use";
 import { DrawingPad, type DrawingData } from "@/components/drawing-pad";
 import { LangToggle } from "@/components/lang-toggle";
 import { QuestionVisual } from "@/components/question-visual";
+import { SubjectAvatar, type AvatarExpression } from "@/components/subject-avatar";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { MAX_HEARTS } from "@/constants";
@@ -354,6 +354,8 @@ export const SpmQuizRunner = ({
 
     return (
       <div className="flex min-h-screen flex-col justify-between bg-white dark:bg-[#131f24]">
+        {correctAudio}
+        {incorrectAudio}
         {finishAudio}
         <Confetti
           recycle={false}
@@ -364,7 +366,7 @@ export const SpmQuizRunner = ({
         />
 
         <div className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
-          <Image src="/octopus-study.png" alt="Examku Octopus" height={120} width={120} />
+          <SubjectAvatar subjectId={subjectId} state="completed" size={112} />
           <h1 className="text-2xl font-extrabold text-neutral-800 dark:text-white lg:text-3xl">
             {t(UI_TEXT.quiz.completedTitle, lang)}
           </h1>
@@ -479,6 +481,7 @@ export const SpmQuizRunner = ({
     <div className="flex min-h-screen flex-col justify-between bg-white dark:bg-[#131f24]">
       {correctAudio}
       {incorrectAudio}
+      {finishAudio}
 
       <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-6 pt-8">
         <button
@@ -518,11 +521,25 @@ export const SpmQuizRunner = ({
           )}
         </div>
 
-        {/* Attractive Visual Diagram / Octopus Buddy */}
+        {/* Subject-Themed Avatar + Inline SVG Visual Diagram */}
         <QuestionVisual
           questionId={currentQuestion.id}
           subjectId={subjectId}
+          questionText={t(currentQuestion.question, lang)}
           yearTag={currentQuestion.yearTag}
+          avatarState={
+            (status === "correct"
+              ? "correct"
+              : status === "wrong"
+                ? "wrong"
+                : requeuedIds[currentQuestion.id] && activeIndex >= questions.length
+                  ? "review"
+                  : (mode === "choice" && !!selectedOptionId) ||
+                      (mode === "typed" && typedAnswer.trim().length > 0) ||
+                      (mode === "drawing" && hasDrawing)
+                    ? "ready"
+                    : "thinking") satisfies AvatarExpression
+          }
           lang={lang}
         />
 

@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   FileSpreadsheet,
   Heart,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 import Image from "next/image";
@@ -20,6 +19,7 @@ import {
   type RoadmapSection,
 } from "@/components/duolingo-roadmap";
 import type { QuizItem } from "@/components/spm-quiz-runner";
+import { SubjectAvatar } from "@/components/subject-avatar";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { MAX_HEARTS } from "@/constants";
@@ -31,12 +31,35 @@ import {
   type SpmQuestion,
   type SpmSubject,
 } from "@/lib/spm-data";
+import { getAddmaths2021K2QuizItems } from "@/lib/spm-addmaths-2021";
+import { getAddmaths2022K2QuizItems } from "@/lib/spm-addmaths-2022";
+import { getAddmaths2023K2QuizItems } from "@/lib/spm-addmaths-2023";
 import { getAddmaths2024K2QuizItems } from "@/lib/spm-addmaths-2024";
+import { getAddmaths2025K2QuizItems } from "@/lib/spm-addmaths-2025";
+import { getBiology2021K2QuizItems } from "@/lib/spm-biology-2021";
+import { getBiology2023K2QuizItems } from "@/lib/spm-biology-2023";
+import { getBiology2024K2QuizItems } from "@/lib/spm-biology-2024";
+import { getChemistry2021K2QuizItems } from "@/lib/spm-chemistry-2021";
+import { getChemistry2022K2QuizItems } from "@/lib/spm-chemistry-2022";
+import { getChemistry2023K2QuizItems } from "@/lib/spm-chemistry-2023";
 import { getChemistry2024K2QuizItems } from "@/lib/spm-chemistry-2024";
+import { getChemistry2025K2QuizItems } from "@/lib/spm-chemistry-2025";
+import { getMatematik2021K2QuizItems } from "@/lib/spm-matematik-2021";
+import { getMatematik2022K2QuizItems } from "@/lib/spm-matematik-2022";
+import { getMatematik2023K2QuizItems } from "@/lib/spm-matematik-2023";
 import { getMatematik2024K2QuizItems } from "@/lib/spm-matematik-2024";
+import { getMatematik2025K2QuizItems } from "@/lib/spm-matematik-2025";
 import { getPastYearPapersForSubject } from "@/lib/spm-past-years";
+import { getPhysics2021K2QuizItems } from "@/lib/spm-physics-2021";
+import { getPhysics2022K2QuizItems } from "@/lib/spm-physics-2022";
+import { getPhysics2023K2QuizItems } from "@/lib/spm-physics-2023";
 import { getPhysics2024K2QuizItems } from "@/lib/spm-physics-2024";
+import { getPhysics2025K2QuizItems } from "@/lib/spm-physics-2025";
+import { getSejarah2021K2QuizItems } from "@/lib/spm-sejarah-2021";
+import { getSejarah2022K2QuizItems } from "@/lib/spm-sejarah-2022";
+import { getSejarah2023K2QuizItems } from "@/lib/spm-sejarah-2023";
 import { getSejarah2024K2QuizItems } from "@/lib/spm-sejarah-2024";
+import { getSejarah2025K2QuizItems } from "@/lib/spm-sejarah-2025";
 import { cn } from "@/lib/utils";
 import { useExamkuStore } from "@/store/use-examku-store";
 
@@ -116,11 +139,34 @@ export default function LearnPage() {
         });
 
         const k2FactoryByPaperId: Record<string, () => QuizItem[]> = {
+          "spm-physics-2021": getPhysics2021K2QuizItems,
+          "spm-physics-2022": getPhysics2022K2QuizItems,
+          "spm-physics-2023": getPhysics2023K2QuizItems,
           "spm-physics-2024": getPhysics2024K2QuizItems,
+          "spm-physics-2025": getPhysics2025K2QuizItems,
+          "spm-sejarah-2021": getSejarah2021K2QuizItems,
+          "spm-sejarah-2022": getSejarah2022K2QuizItems,
+          "spm-sejarah-2023": getSejarah2023K2QuizItems,
           "spm-sejarah-2024": getSejarah2024K2QuizItems,
+          "spm-sejarah-2025": getSejarah2025K2QuizItems,
+          "spm-chemistry-2021": getChemistry2021K2QuizItems,
+          "spm-chemistry-2022": getChemistry2022K2QuizItems,
+          "spm-chemistry-2023": getChemistry2023K2QuizItems,
           "spm-chemistry-2024": getChemistry2024K2QuizItems,
+          "spm-chemistry-2025": getChemistry2025K2QuizItems,
+          "spm-biology-2021": getBiology2021K2QuizItems,
+          "spm-biology-2023": getBiology2023K2QuizItems,
+          "spm-biology-2024": getBiology2024K2QuizItems,
+          "spm-addmaths-2021": getAddmaths2021K2QuizItems,
+          "spm-addmaths-2022": getAddmaths2022K2QuizItems,
+          "spm-addmaths-2023": getAddmaths2023K2QuizItems,
           "spm-addmaths-2024": getAddmaths2024K2QuizItems,
+          "spm-addmaths-2025": getAddmaths2025K2QuizItems,
+          "spm-matematik-2021": getMatematik2021K2QuizItems,
+          "spm-matematik-2022": getMatematik2022K2QuizItems,
+          "spm-matematik-2023": getMatematik2023K2QuizItems,
           "spm-matematik-2024": getMatematik2024K2QuizItems,
+          "spm-matematik-2025": getMatematik2025K2QuizItems,
         };
 
         const realK2Factory = k2FactoryByPaperId[paper.id];
@@ -128,8 +174,8 @@ export default function LearnPage() {
           nodes.push({
             id: `${paper.id}-k2-interactive`,
             label: {
-              en: "SPM 2024 K2 • Typed & Drawing",
-              ms: "SPM 2024 K2 • Taip & Lukis Rajah",
+              en: `SPM ${paper.year} K2 • Typed & Drawing`,
+              ms: `SPM ${paper.year} K2 • Taip & Lukis Rajah`,
             },
             kind: "k2",
             questions: realK2Factory(),
@@ -366,17 +412,6 @@ export default function LearnPage() {
             className="w-full justify-start gap-2"
             asChild
           >
-            <Link href="/predictions">
-              <Sparkles className="h-4 w-4 text-amber-500" />
-              {t(UI_TEXT.nav.predictions, lang)}
-            </Link>
-          </Button>
-          <Button
-            variant="primaryOutline"
-            size="sm"
-            className="w-full justify-start gap-2"
-            asChild
-          >
             <Link href="/papers">
               <FileSpreadsheet className="h-4 w-4 text-purple-600" />
               {t(UI_TEXT.nav.papers, lang)}
@@ -598,17 +633,15 @@ export default function LearnPage() {
                     </div>
                   </div>
 
-                  {/* Right Speech Bubble + Octopus Mascot */}
+                  {/* Right Speech Bubble + Subject-Themed SVG Avatar */}
                   <div className="flex flex-col items-center md:w-[220px]">
                     <div className="mb-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-xs font-semibold text-neutral-700 shadow-sm dark:border-slate-600 dark:bg-[#1c2d35] dark:text-slate-100">
                       <p className="line-clamp-2">“{t(samplePrompt, lang)}”</p>
                     </div>
-                    <Image
-                      src="/octopus-study.png"
-                      alt="Examku Octopus Mascot"
-                      width={96}
-                      height={96}
-                      className="object-contain drop-shadow-sm"
+                    <SubjectAvatar
+                      subjectId={subject.id}
+                      state={isCompleted ? "completed" : isHighlight ? "ready" : "thinking"}
+                      size={92}
                     />
                   </div>
                 </div>

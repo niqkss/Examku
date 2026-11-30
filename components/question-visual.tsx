@@ -1,26 +1,64 @@
 "use client";
 
-import Image from "next/image";
-
+import { SubjectAvatar, type AvatarExpression } from "@/components/subject-avatar";
+import { selectTopicDiagram } from "@/components/svg-diagrams";
 import type { Language } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 type QuestionVisualProps = {
   questionId: string;
   subjectId: string;
+  questionText?: string;
   yearTag?: string;
+  avatarState?: AvatarExpression;
   lang: Language;
 };
 
-export const QuestionVisual = ({
+const SUBJECT_LABEL_MAP: Record<string, { en: string; ms: string }> = {
+  sejarah: { en: "History", ms: "Sejarah" },
+  matematik: { en: "Mathematics", ms: "Matematik" },
+  physics: { en: "Physics", ms: "Fizik" },
+  chemistry: { en: "Chemistry", ms: "Kimia" },
+  biology: { en: "Biology", ms: "Biologi" },
+  addmaths: { en: "Addmaths", ms: "Mat. Tambahan" },
+};
+
+function getPromptMessage(state: AvatarExpression, lang: Language): string {
+  if (state === "correct") {
+    return lang === "ms"
+      ? "Mantap! Jawapan anda tepat."
+      : "Awesome! That answer is spot on.";
+  }
+  if (state === "wrong") {
+    return lang === "ms"
+      ? "Jangan putus asa — semak rajah & penerangan di bawah."
+      : "Keep going — check the diagram & explanation below.";
+  }
+  if (state === "review") {
+    return lang === "ms"
+      ? "Soalan ulangan — teliti rajah sebelum menjawab."
+      : "Review round — inspect the visual carefully.";
+  }
+  if (state === "ready") {
+    return lang === "ms"
+      ? "Sudah bersedia? Tekan Semak untuk sahkan jawapan!"
+      : "Ready? Hit Check to verify your answer!";
+  }
+  return lang === "ms"
+    ? "Teliti rajah di bawah & pilih jawapan terbaik."
+    : "Study the diagram below & choose the best SPM answer.";
+}
+
+function SpecificQuestionDiagram({
   questionId,
-  subjectId,
-  yearTag,
   lang,
-}: QuestionVisualProps) => {
-  // Specific physics diagrams for real SPM 2024 K1 & K2 visual questions
+}: {
+  questionId: string;
+  lang: Language;
+}) {
   if (questionId === "phy-2024-k1-4") {
     return (
-      <div className="mb-4 rounded-2xl border-2 border-sky-200 bg-sky-50/60 p-4 dark:border-slate-700 dark:bg-[#131f24]">
+      <div className="rounded-2xl border-2 border-sky-200 bg-sky-50/60 p-4 dark:border-slate-700 dark:bg-[#131f24]">
         <svg viewBox="0 0 460 110" className="mx-auto w-full max-w-md">
           <defs>
             <marker
@@ -98,7 +136,7 @@ export const QuestionVisual = ({
 
   if (questionId === "phy-2024-k1-8") {
     return (
-      <div className="mb-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 p-4 dark:border-slate-700 dark:bg-[#131f24]">
+      <div className="rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 p-4 dark:border-slate-700 dark:bg-[#131f24]">
         <svg viewBox="0 0 360 150" className="mx-auto w-full max-w-sm">
           <circle
             cx="180"
@@ -137,7 +175,7 @@ export const QuestionVisual = ({
 
   if (questionId === "phy-2024-k1-21") {
     return (
-      <div className="mb-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 p-4 dark:border-slate-700 dark:bg-[#131f24]">
+      <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 p-4 dark:border-slate-700 dark:bg-[#131f24]">
         <svg viewBox="0 0 340 140" className="mx-auto w-full max-w-sm">
           <polygon points="40,120 290,120 40,30" fill="#d1fae5" stroke="#059669" strokeWidth="2.5" />
           <g transform="translate(135, 55) rotate(20)">
@@ -161,7 +199,7 @@ export const QuestionVisual = ({
   if (questionId === "phy-2024-k1-28" || questionId === "phy-2024-k1-31") {
     const isQ28 = questionId === "phy-2024-k1-28";
     return (
-      <div className="mb-4 rounded-2xl border-2 border-amber-200 bg-amber-50/50 p-4 dark:border-slate-700 dark:bg-[#131f24]">
+      <div className="rounded-2xl border-2 border-amber-200 bg-amber-50/50 p-4 dark:border-slate-700 dark:bg-[#131f24]">
         <svg viewBox="0 0 340 130" className="mx-auto w-full max-w-sm">
           <rect
             x="60"
@@ -192,7 +230,7 @@ export const QuestionVisual = ({
 
   if (questionId === "phy-2024-k1-36") {
     return (
-      <div className="mb-4 rounded-2xl border-2 border-purple-200 bg-purple-50/50 p-4 dark:border-slate-700 dark:bg-[#131f24]">
+      <div className="rounded-2xl border-2 border-purple-200 bg-purple-50/50 p-4 dark:border-slate-700 dark:bg-[#131f24]">
         <svg viewBox="0 0 340 140" className="mx-auto w-full max-w-sm">
           <line x1="50" y1="15" x2="50" y2="115" stroke="#334155" strokeWidth="2" />
           <line x1="50" y1="115" x2="310" y2="115" stroke="#334155" strokeWidth="2" />
@@ -218,34 +256,61 @@ export const QuestionVisual = ({
     );
   }
 
-  // Default Duolingo-style Octopus Mascot Visual Card for every question!
-  const subjectLabelMap: Record<string, string> = {
-    sejarah: lang === "ms" ? "🏛️ Sejarah" : "🏛️ History",
-    matematik: lang === "ms" ? "📐 Matematik" : "📐 Mathematics",
-    physics: lang === "ms" ? "⚡ Fizik" : "⚡ Physics",
-    chemistry: lang === "ms" ? "🧪 Kimia" : "🧪 Chemistry",
-    biology: lang === "ms" ? "🧬 Biologi" : "🧬 Biology",
-    addmaths: lang === "ms" ? "∫dx Mat. Tambahan" : "∫dx Addmaths",
-  };
+  return null;
+}
+
+export const QuestionVisual = ({
+  questionId,
+  subjectId,
+  questionText = "",
+  yearTag,
+  avatarState = "thinking",
+  lang,
+}: QuestionVisualProps) => {
+  const specific = SpecificQuestionDiagram({ questionId, lang });
+  const topicDiagram = specific ? null : selectTopicDiagram(subjectId, questionText);
+  const subjectLabel = SUBJECT_LABEL_MAP[subjectId]?.[lang] ?? "SPM";
 
   return (
-    <div className="mb-4 flex items-center gap-4 rounded-2xl border-2 border-slate-100 bg-slate-50/80 p-3 dark:border-slate-700 dark:bg-[#131f24]">
-      <Image
-        src="/octopus-study.png"
-        alt="Examku Octopus Mascot"
-        width={68}
-        height={68}
-        className="shrink-0 object-contain"
-      />
-      <div className="relative rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-neutral-700 shadow-sm dark:border-slate-600 dark:bg-[#1c2d35] dark:text-slate-100">
-        <span className="text-emerald-600 dark:text-emerald-400">
-          {subjectLabelMap[subjectId] ?? "SPM"}
-        </span>
-        {yearTag ? ` • ${yearTag}` : ""} —{" "}
-        {lang === "ms"
-          ? "Baca soalan dengan teliti & pilih jawapan terbaik!"
-          : "Read carefully & choose the best SPM answer!"}
+    <div className="mb-4 space-y-3">
+      {/* Subject-Themed SVG Badge + Dynamic State Speech Bubble */}
+      <div className="flex items-center gap-3 rounded-2xl border-2 border-slate-100 bg-slate-50/80 p-2.5 dark:border-slate-700 dark:bg-[#131f24]">
+        <SubjectAvatar subjectId={subjectId} state={avatarState} size={56} />
+        <div className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-neutral-700 shadow-sm dark:border-slate-600 dark:bg-[#1c2d35] dark:text-slate-100">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-emerald-600 dark:text-emerald-400">
+              {subjectLabel}
+            </span>
+            {yearTag && (
+              <span className="text-slate-400 dark:text-slate-400">• {yearTag}</span>
+            )}
+          </div>
+          <p className="mt-0.5 font-semibold text-neutral-600 dark:text-slate-200">
+            {getPromptMessage(avatarState, lang)}
+          </p>
+        </div>
       </div>
+
+      {/* Clean Visual Diagram Area on Every Question Card */}
+      {specific ??
+        (topicDiagram && (
+          <div
+            className={cn(
+              "rounded-2xl border-2 p-3 dark:border-slate-700 dark:bg-[#131f24]",
+              topicDiagram.accentClass
+            )}
+          >
+            <div className="mb-1.5 flex items-center justify-between px-1">
+              <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                {topicDiagram.title[lang]}
+              </span>
+              <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+                {lang === "ms" ? "Rajah Konsep" : "Concept Visual"}
+              </span>
+            </div>
+            {topicDiagram.render(lang)}
+          </div>
+        ))}
     </div>
   );
 };
