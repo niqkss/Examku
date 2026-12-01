@@ -58,8 +58,8 @@ examku/
     |-- api/
     |-- lesson/
     |-- apple-icon.png
-    |-- favicon.ico
     |-- globals.css
+    |-- icon.png
     |-- icon1.png
     |-- icon2.png
     |-- layout.tsx
