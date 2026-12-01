@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 
 export const siteConfig: Metadata = {
   title: "Examku — SPM Form 4 & Form 5 Interactive Learning",
+  icons: {
+    icon: "/examku-logo.png",
+    shortcut: "/examku-logo.png",
+    apple: "/examku-logo.png",
+  },
   description:
     "Examku: Duolingo-style SPM Form 4 & Form 5 exam prep featuring chapter quizzes, readiness analysis, past-year SPM patterns, MRSM/SBP papers, and bilingual BM/EN support.",
   keywords: [

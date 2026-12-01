@@ -8,15 +8,15 @@ export const QuestionBubble = ({ question }: QuestionBubbleProps) => {
   return (
     <div className="mb-6 flex items-center gap-x-4">
       <Image
-        src="/mascot.svg"
-        alt="Mascot"
+        src="/examku-logo.png"
+        alt="Examku"
         height={60}
         width={60}
         className="hidden lg:block"
       />
       <Image
-        src="/mascot.svg"
-        alt="Mascot"
+        src="/examku-logo.png"
+        alt="Examku"
         height={40}
         width={40}
         className="block lg:hidden"

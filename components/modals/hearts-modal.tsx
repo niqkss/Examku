@@ -36,8 +36,8 @@ export const HeartsModal = () => {
         <DialogHeader>
           <div className="mb-5 flex w-full items-center justify-center">
             <Image
-              src="/mascot_bad.svg"
-              alt="Mascot Bad"
+              src="/examku-logo.png"
+              alt="Examku"
               height={80}
               width={80}
             />
