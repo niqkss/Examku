@@ -95,7 +95,6 @@ examku/
     |-- ai-quota.ts
     |-- analysis.ts
     |-- api-validation.ts
-    |-- client-ocr.ts
     |-- crop-diagrams.ts
     |-- drawing-verifier.ts
     |-- i18n.ts
@@ -343,7 +342,6 @@ Useful resources and dependencies that are used in Lingo.
 - [tailwind-merge](https://www.npmjs.com/package/tailwind-merge): ^3.7.0
 - [tailwindcss](https://www.npmjs.com/package/tailwindcss): ^3.4.19
 - [tailwindcss-animate](https://www.npmjs.com/package/tailwindcss-animate): ^1.0.7
-- [tesseract.js](https://www.npmjs.com/package/tesseract.js): ^7.0.0
 - [tsx](https://www.npmjs.com/package/tsx): ^4.23.15
 - [typescript](https://www.npmjs.com/package/typescript): ^6
 - [zustand](https://www.npmjs.com/package/zustand): ^5.1.0
