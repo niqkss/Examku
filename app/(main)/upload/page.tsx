@@ -1,12 +1,19 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { SignInButton } from "@clerk/nextjs";
 import {
+  AlertCircle,
   Camera,
+  CheckCircle2,
+  Clock,
   FileText,
+  Loader2,
+  Lock,
   Play,
   Plus,
+  Sparkles,
   Trash2,
   Upload,
   Video,
@@ -16,16 +23,21 @@ import { toast } from "sonner";
 import { SpmQuizRunner, type QuizItem } from "@/components/spm-quiz-runner";
 import { Button } from "@/components/ui/button";
 import {
-  MAX_TEXT_LENGTH,
   parseExamTextToQuestions,
   sanitizeText,
   validateDocumentUpload,
   validateImageUpload,
 } from "@/lib/security";
+import {
+  startBackgroundPaperDeployment,
+  type QuotaInfo,
+} from "@/lib/upload-runner";
 import { t } from "@/lib/i18n";
 import { SPM_SUBJECTS } from "@/lib/spm-data";
+import { cn } from "@/lib/utils";
 import {
   useExamkuStore,
+  type CustomPaperStatus,
   type CustomSchoolPaper,
 } from "@/store/use-examku-store";
 
@@ -45,9 +57,56 @@ D. 8
 Answer: B
 Explanation: ad - bc = 0 => 2k - 4(1) = 0 => k = 2.`;
 
+function DeploymentStatusBadge({
+  status,
+  lang,
+}: {
+  status: CustomPaperStatus;
+  lang: "en" | "ms";
+}) {
+  if (status === "queued") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-700">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
+        <Clock className="h-3 w-3" />
+        {lang === "ms" ? "Dalam Giliran (Queue)" : "Queued"}
+      </span>
+    );
+  }
+  if (status === "processing") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-50 px-2.5 py-0.5 text-[11px] font-extrabold text-sky-700">
+        <Loader2 className="h-3 w-3 animate-spin" />
+        {lang === "ms" ? "Sedang Diproses (ML)" : "In Process"}
+      </span>
+    );
+  }
+  if (status === "error") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 px-2.5 py-0.5 text-[11px] font-extrabold text-rose-700">
+        <AlertCircle className="h-3 w-3" />
+        {lang === "ms" ? "Gagal" : "Error"}
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700">
+      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+      <CheckCircle2 className="h-3 w-3" />
+      {lang === "ms" ? "Sedia (Ready)" : "Ready"}
+    </span>
+  );
+}
+
 export default function UploadSchoolPaperPage() {
-  const { lang, customPapers, addCustomPaper, removeCustomPaper } =
-    useExamkuStore();
+  const {
+    lang,
+    customPapers,
+    mergeCustomPapers,
+    addCustomPaper,
+    removeCustomPaper,
+    hydrateProgressFromServer,
+  } = useExamkuStore();
 
   const [title, setTitle] = useState("");
   const [schoolName, setSchoolName] = useState("");
@@ -57,6 +116,45 @@ export default function UploadSchoolPaperPage() {
   const [imagePreview, setImagePreview] = useState<string | undefined>(
     undefined
   );
+  const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
+  const [isSubmittingAuto, setIsSubmittingAuto] = useState(false);
+  const [isSyncingPapers, setIsSyncingPapers] = useState(true);
+  const [aiQuota, setAiQuota] = useState<QuotaInfo | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void hydrateProgressFromServer();
+    fetch("/api/ai-quota")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && json) {
+          setAiQuota(json);
+        }
+      })
+      .catch(() => {});
+    fetch("/api/school-papers")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { signedIn?: boolean; papers?: CustomSchoolPaper[] } | null) => {
+        if (active && json?.signedIn && Array.isArray(json.papers)) {
+          mergeCustomPapers(json.papers);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsSyncingPapers(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [hydrateProgressFromServer, mergeCustomPapers]);
+
+  const savePaperToServer = (paper: CustomSchoolPaper) => {
+    fetch("/api/school-papers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(paper),
+    }).catch(() => {});
+  };
 
   // Live camera capture state
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -105,13 +203,26 @@ export default function UploadSchoolPaperPage() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
     setImagePreview(dataUrl);
+    canvas.toBlob(
+      (blob) => {
+        if (blob) {
+          setPendingPhotoFile(
+            new File([blob], `webcam-paper-${Date.now()}.jpg`, {
+              type: "image/jpeg",
+            })
+          );
+        }
+      },
+      "image/jpeg",
+      0.85
+    );
     stopCamera();
     toast.success(
       lang === "ms"
-        ? "Gambar kertas peperiksaan berjaya dirakam!"
-        : "Exam paper photo captured!"
+        ? "Gambar kertas berjaya dirakam! Klik 'Proses Auto Dokumen' untuk analisis ML."
+        : "Photo captured! Click 'Process Auto Document' to run ML extraction."
     );
   };
 
@@ -123,41 +234,73 @@ export default function UploadSchoolPaperPage() {
       toast.error(check.error);
       return;
     }
+    setPendingPhotoFile(file);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
         setImagePreview(reader.result);
-        toast.success("Image loaded safely.");
+        toast.success(
+          lang === "ms"
+            ? "Gambar dimuatkan. Klik 'Proses Auto Dokumen' untuk tukar kepada kuiz."
+            : "Image loaded. Click 'Process Auto Document' to convert into a quiz."
+        );
       }
     };
     reader.readAsDataURL(file);
   };
 
+  const runMlDeployment = async (file: File, previewImg?: string) => {
+    setIsSubmittingAuto(true);
+    setTitle("");
+    setSchoolName("");
+    setImagePreview(undefined);
+    setPendingPhotoFile(null);
+
+    try {
+      await startBackgroundPaperDeployment({
+        file,
+        title,
+        schoolName,
+        subjectId,
+        form,
+        lang,
+        previewImg,
+        onQuotaUpdate: (q) => setAiQuota(q),
+      });
+    } finally {
+      setIsSubmittingAuto(false);
+    }
+  };
+
   const handleDocumentFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     const check = validateDocumentUpload(file);
     if (!check.ok) {
       toast.error(check.error);
       return;
     }
-    const text = await file.text();
-    setRawText(sanitizeText(text, MAX_TEXT_LENGTH));
     if (!title) {
       setTitle(sanitizeText(file.name.replace(/\.[^.]+$/, ""), 80));
     }
-    toast.success("Document text imported and sanitized.");
+    await runMlDeployment(file);
   };
 
-  const handleSaveOnlinePaper = () => {
+  const handleProcessPendingPhoto = async () => {
+    if (!pendingPhotoFile) return;
+    await runMlDeployment(pendingPhotoFile, imagePreview);
+  };
+
+  const handleSaveManualPaper = () => {
     const cleanTitle = sanitizeText(title, 100);
     const cleanSchool = sanitizeText(schoolName, 80) || "My School";
 
     if (!cleanTitle) {
       toast.error(
         lang === "ms"
-          ? "Sila masukkan tajuk kertas peperiksaan."
-          : "Please enter a title for your exam paper."
+          ? "Sila masukkan tajuk kertas peperiksaan di bahagian 1."
+          : "Please enter a Paper Title in section 1 first."
       );
       return;
     }
@@ -166,8 +309,8 @@ export default function UploadSchoolPaperPage() {
     if (parsed.length === 0) {
       toast.error(
         lang === "ms"
-          ? "Sila masukkan sekurang-kurangnya satu soalan bernombor (cth: 1. Soalan...)."
-          : "Please paste or upload at least 1 numbered question (e.g. 1. Question...)."
+          ? "Sila isi mengikut format soalan bernombor (cth: 1. Soalan...)."
+          : "Please follow the numbered question format (e.g. 1. Question...)."
       );
       return;
     }
@@ -179,19 +322,28 @@ export default function UploadSchoolPaperPage() {
       subjectId,
       form,
       createdAt: new Date().toISOString(),
+      status: "ready",
+      mode: "manual",
+      sourceFileName: "Manual Format",
+      processingNote:
+        lang === "ms"
+          ? `Sedia • Format manual (${parsed.length} soalan)`
+          : `Ready • Manual format (${parsed.length} questions)`,
       imagePreview,
       questions: parsed,
     };
 
     addCustomPaper(paper);
+    savePaperToServer(paper);
     setTitle("");
     setSchoolName("");
     setRawText("");
     setImagePreview(undefined);
+    setPendingPhotoFile(null);
     toast.success(
       lang === "ms"
-        ? `Berjaya dimuat naik (${parsed.length} soalan sedia dijawab dalam talian)!`
-        : `Paper published online (${parsed.length} interactive questions ready)!`
+        ? `Berjaya diterbitkan (${parsed.length} soalan sedia dijawab)!`
+        : `Manual paper published (${parsed.length} interactive questions ready)!`
     );
   };
 
@@ -201,6 +353,7 @@ export default function UploadSchoolPaperPage() {
       type: "SELECT",
       yearTag: activePaper.schoolName,
       question: q.question,
+      diagramImage: q.diagramImage,
       options: q.options.map((o) => ({
         id: o.label,
         text: `${o.label}. ${o.text}`,
@@ -226,29 +379,73 @@ export default function UploadSchoolPaperPage() {
   return (
     <div className="mx-auto max-w-[960px] space-y-6 px-4 pb-16">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-neutral-800">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-neutral-800 dark:text-white">
           <Camera className="h-7 w-7 text-rose-500" />
           {lang === "ms"
-            ? "Muat Naik atau Imbas Kertas Peperiksaan Sekolah"
-            : "Insert Document or Capture School Exam Paper Online"}
+            ? "Muat Naik Kertas Peperiksaan Sekolah"
+            : "Upload School Exam Paper Online"}
         </h1>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-neutral-500 dark:text-slate-300">
           {lang === "ms"
-            ? "Rakam gambar kertas ujian sekolah anda atau muat naik dokumen soalan untuk dijadikan kuiz dalam talian."
-            : "Capture a photo of your school exam paper or insert a document to convert it into an interactive online quiz."}
+            ? "Pilih Auto Dokumen (.pdf / .docx / gambar) untuk diproses oleh Machine Learning, atau isi Format Manual."
+            : "Use Auto Document (.pdf / .docx / photo) for Machine Learning extraction, or fill in the Manual Document format."}
         </p>
       </div>
 
-      {/* Builder Form */}
+      {/* Builder Form: 1. Auto Document | 2. Manual Document */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Left: Metadata & Camera/File Upload */}
-        <div className="space-y-4 rounded-2xl border-2 bg-white p-5">
-          <h2 className="text-base font-extrabold text-neutral-800">
-            1.{" "}
-            {lang === "ms"
-              ? "Maklumat & Kamera / Dokumen"
-              : "Paper Details & Capture / Document"}
-          </h2>
+        {/* 1. Auto Document */}
+        <div className="space-y-4 rounded-2xl border-2 bg-white p-5 dark:border-slate-700 dark:bg-[#1b2b34]">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-extrabold text-neutral-800 dark:text-white">
+              <Sparkles className="h-4 w-4 text-sky-500" />
+              1.{" "}
+              {lang === "ms"
+                ? "Auto Dokumen (Pemprosesan ML)"
+                : "Auto Document (ML Upload)"}
+            </h2>
+            <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-sky-700">
+              PDF / DOCX
+            </span>
+          </div>
+
+          {aiQuota && (
+            <div
+              className={cn(
+                "flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-bold",
+                !aiQuota.signedIn
+                  ? "border-amber-200 bg-amber-50/70 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
+                  : aiQuota.remaining > 0
+                    ? "border-emerald-200 bg-emerald-50/70 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200"
+                    : "border-rose-200 bg-rose-50/70 text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200"
+              )}
+            >
+              {!aiQuota.signedIn ? (
+                <>
+                  <span className="flex items-center gap-1.5">
+                    <Lock className="h-3.5 w-3.5 shrink-0" />
+                    {lang === "ms"
+                      ? "Log masuk untuk imbasan AI PDF/Gambar (3/hari)"
+                      : "Sign in for AI PDF/Photo scan (3 free/day)"}
+                  </span>
+                  <SignInButton mode="modal">
+                    <button
+                      type="button"
+                      className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-amber-700"
+                    >
+                      {lang === "ms" ? "Log Masuk" : "Sign In"}
+                    </button>
+                  </SignInButton>
+                </>
+              ) : (
+                <span>
+                  {lang === "ms"
+                    ? `Kuota Imbasan AI Hari Ini: ${aiQuota.remaining} / ${aiQuota.limit} baki`
+                    : `AI Scans Today: ${aiQuota.remaining} / ${aiQuota.limit} remaining`}
+                </span>
+              )}
+            </div>
+          )}
 
           <div className="space-y-3">
             <input
@@ -260,7 +457,7 @@ export default function UploadSchoolPaperPage() {
                   ? "Tajuk kertas (cth: Ujian 1 Sejarah)"
                   : "Paper Title (e.g. SMK Taman Melawati Mid-Year)"
               }
-              className="w-full rounded-xl border-2 px-3 py-2 text-sm font-medium outline-none focus:border-green-500"
+              className="w-full rounded-xl border-2 px-3 py-2 text-sm font-medium outline-none focus:border-green-500 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
             />
 
             <input
@@ -272,14 +469,14 @@ export default function UploadSchoolPaperPage() {
                   ? "Nama Sekolah (Pilihan)"
                   : "School Name (Optional)"
               }
-              className="w-full rounded-xl border-2 px-3 py-2 text-sm font-medium outline-none focus:border-green-500"
+              className="w-full rounded-xl border-2 px-3 py-2 text-sm font-medium outline-none focus:border-green-500 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
             />
 
             <div className="grid grid-cols-2 gap-3">
               <select
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value)}
-                className="rounded-xl border-2 bg-white px-3 py-2 text-sm font-bold"
+                className="rounded-xl border-2 bg-white px-3 py-2 text-sm font-bold dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
               >
                 {SPM_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -291,7 +488,7 @@ export default function UploadSchoolPaperPage() {
               <select
                 value={form}
                 onChange={(e) => setForm(Number(e.target.value) as 4 | 5)}
-                className="rounded-xl border-2 bg-white px-3 py-2 text-sm font-bold"
+                className="rounded-xl border-2 bg-white px-3 py-2 text-sm font-bold dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
               >
                 <option value={4}>Form 4 / Tingkatan 4</option>
                 <option value={5}>Form 5 / Tingkatan 5</option>
@@ -299,52 +496,65 @@ export default function UploadSchoolPaperPage() {
             </div>
           </div>
 
-          {/* Camera & Upload Controls */}
-          <div className="flex flex-wrap gap-2 pt-2">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-b-4 bg-white px-3 py-2 text-xs font-extrabold text-neutral-700 hover:bg-slate-50">
-              <Camera className="h-4 w-4 text-rose-500" />
-              {lang === "ms" ? "Ambil / Pilih Gambar" : "Upload / Snap Photo"}
+          {/* Upload & Camera Controls */}
+          <div className="space-y-2.5 pt-1">
+            <label
+              className={cn(
+                "flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-sky-300 bg-sky-50/70 px-4 py-4 text-center text-xs font-extrabold text-sky-700 transition hover:bg-sky-100/70 dark:border-sky-800 dark:bg-sky-950/30 dark:text-sky-300",
+                isSubmittingAuto && "pointer-events-none opacity-60"
+              )}
+            >
+              <Upload className="h-4 w-4 shrink-0" />
+              <span>
+                {lang === "ms"
+                  ? "Muat Naik Dokumen (.pdf, .docx, .txt, .md)"
+                  : "Insert Document (.pdf, .docx, .txt, .md)"}
+              </span>
               <input
                 type="file"
-                accept="image/png,image/jpeg,image/webp"
-                capture="environment"
-                onChange={handleImageFile}
+                accept=".pdf,.docx,.txt,.md,.csv,.json"
+                onChange={(e) => {
+                  void handleDocumentFile(e);
+                }}
                 className="hidden"
               />
             </label>
 
-            {!cameraActive ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="primaryOutline"
-                onClick={startLiveCamera}
-                className="gap-1.5"
-              >
-                <Video className="h-4 w-4" />
-                {lang === "ms" ? "Buka Kamera Web" : "Live Webcam"}
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                size="sm"
-                variant="danger"
-                onClick={stopCamera}
-              >
-                {lang === "ms" ? "Tutup Kamera" : "Stop Camera"}
-              </Button>
-            )}
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-b-4 bg-white px-3 py-2 text-xs font-extrabold text-neutral-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#131f24] dark:text-slate-100">
+                <Camera className="h-4 w-4 text-rose-500" />
+                {lang === "ms" ? "Ambil / Pilih Gambar" : "Upload / Snap Photo"}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  capture="environment"
+                  onChange={handleImageFile}
+                  className="hidden"
+                />
+              </label>
 
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-b-4 bg-white px-3 py-2 text-xs font-extrabold text-neutral-700 hover:bg-slate-50">
-              <Upload className="h-4 w-4 text-sky-600" />
-              {lang === "ms" ? "Muat Naik Dokumen (.txt/.md)" : "Insert Document (.txt/.md)"}
-              <input
-                type="file"
-                accept=".txt,.md,.csv,.json"
-                onChange={handleDocumentFile}
-                className="hidden"
-              />
-            </label>
+              {!cameraActive ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="primaryOutline"
+                  onClick={startLiveCamera}
+                  className="gap-1.5"
+                >
+                  <Video className="h-4 w-4" />
+                  {lang === "ms" ? "Buka Kamera Web" : "Live Webcam"}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="danger"
+                  onClick={stopCamera}
+                >
+                  {lang === "ms" ? "Tutup Kamera" : "Stop Camera"}
+                </Button>
+              )}
+            </div>
           </div>
 
           {cameraActive && (
@@ -368,8 +578,8 @@ export default function UploadSchoolPaperPage() {
           )}
 
           {imagePreview && (
-            <div className="space-y-2 rounded-xl border-2 bg-slate-50 p-3">
-              <div className="flex items-center justify-between text-xs font-bold text-neutral-600">
+            <div className="space-y-2 rounded-xl border-2 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#131f24]">
+              <div className="flex items-center justify-between text-xs font-bold text-neutral-600 dark:text-slate-300">
                 <span>
                   {lang === "ms"
                     ? "Pratonton Gambar Kertas:"
@@ -377,7 +587,10 @@ export default function UploadSchoolPaperPage() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setImagePreview(undefined)}
+                  onClick={() => {
+                    setImagePreview(undefined);
+                    setPendingPhotoFile(null);
+                  }}
                   className="text-rose-600 hover:underline"
                 >
                   Remove
@@ -387,20 +600,37 @@ export default function UploadSchoolPaperPage() {
               <img
                 src={imagePreview}
                 alt="Captured school paper"
-                className="max-h-56 w-full rounded-lg border object-contain"
+                className="max-h-48 w-full rounded-lg border object-contain"
               />
+              {pendingPhotoFile && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={isSubmittingAuto}
+                  className="w-full gap-1.5"
+                  onClick={() => {
+                    void handleProcessPendingPhoto();
+                  }}
+                >
+                  <Sparkles className="h-4 w-4" />
+                  {lang === "ms"
+                    ? "Proses Auto Dokumen (ML)"
+                    : "Process Auto Document (ML)"}
+                </Button>
+              )}
             </div>
           )}
         </div>
 
-        {/* Right: Exam Question Text / Parser */}
-        <div className="space-y-4 rounded-2xl border-2 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-neutral-800">
+        {/* 2. Manual Document */}
+        <div className="space-y-4 rounded-2xl border-2 bg-white p-5 dark:border-slate-700 dark:bg-[#1b2b34]">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-extrabold text-neutral-800 dark:text-white">
               2.{" "}
               {lang === "ms"
-                ? "Teks Soalan Peperiksaan"
-                : "Exam Questions (Paste or Auto-Import)"}
+                ? "Dokumen Manual (Isi Format)"
+                : "Manual Document (Fill Format)"}
             </h2>
             <Button
               type="button"
@@ -413,12 +643,18 @@ export default function UploadSchoolPaperPage() {
             </Button>
           </div>
 
+          <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold text-neutral-600 dark:border-slate-700 dark:bg-[#131f24] dark:text-slate-300">
+            {lang === "ms"
+              ? "Format: 1. Soalan / A. Pilihan / B. Pilihan / C. Pilihan / D. Pilihan / Answer: A / Explanation: ..."
+              : "Format: 1. Question / A. Option / B. Option / C. Option / D. Option / Answer: A / Explanation: ..."}
+          </p>
+
           <textarea
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
-            rows={11}
+            rows={10}
             placeholder={`1. Question text...\nA. Option 1\nB. Option 2\nC. Option 3\nD. Option 4\nAnswer: A\nExplanation: Reason...`}
-            className="w-full rounded-xl border-2 p-3 font-mono text-xs outline-none focus:border-green-500"
+            className="w-full rounded-xl border-2 p-3 font-mono text-xs outline-none focus:border-green-500 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
           />
 
           <Button
@@ -426,82 +662,189 @@ export default function UploadSchoolPaperPage() {
             size="lg"
             variant="secondary"
             className="w-full gap-2"
-            onClick={handleSaveOnlinePaper}
+            onClick={handleSaveManualPaper}
           >
             <Plus className="h-5 w-5" />
             {lang === "ms"
-              ? "Terbitkan Kertas Dalam Talian"
-              : "Publish School Paper Online"}
+              ? "Terbitkan Kertas Manual"
+              : "Publish Manual Document"}
           </Button>
         </div>
       </div>
 
-      {/* Saved Online School Papers */}
+      {/* Vercel Deployments-Style Online School Papers List */}
       <div className="space-y-3">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold text-neutral-800">
-          <FileText className="h-5 w-5 text-green-600" />
-          {lang === "ms"
-            ? "Kertas Sekolah Anda Dalam Talian"
-            : "Your Online School Exam Papers"}
-        </h2>
-
-        {customPapers.length === 0 ? (
-          <div className="rounded-2xl border-2 border-dashed p-8 text-center text-sm text-neutral-500">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-neutral-800 dark:text-white">
+            <FileText className="h-5 w-5 text-green-600" />
             {lang === "ms"
-              ? "Belum ada kertas sekolah dimuat naik. Muat naik dokumen atau klik 'Isi Contoh' di atas untuk mencuba."
-              : "No school papers published yet. Insert a document, capture a photo, or click 'Load Sample' above to try."}
+              ? "Kertas Sekolah Anda Dalam Talian"
+              : "Your Online School Exam Papers"}
+          </h2>
+          <div className="flex items-center gap-3">
+            {isSyncingPapers && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700 dark:bg-sky-950/40 dark:text-sky-300">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                {lang === "ms" ? "Memuatkan..." : "Syncing papers..."}
+              </span>
+            )}
+            {customPapers.length > 0 && (
+              <span className="text-xs font-bold text-neutral-400">
+                {customPapers.length} / 20{" "}
+                {lang === "ms" ? "kertas disimpan" : "papers saved"}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {isSyncingPapers && customPapers.length === 0 ? (
+          <div className="divide-y rounded-2xl border-2 bg-white shadow-sm dark:divide-slate-700 dark:border-slate-700 dark:bg-[#1b2b34]">
+            {[1, 2].map((skeleton) => (
+              <div
+                key={skeleton}
+                className="flex animate-pulse flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex gap-2">
+                    <div className="h-5 w-16 rounded-full bg-slate-200 dark:bg-slate-700" />
+                    <div className="h-5 w-28 rounded-md bg-slate-200 dark:bg-slate-700" />
+                    <div className="h-5 w-24 rounded-md bg-slate-200 dark:bg-slate-700" />
+                  </div>
+                  <div className="h-5 w-56 rounded-md bg-slate-200 dark:bg-slate-700" />
+                  <div className="h-3.5 w-40 rounded-md bg-slate-100 dark:bg-slate-800" />
+                </div>
+                <div className="flex gap-2">
+                  <div className="h-9 w-28 rounded-xl bg-slate-200 dark:bg-slate-700" />
+                  <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : customPapers.length === 0 ? (
+          <div className="rounded-2xl border-2 border-dashed p-8 text-center text-sm text-neutral-500 dark:border-slate-700 dark:text-slate-400">
+            {lang === "ms"
+              ? "Belum ada kertas sekolah dimuat naik. Muat naik PDF/DOCX di Auto Dokumen atau isi format di Dokumen Manual."
+              : "No school papers deployed yet. Upload a PDF/DOCX in Auto Document or fill the format in Manual Document."}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {customPapers.map((paper) => (
-              <div
-                key={paper.id}
-                className="flex flex-col justify-between rounded-2xl border-2 bg-white p-4 shadow-sm"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-extrabold text-rose-700">
-                        {paper.schoolName} • Form {paper.form}
+          <div className="divide-y rounded-2xl border-2 bg-white shadow-sm dark:divide-slate-700 dark:border-slate-700 dark:bg-[#1b2b34]">
+            {customPapers.map((paper) => {
+              const status: CustomPaperStatus = paper.status ?? "ready";
+              const isReady = status === "ready" && paper.questions.length > 0;
+              const subjectObj = SPM_SUBJECTS.find(
+                (s) => s.id === paper.subjectId
+              );
+
+              return (
+                <div
+                  key={paper.id}
+                  className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <DeploymentStatusBadge status={status} lang={lang} />
+                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-neutral-600 dark:bg-slate-800 dark:text-slate-300">
+                        {paper.mode === "auto" ? "Auto ML" : "Manual"}
+                        {paper.sourceFileName ? ` • ${paper.sourceFileName}` : ""}
                       </span>
-                      <h3 className="mt-1 text-base font-extrabold text-neutral-800">
-                        {paper.title}
-                      </h3>
-                      <p className="text-xs text-neutral-500">
-                        {paper.questions.length} interactive questions
-                      </p>
+                      <span className="rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-extrabold text-rose-700">
+                        {paper.schoolName} •{" "}
+                        {subjectObj ? t(subjectObj.shortTitle, lang) : paper.subjectId}{" "}
+                        • Form {paper.form}
+                      </span>
                     </div>
+
+                    <h3 className="truncate text-base font-extrabold text-neutral-800 dark:text-white">
+                      {paper.title}
+                    </h3>
+
+                    <p
+                      className={cn(
+                        "text-xs font-medium",
+                        status === "error"
+                          ? "text-rose-600"
+                          : "text-neutral-500 dark:text-slate-300"
+                      )}
+                    >
+                      {paper.processingNote ||
+                        `${paper.questions.length} interactive questions`}
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant={isReady ? "secondary" : "primaryOutline"}
+                      disabled={!isReady}
+                      className="gap-1.5"
+                      onClick={async () => {
+                        if (paper.questions.some((q) => Boolean(q.diagramImage))) {
+                          setActivePaper(paper);
+                          return;
+                        }
+                        try {
+                          const r = await fetch(
+                            `/api/school-papers?paperId=${encodeURIComponent(paper.id)}`
+                          );
+                          if (r.ok) {
+                            const j = (await r.json()) as {
+                              diagrams?: Record<string, string>;
+                            };
+                            const diag = j.diagrams ?? {};
+                            setActivePaper({
+                              ...paper,
+                              questions: paper.questions.map((q) => ({
+                                ...q,
+                                diagramImage: diag[q.id] ?? q.diagramImage,
+                              })),
+                            });
+                            return;
+                          }
+                        } catch {
+                          // fallback without diagrams
+                        }
+                        setActivePaper(paper);
+                      }}
+                    >
+                      <Play className="h-4 w-4" />
+                      {status === "queued"
+                        ? lang === "ms"
+                          ? "Giliran..."
+                          : "Queued..."
+                        : status === "processing"
+                          ? lang === "ms"
+                            ? "Memproses..."
+                            : "Processing..."
+                          : status === "error"
+                            ? lang === "ms"
+                              ? "Ralat"
+                              : "Failed"
+                            : lang === "ms"
+                              ? "Jawab Kuiz"
+                              : "Practice Quiz"}
+                    </Button>
+
                     <button
                       type="button"
-                      onClick={() => removeCustomPaper(paper.id)}
-                      className="text-neutral-400 hover:text-rose-600"
+                      onClick={() => {
+                        removeCustomPaper(paper.id);
+                        fetch(
+                          `/api/school-papers?paperId=${encodeURIComponent(paper.id)}`,
+                          { method: "DELETE" }
+                        ).catch(() => {});
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-neutral-500 transition hover:bg-rose-50 hover:text-rose-600"
                       aria-label="Delete paper"
                     >
                       <Trash2 className="h-4 w-4" />
+                      <span className="hidden sm:inline">
+                        {lang === "ms" ? "Padam" : "Delete"}
+                      </span>
                     </button>
                   </div>
-
-                  {paper.imagePreview && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={paper.imagePreview}
-                      alt={paper.title}
-                      className="mt-3 max-h-32 w-full rounded-lg border object-cover"
-                    />
-                  )}
                 </div>
-
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="mt-4 w-full gap-1.5"
-                  onClick={() => setActivePaper(paper)}
-                >
-                  <Play className="h-4 w-4" />
-                  {lang === "ms" ? "Jawab Dalam Talian" : "Practice Online"}
-                </Button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

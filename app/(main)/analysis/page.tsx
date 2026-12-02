@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import {
   AlertTriangle,
   Award,
@@ -8,6 +10,7 @@ import {
   Calculator,
   CheckCircle2,
   Cpu,
+  FileText,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -16,8 +19,9 @@ import { Progress } from "@/components/ui/progress";
 import { calculateStudentAnalysis } from "@/lib/analysis";
 import { t, UI_TEXT } from "@/lib/i18n";
 import { computeMlStudentProjection } from "@/lib/ml-predictor";
+import { analyzeMultiplePapers } from "@/lib/paper-insights";
 import { cn } from "@/lib/utils";
-import { useExamkuStore } from "@/store/use-examku-store";
+import { useExamkuStore, type CustomSchoolPaper } from "@/store/use-examku-store";
 
 export default function AnalysisPage() {
   const {
@@ -25,8 +29,46 @@ export default function AnalysisPage() {
     chapterAttempts,
     completedLessonIds,
     drillAttempts,
+    customPapers,
+    mergeCustomPapers,
+    hydrateProgressFromServer,
     setActiveSubject,
   } = useExamkuStore();
+
+  const [selectedPaperIds, setSelectedPaperIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    void hydrateProgressFromServer();
+    fetch("/api/school-papers")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { signedIn?: boolean; papers?: CustomSchoolPaper[] } | null) => {
+        if (active && json?.signedIn && Array.isArray(json.papers)) {
+          mergeCustomPapers(json.papers);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [hydrateProgressFromServer, mergeCustomPapers]);
+
+  const readyPapers = customPapers.filter(
+    (p) => (p.status ?? "ready") === "ready" && p.questions.length > 0
+  );
+  const selectedPapers = readyPapers.filter((p) =>
+    selectedPaperIds.includes(p.id)
+  );
+  const multiInsights =
+    selectedPapers.length > 0
+      ? analyzeMultiplePapers(selectedPapers, drillAttempts)
+      : null;
+
+  const togglePaperSelection = (id: string) => {
+    setSelectedPaperIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
 
   const report = calculateStudentAnalysis(
     chapterAttempts,
@@ -37,15 +79,230 @@ export default function AnalysisPage() {
 
   return (
     <div className="mx-auto max-w-[960px] space-y-6 px-4 pb-16">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-neutral-800">
-          <BarChart3 className="h-7 w-7 text-emerald-600" />
-          {t(UI_TEXT.analysis.title, lang)}
-        </h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          {t(UI_TEXT.analysis.subtitle, lang)}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-neutral-800 dark:text-white">
+            <BarChart3 className="h-7 w-7 text-emerald-600" />
+            {t(UI_TEXT.analysis.title, lang)}
+          </h1>
+          <p className="mt-1 text-sm text-neutral-500 dark:text-slate-400">
+            {t(UI_TEXT.analysis.subtitle, lang)}
+          </p>
+        </div>
       </div>
+
+      {/* Multi-Paper Perspective Selector */}
+      {readyPapers.length > 0 && (
+        <div className="space-y-2.5 rounded-2xl border-2 bg-white p-4 dark:border-slate-700 dark:bg-[#1b2b34]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-extrabold uppercase tracking-wide text-neutral-600 dark:text-slate-300">
+              {lang === "ms"
+                ? `Pilih Kertas Muat Naik untuk Pengiraan & Ramalan (${selectedPapers.length} dipilih)`
+                : `Select Uploaded Papers for Combined Calculation & Prediction (${selectedPapers.length} selected)`}
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedPaperIds(readyPapers.map((p) => p.id))}
+                className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 hover:bg-emerald-100"
+              >
+                {lang === "ms" ? "Pilih Semua" : "Select All"}
+              </button>
+              {selectedPapers.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedPaperIds([])}
+                  className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-neutral-600 hover:bg-slate-200"
+                >
+                  {lang === "ms" ? "Paparan SPM Keseluruhan" : "Back to Overall SPM"}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {readyPapers.map((p) => {
+              const checked = selectedPaperIds.includes(p.id);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => togglePaperSelection(p.id)}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-xs font-bold transition",
+                    checked
+                      ? "border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+                      : "border-slate-200 bg-slate-50 text-neutral-600 hover:border-slate-300 dark:border-slate-700 dark:bg-[#131f24] dark:text-slate-300"
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    readOnly
+                    className="h-3.5 w-3.5 accent-emerald-600"
+                  />
+                  <span>{p.title}</span>
+                  <span className="rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-extrabold text-neutral-500 dark:bg-slate-800">
+                    {p.questions.length} Qs
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {selectedPapers.length > 0 && multiInsights ? (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 p-5 dark:border-emerald-900 dark:bg-[#1b2b34]">
+            <div>
+              <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                {lang === "ms"
+                  ? `Penjejak Kajian • ${multiInsights.paperCount} Kertas`
+                  : `Study Tracker • ${multiInsights.paperCount} Papers`}
+              </span>
+              <h2 className="mt-2 text-xl font-extrabold text-neutral-800 dark:text-white">
+                {selectedPapers.map((p) => p.title).join(" + ")}
+              </h2>
+              <p className="mt-1 text-xs font-medium text-neutral-600 dark:text-slate-300">
+                {multiInsights.attemptedPapersCount === multiInsights.paperCount
+                  ? lang === "ms"
+                    ? "Semua kertas dipilih telah dijawab! Teruskan ulang kaji untuk skor A+."
+                    : "All selected papers practiced! Review weak questions to aim for A+."
+                  : lang === "ms"
+                    ? `Anda telah menjawab ${multiInsights.attemptedPapersCount} daripada ${multiInsights.paperCount} kertas dipilih.`
+                    : `You have practiced ${multiInsights.attemptedPapersCount} of ${multiInsights.paperCount} selected papers.`}
+              </p>
+            </div>
+            <Button variant="secondary" asChild>
+              <Link href="/upload">
+                {lang === "ms" ? "Jawab di Kertas Sekolah" : "Practice in School Paper"}
+              </Link>
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-2xl border-2 bg-white p-5 dark:border-slate-700 dark:bg-[#1b2b34]">
+              <p className="text-xs font-extrabold uppercase text-neutral-500">
+                {lang === "ms" ? "Kertas Selesai" : "Papers Studied"}
+              </p>
+              <p className="mt-2 flex items-center gap-2 text-3xl font-extrabold text-sky-600">
+                <BookCheck className="h-6 w-6" />
+                {multiInsights.attemptedPapersCount} / {multiInsights.paperCount}
+              </p>
+              <Progress
+                value={Math.round(
+                  (multiInsights.attemptedPapersCount /
+                    Math.max(1, multiInsights.paperCount)) *
+                    100
+                )}
+                className="mt-3 h-2"
+              />
+            </div>
+
+            <div className="rounded-2xl border-2 bg-white p-5 dark:border-slate-700 dark:bg-[#1b2b34]">
+              <p className="text-xs font-extrabold uppercase text-neutral-500">
+                {lang === "ms" ? "Ketepatan Gabungan" : "Combined Accuracy"}
+              </p>
+              <p className="mt-2 text-3xl font-extrabold text-emerald-600">
+                {multiInsights.combinedAccuracyPct !== null
+                  ? `${multiInsights.combinedAccuracyPct}%`
+                  : "—"}
+              </p>
+              <p className="mt-1 text-xs text-neutral-500">
+                {multiInsights.attemptedTotal > 0
+                  ? `${multiInsights.attemptedCorrect} / ${multiInsights.attemptedTotal} ${lang === "ms" ? "betul" : "correct"}`
+                  : lang === "ms"
+                    ? "Belum dijawab lagi"
+                    : "Not attempted yet"}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border-2 bg-white p-5 dark:border-slate-700 dark:bg-[#1b2b34]">
+              <p className="text-xs font-extrabold uppercase text-neutral-500">
+                {lang === "ms" ? "Ramalan Gred" : "Predicted Grade"}
+              </p>
+              <p className="mt-2 flex items-center gap-2 text-3xl font-extrabold text-indigo-600">
+                <Award className="h-6 w-6" />
+                {multiInsights.predictedGrade}
+              </p>
+              <p className="mt-1 text-xs text-neutral-500">
+                {lang === "ms" ? "Berdasarkan markah anda" : "Based on your scores"}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border-2 bg-white p-5 dark:border-slate-700 dark:bg-[#1b2b34]">
+              <p className="text-xs font-extrabold uppercase text-neutral-500">
+                {lang === "ms" ? "Jumlah Soalan" : "Total Questions"}
+              </p>
+              <p className="mt-2 flex items-center gap-2 text-3xl font-extrabold text-amber-600">
+                <FileText className="h-6 w-6" />
+                {multiInsights.totalQuestions}
+              </p>
+              <p className="mt-1 text-xs text-neutral-500">
+                {lang === "ms" ? "Dalam kertas dipilih" : "Across selected papers"}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3 rounded-2xl border-2 bg-white p-5 dark:border-slate-700 dark:bg-[#1b2b34]">
+            <h3 className="text-base font-extrabold text-neutral-800 dark:text-white">
+              {lang === "ms"
+                ? "Prestasi & Kemajuan Mengikut Kertas"
+                : "Your Study Progress by Paper"}
+            </h3>
+            <div className="divide-y dark:divide-slate-700">
+              {selectedPapers.map((paper) => {
+                const attempt = drillAttempts[paper.id];
+                const pct =
+                  attempt && attempt.total > 0
+                    ? Math.round((attempt.correct / attempt.total) * 100)
+                    : null;
+
+                return (
+                  <div
+                    key={paper.id}
+                    className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate font-extrabold text-neutral-800 dark:text-white">
+                          {paper.title}
+                        </span>
+                        <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-neutral-600 dark:bg-slate-800 dark:text-slate-300">
+                          {paper.questions.length} Qs
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Progress value={pct ?? 0} className="h-2 max-w-xs" />
+                        <span className="text-xs font-bold text-neutral-500">
+                          {pct !== null
+                            ? `${attempt!.correct}/${attempt!.total} (${pct}%)`
+                            : lang === "ms"
+                              ? "Belum dijawab"
+                              : "Not started"}
+                        </span>
+                      </div>
+                    </div>
+                    <Button size="sm" variant="primaryOutline" asChild>
+                      <Link href="/upload">
+                        {pct !== null
+                          ? lang === "ms"
+                            ? "Ulang Kaji"
+                            : "Review"
+                          : lang === "ms"
+                            ? "Mula Belajar"
+                            : "Study Now"}
+                      </Link>
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
 
       {report.totalAttempted === 0 && (
         <div className="rounded-xl border-2 border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900">
@@ -310,6 +567,8 @@ export default function AnalysisPage() {
           {t(mlProjection.recommendedFocus, lang)}
         </p>
       </div>
+        </>
+      )}
     </div>
   );
 }

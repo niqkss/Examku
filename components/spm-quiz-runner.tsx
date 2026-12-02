@@ -31,6 +31,7 @@ export type QuizItem = {
   inputMode?: "choice" | "typed" | "drawing";
   yearTag?: string;
   question: LocalizedText | string;
+  diagramImage?: string;
   options: {
     id: string;
     text: LocalizedText | string;
@@ -70,13 +71,21 @@ export const SpmQuizRunner = ({
   const {
     lang,
     hearts,
+    points,
     chapterAttempts,
     completedLessonIds,
     drillAttempts,
     recordQuestionResult,
+    recordAnswerOutcome,
     completeLesson,
     recordDrillResult,
+    refillGuestHearts,
+    hydrateProgressFromServer,
   } = useExamkuStore();
+
+  useEffect(() => {
+    void hydrateProgressFromServer();
+  }, [hydrateProgressFromServer]);
 
   const [correctAudio, , correctControls] = useAudio({ src: "/correct.wav" });
   const [incorrectAudio, , incorrectControls] = useAudio({
@@ -163,6 +172,8 @@ export const SpmQuizRunner = ({
       if (!currentQuestion) return;
       if (chapterId && !drillKind) {
         recordQuestionResult({ subjectId, chapterId, form, isCorrect });
+      } else {
+        recordAnswerOutcome(isCorrect);
       }
       if (isCorrect) {
         void correctControls.play();
@@ -184,6 +195,7 @@ export const SpmQuizRunner = ({
       drillKind,
       form,
       incorrectControls,
+      recordAnswerOutcome,
       recordQuestionResult,
       requeuedIds,
       subjectId,
@@ -477,6 +489,48 @@ export const SpmQuizRunner = ({
     );
   }
 
+  if (hearts <= 0 && status === "none") {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 py-12 text-center dark:bg-[#131f24]">
+        <div className="w-full max-w-md space-y-5 rounded-3xl border-2 border-rose-200 bg-rose-50/70 p-8 shadow-sm dark:border-rose-900 dark:bg-[#1b2b34]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 text-rose-500 dark:bg-rose-950">
+            <Heart className="h-9 w-9 fill-rose-500" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-neutral-800 dark:text-white">
+            {lang === "ms" ? "Nyawa Anda Habis!" : "You Ran Out of Hearts!"}
+          </h1>
+          <p className="text-sm font-medium text-neutral-600 dark:text-slate-300">
+            {lang === "ms"
+              ? `Anda mempunyai 0/${MAX_HEARTS} nyawa. Isi semula ${MAX_HEARTS} nyawa menggunakan 50 XP (XP anda: ${points}) atau keluar buat sementara.`
+              : `You have 0/${MAX_HEARTS} hearts left. Refill all ${MAX_HEARTS} hearts for 50 XP (Your XP: ${points}) or exit for now.`}
+          </p>
+          <div className="flex flex-col gap-3 pt-2">
+            <Button
+              variant="secondary"
+              size="lg"
+              disabled={points < 50}
+              onClick={() => refillGuestHearts()}
+            >
+              {lang === "ms"
+                ? `Isi Semula ${MAX_HEARTS} Nyawa (50 XP)`
+                : `Refill ${MAX_HEARTS} Hearts (50 XP)`}
+            </Button>
+            <Button
+              variant="primaryOutline"
+              size="lg"
+              onClick={() => {
+                if (onFinishCustom) onFinishCustom();
+                else router.push(backHref);
+              }}
+            >
+              {lang === "ms" ? "Keluar Kuiz" : "Exit Quiz"}
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col justify-between bg-white dark:bg-[#131f24]">
       {correctAudio}
@@ -526,6 +580,7 @@ export const SpmQuizRunner = ({
           questionId={currentQuestion.id}
           subjectId={subjectId}
           questionText={t(currentQuestion.question, lang)}
+          diagramImage={currentQuestion.diagramImage}
           yearTag={currentQuestion.yearTag}
           avatarState={
             (status === "correct"

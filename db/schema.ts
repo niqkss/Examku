@@ -216,3 +216,64 @@ export const spmUserAttempts = pgTable("spm_user_attempts", {
   spmGrade: text("spm_grade").notNull(),
   completedAt: timestamp("completed_at").defaultNow().notNull(),
 });
+
+export const aiScanUsage = pgTable(
+  "ai_scan_usage",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    usageDate: text("usage_date").notNull(),
+    scanCount: integer("scan_count").notNull().default(0),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    userDateUnique: unique("ai_scan_usage_user_date_unique").on(
+      table.userId,
+      table.usageDate
+    ),
+  })
+);
+
+export const userSchoolPapers = pgTable(
+  "user_school_papers",
+  {
+    id: serial("id").primaryKey(),
+    paperId: text("paper_id").notNull(),
+    userId: text("user_id").notNull(),
+    title: text("title").notNull(),
+    schoolName: text("school_name").notNull(),
+    subjectId: text("subject_id").notNull(),
+    form: integer("form").notNull(),
+    mode: text("mode").notNull().default("auto"),
+    sourceFileName: text("source_file_name"),
+    processingNote: text("processing_note"),
+    questionsJson: jsonb("questions_json").notNull().default([]),
+    diagramsJson: jsonb("diagrams_json").$type<Record<string, string>>().notNull().default({}),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    userPaperUnique: unique("user_school_papers_user_paper_unique").on(
+      table.userId,
+      table.paperId
+    ),
+  })
+);
+
+export const examkuUserState = pgTable("examku_user_state", {
+  userId: text("user_id").primaryKey(),
+  hearts: integer("hearts").notNull().default(MAX_HEARTS),
+  points: integer("points").notNull().default(0),
+  completedLessonIds: jsonb("completed_lesson_ids")
+    .$type<string[]>()
+    .notNull()
+    .default([]),
+  chapterAttempts: jsonb("chapter_attempts")
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default({}),
+  drillAttempts: jsonb("drill_attempts")
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default({}),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});

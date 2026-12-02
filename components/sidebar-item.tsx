@@ -13,6 +13,7 @@ type SidebarItemProps = {
   iconSrc?: string;
   icon?: ReactNode;
   href: string;
+  onNavigate?: () => void;
 };
 
 export const SidebarItem = ({
@@ -20,6 +21,7 @@ export const SidebarItem = ({
   iconSrc,
   icon,
   href,
+  onNavigate,
 }: SidebarItemProps) => {
   const pathname = usePathname();
   const isActive = pathname === href;
@@ -30,7 +32,7 @@ export const SidebarItem = ({
       className="h-[46px] justify-start px-3"
       asChild
     >
-      <Link href={href} prefetch>
+      <Link href={href} prefetch onClick={onNavigate}>
         {iconSrc ? (
           <Image
             src={iconSrc}

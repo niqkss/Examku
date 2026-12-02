@@ -11,6 +11,8 @@ import type {
 import type { Language } from "@/lib/i18n";
 import type { ParsedSchoolQuestion } from "@/lib/security";
 
+export type CustomPaperStatus = "queued" | "processing" | "ready" | "error";
+
 export type CustomSchoolPaper = {
   id: string;
   title: string;
@@ -18,6 +20,10 @@ export type CustomSchoolPaper = {
   subjectId: string;
   form: 4 | 5;
   createdAt: string;
+  status?: CustomPaperStatus;
+  mode?: "auto" | "manual";
+  sourceFileName?: string;
+  processingNote?: string;
   imagePreview?: string;
   questions: ParsedSchoolQuestion[];
 };
@@ -47,6 +53,7 @@ type ExamkuState = {
     form: 4 | 5;
     isCorrect: boolean;
   }) => void;
+  recordAnswerOutcome: (isCorrect: boolean) => void;
   completeLesson: (lessonId: string, earnedPoints: number) => void;
   recordDrillResult: (params: {
     drillId: string;
@@ -56,10 +63,35 @@ type ExamkuState = {
     total: number;
   }) => void;
   refillGuestHearts: () => boolean;
+  setCustomPapers: (papers: CustomSchoolPaper[]) => void;
+  mergeCustomPapers: (serverPapers: CustomSchoolPaper[]) => void;
   addCustomPaper: (paper: CustomSchoolPaper) => void;
+  updateCustomPaper: (id: string, patch: Partial<CustomSchoolPaper>) => void;
   removeCustomPaper: (id: string) => void;
+  hydrateProgressFromServer: () => Promise<void>;
   resetLocalProgress: () => void;
 };
+
+let syncTimer: ReturnType<typeof setTimeout> | null = null;
+function scheduleProgressSync(getState: () => ExamkuState) {
+  if (typeof window === "undefined") return;
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    const s = getState();
+    if (s.isGuest) return;
+    fetch("/api/user-progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        hearts: s.hearts,
+        points: s.points,
+        completedLessonIds: s.completedLessonIds,
+        chapterAttempts: s.chapterAttempts,
+        drillAttempts: s.drillAttempts,
+      }),
+    }).catch(() => {});
+  }, 300);
+}
 
 function setCookieSafe(name: string, value: string) {
   if (typeof document !== "undefined") {
@@ -115,7 +147,7 @@ export const useExamkuStore = create<ExamkuState>()(
 
       setActiveFormFilter: (activeFormFilter) => set({ activeFormFilter }),
 
-      recordQuestionResult: ({ subjectId, chapterId, form, isCorrect }) =>
+      recordQuestionResult: ({ subjectId, chapterId, form, isCorrect }) => {
         set((state) => {
           const prev = state.chapterAttempts[chapterId] ?? {
             subjectId,
@@ -138,17 +170,29 @@ export const useExamkuStore = create<ExamkuState>()(
               },
             },
           };
-        }),
+        });
+        scheduleProgressSync(get);
+      },
 
-      completeLesson: (lessonId, earnedPoints) =>
+      recordAnswerOutcome: (isCorrect) => {
+        set((state) => ({
+          points: isCorrect ? state.points + 10 : state.points,
+          hearts: isCorrect ? state.hearts : Math.max(0, state.hearts - 1),
+        }));
+        scheduleProgressSync(get);
+      },
+
+      completeLesson: (lessonId, earnedPoints) => {
         set((state) => ({
           points: state.points + earnedPoints,
           completedLessonIds: state.completedLessonIds.includes(lessonId)
             ? state.completedLessonIds
             : [...state.completedLessonIds, lessonId],
-        })),
+        }));
+        scheduleProgressSync(get);
+      },
 
-      recordDrillResult: ({ drillId, subjectId, kind, correct, total }) =>
+      recordDrillResult: ({ drillId, subjectId, kind, correct, total }) => {
         set((state) => ({
           points: state.points + correct * 15,
           drillAttempts: {
@@ -162,24 +206,99 @@ export const useExamkuStore = create<ExamkuState>()(
               attemptedAt: new Date().toISOString(),
             },
           },
-        })),
+        }));
+        scheduleProgressSync(get);
+      },
 
       refillGuestHearts: () => {
         const state = get();
         if (state.hearts >= MAX_HEARTS || state.points < 50) return false;
         set({ hearts: MAX_HEARTS, points: state.points - 50 });
+        scheduleProgressSync(get);
         return true;
       },
+
+      setCustomPapers: (papers) =>
+        set({ customPapers: papers.slice(0, 20) }),
+
+      mergeCustomPapers: (serverPapers) =>
+        set((state) => {
+          const map = new Map<string, CustomSchoolPaper>();
+          // Keep in-flight local items or newly created local items first
+          for (const local of state.customPapers) {
+            map.set(local.id, local);
+          }
+          // Upsert authoritative server papers (preserving in-memory diagrams if already loaded)
+          for (const srv of serverPapers) {
+            const existing = map.get(srv.id);
+            map.set(srv.id, {
+              ...srv,
+              questions: srv.questions.map((q, idx) => ({
+                ...q,
+                diagramImage:
+                  q.diagramImage ?? existing?.questions?.[idx]?.diagramImage,
+              })),
+            });
+          }
+          const merged = Array.from(map.values()).sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+          return { customPapers: merged.slice(0, 20) };
+        }),
 
       addCustomPaper: (paper) =>
         set((state) => ({
           customPapers: [paper, ...state.customPapers].slice(0, 20),
         })),
 
+      updateCustomPaper: (id, patch) =>
+        set((state) => ({
+          customPapers: state.customPapers.map((p) =>
+            p.id === id ? { ...p, ...patch } : p
+          ),
+        })),
+
       removeCustomPaper: (id) =>
         set((state) => ({
           customPapers: state.customPapers.filter((p) => p.id !== id),
         })),
+
+      hydrateProgressFromServer: async () => {
+        try {
+          const res = await fetch("/api/user-progress");
+          if (!res.ok) return;
+          const data = (await res.json()) as {
+            signedIn?: boolean;
+            hearts?: number;
+            points?: number;
+            completedLessonIds?: string[];
+            chapterAttempts?: Record<string, ChapterAttemptRecord>;
+            drillAttempts?: Record<string, DrillAttemptRecord>;
+          };
+          if (!data.signedIn) return;
+          set((state) => ({
+            hearts: typeof data.hearts === "number" ? data.hearts : state.hearts,
+            points: Math.max(state.points, data.points ?? 0),
+            completedLessonIds: Array.from(
+              new Set([
+                ...state.completedLessonIds,
+                ...(data.completedLessonIds ?? []),
+              ])
+            ),
+            chapterAttempts: {
+              ...state.chapterAttempts,
+              ...(data.chapterAttempts ?? {}),
+            },
+            drillAttempts: {
+              ...state.drillAttempts,
+              ...(data.drillAttempts ?? {}),
+            },
+          }));
+        } catch {
+          // ignore offline error
+        }
+      },
 
       resetLocalProgress: () =>
         set({
@@ -212,7 +331,14 @@ export const useExamkuStore = create<ExamkuState>()(
               completedLessonIds: state.completedLessonIds,
               chapterAttempts: state.chapterAttempts,
               drillAttempts: state.drillAttempts,
-              customPapers: state.customPapers,
+              customPapers: state.customPapers.slice(0, 20).map((p) => ({
+                ...p,
+                imagePreview: undefined,
+                questions: p.questions.map((q) => ({
+                  ...q,
+                  diagramImage: undefined,
+                })),
+              })),
             },
     }
   )

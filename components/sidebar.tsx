@@ -29,9 +29,10 @@ import { SidebarItem } from "./sidebar-item";
 
 type SidebarProps = {
   className?: string;
+  onNavigate?: () => void;
 };
 
-export const Sidebar = ({ className }: SidebarProps) => {
+export const Sidebar = ({ className, onNavigate }: SidebarProps) => {
   const { lang } = useExamkuStore();
 
   return (
@@ -41,7 +42,7 @@ export const Sidebar = ({ className }: SidebarProps) => {
         className
       )}
     >
-      <Link href="/learn" prefetch>
+      <Link href="/learn" prefetch onClick={onNavigate}>
         <div className="flex items-center gap-x-3 pb-4 pl-2 pt-6">
           <Image
             src="/examku-logo.png"
@@ -70,36 +71,43 @@ export const Sidebar = ({ className }: SidebarProps) => {
           label={t(UI_TEXT.nav.learn, lang)}
           href="/learn"
           iconSrc="/learn.svg"
+          onNavigate={onNavigate}
         />
         <SidebarItem
           label={t(UI_TEXT.nav.analysis, lang)}
           href="/analysis"
           icon={<BarChart3 className="h-5 w-5 text-emerald-600" />}
+          onNavigate={onNavigate}
         />
         <SidebarItem
           label={t(UI_TEXT.nav.patterns, lang)}
           href="/patterns"
           icon={<TrendingUp className="h-5 w-5 text-indigo-600" />}
+          onNavigate={onNavigate}
         />
         <SidebarItem
           label={t(UI_TEXT.nav.papers, lang)}
           href="/papers"
           icon={<FileSpreadsheet className="h-5 w-5 text-purple-600" />}
+          onNavigate={onNavigate}
         />
         <SidebarItem
           label={t(UI_TEXT.nav.upload, lang)}
           href="/upload"
           icon={<Camera className="h-5 w-5 text-rose-500" />}
+          onNavigate={onNavigate}
         />
         <SidebarItem
           label={t(UI_TEXT.nav.settings, lang)}
           href="/settings"
           icon={<Settings className="h-5 w-5 text-neutral-600" />}
+          onNavigate={onNavigate}
         />
         <SidebarItem
           label={t(UI_TEXT.nav.declaration, lang)}
           href="/declaration"
           icon={<Copyright className="h-5 w-5 text-slate-500" />}
+          onNavigate={onNavigate}
         />
       </div>
 

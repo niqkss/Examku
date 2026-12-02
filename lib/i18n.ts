@@ -37,7 +37,7 @@ export const UI_TEXT = {
     learn: { en: "Learn", ms: "Belajar" },
     subjects: { en: "Subjects", ms: "Subjek SPM" },
     analysis: { en: "Analysis", ms: "Analisis" },
-    patterns: { en: "SPM Patterns", ms: "Corak SPM" },
+    patterns: { en: "Patterns", ms: "Corak" },
     predictions: { en: "Predictions", ms: "Ramalan SPM" },
     papers: { en: "MRSM & SBP", ms: "Kertas MRSM & SBP" },
     upload: { en: "School Paper", ms: "Kertas Sekolah" },

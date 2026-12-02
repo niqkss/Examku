@@ -9,6 +9,7 @@ type QuestionVisualProps = {
   questionId: string;
   subjectId: string;
   questionText?: string;
+  diagramImage?: string;
   yearTag?: string;
   avatarState?: AvatarExpression;
   lang: Language;
@@ -263,12 +264,18 @@ export const QuestionVisual = ({
   questionId,
   subjectId,
   questionText = "",
+  diagramImage,
   yearTag,
   avatarState = "thinking",
   lang,
 }: QuestionVisualProps) => {
   const specific = SpecificQuestionDiagram({ questionId, lang });
-  const topicDiagram = specific ? null : selectTopicDiagram(subjectId, questionText);
+  const isSchoolPaper =
+    yearTag === "My School" ||
+    questionId.startsWith("school-") ||
+    questionId.startsWith("ml-");
+  const topicDiagram =
+    specific || isSchoolPaper ? null : selectTopicDiagram(subjectId, questionText);
   const subjectLabel = SUBJECT_LABEL_MAP[subjectId]?.[lang] ?? "SPM";
 
   return (
@@ -292,7 +299,25 @@ export const QuestionVisual = ({
       </div>
 
       {/* Clean Visual Diagram Area on Every Question Card */}
-      {specific ??
+      {diagramImage ? (
+        <div className="rounded-2xl border-2 border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-[#131f24]">
+          <div className="mb-1.5 flex items-center justify-between px-1">
+            <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+              {lang === "ms" ? "Rajah Kertas Peperiksaan" : "Exam Paper Diagram"}
+            </span>
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+              {lang === "ms" ? "Rajah Asal" : "Original Scan"}
+            </span>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={diagramImage}
+            alt={lang === "ms" ? "Rajah soalan peperiksaan" : "Exam question diagram"}
+            className="mx-auto max-h-72 w-auto rounded-xl object-contain"
+          />
+        </div>
+      ) : (
+        specific ??
         (topicDiagram && (
           <div
             className={cn(
@@ -310,7 +335,8 @@ export const QuestionVisual = ({
             </div>
             {topicDiagram.render(lang)}
           </div>
-        ))}
+        ))
+      )}
     </div>
   );
 };

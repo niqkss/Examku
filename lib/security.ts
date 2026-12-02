@@ -1,5 +1,5 @@
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
-export const MAX_TEXT_BYTES = 500 * 1024; // 500 KB
+export const MAX_TEXT_BYTES = 10 * 1024 * 1024; // 10 MB for PDF/DOCX documents
 export const MAX_TEXT_LENGTH = 50_000;
 
 const ALLOWED_IMAGE_MIME = new Set([
@@ -9,7 +9,7 @@ const ALLOWED_IMAGE_MIME = new Set([
   "image/webp",
 ]);
 
-const ALLOWED_DOC_EXTENSIONS = [".txt", ".md", ".csv", ".json"];
+const ALLOWED_DOC_EXTENSIONS = [".pdf", ".docx", ".txt", ".md", ".csv", ".json"];
 
 /**
  * Strips HTML tags and dangerous control characters to prevent XSS
@@ -65,13 +65,13 @@ export function validateDocumentUpload(file: File): {
   if (!hasValidExt) {
     return {
       ok: false,
-      error: "Supported document formats: .txt, .md, .csv, .json (or paste text from PDF/Word).",
+      error: "Supported document formats: .pdf, .docx, .txt, .md, .csv, .json.",
     };
   }
   if (file.size > MAX_TEXT_BYTES) {
     return {
       ok: false,
-      error: "Document exceeds the 500 KB security limit.",
+      error: "Document exceeds the 10 MB security limit.",
     };
   }
   return { ok: true };
@@ -82,6 +82,9 @@ export type ParsedSchoolQuestion = {
   question: string;
   options: { label: string; text: string; correct: boolean }[];
   explanation: string;
+  pageNumber?: number;
+  diagramBox?: [number, number, number, number];
+  diagramImage?: string;
 };
 
 /**
@@ -142,16 +145,21 @@ export function parseExamTextToQuestions(rawText: string): ParsedSchoolQuestion[
   for (const line of lines) {
     if (!line) continue;
 
-    // Match question line: "1. ..." or "Q1: ..." or "Soalan 1: ..."
-    const qMatch = line.match(/^(?:Q|Soalan\s*)?(\d+)[\.\):]\s+(.+)$/i);
+    // Match question line: "1. ...", "Q1: ...", "Soalan 1: ...", or SPM unpunctuated "1 Rajah 1 menunjukkan..."
+    const qMatch =
+      line.match(/^(?:Q|Soalan\s*)?(\d{1,2})[\.\):]\s+(.+)$/i) ??
+      line.match(/^([1-9]|[1-4]\d|50)\s+([A-Za-z(].{7,})$/);
     if (qMatch) {
       flushQuestion();
       currentQuestion = qMatch[2].trim();
       continue;
     }
 
-    // Match option line: "A. ..." or "A) ..." or "(A) ..."
-    const optMatch = line.match(/^\(?([A-D])\)?[\.\):]\s+(.+)$/i);
+    // Match option line: "A. ...", "A) ...", "(A) ...", "A  ...", or unpunctuated "B ..."/"C ..."/"D ..."
+    const optMatch =
+      line.match(/^\(?([A-D])\)?[\.\):]\s+(.+)$/i) ??
+      line.match(/^(A)\s{2,}(.+)$/) ??
+      (currentQuestion ? line.match(/^([B-D])\s+(.+)$/) : null);
     if (optMatch && currentQuestion) {
       currentOptions.push({
         label: optMatch[1].toUpperCase(),
@@ -175,9 +183,17 @@ export function parseExamTextToQuestions(rawText: string): ParsedSchoolQuestion[
       continue;
     }
 
-    // Append continuation text to current question
+    // Append continuation text to current question or bilingual option translation
     if (currentQuestion && currentOptions.length === 0) {
       currentQuestion = `${currentQuestion} ${line}`;
+    } else if (
+      currentQuestion &&
+      currentOptions.length > 0 &&
+      line.length <= 120 &&
+      !/^(?:SULIT|\d{4}\/\d+|\[?Lihat halaman)/i.test(line)
+    ) {
+      const lastOpt = currentOptions[currentOptions.length - 1];
+      lastOpt.text = `${lastOpt.text} / ${line}`;
     }
   }
 
