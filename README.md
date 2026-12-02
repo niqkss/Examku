@@ -92,11 +92,15 @@ examku/
     |-- schema.ts
   |- lib/
     |-- admin.ts
+    |-- ai-quota.ts
     |-- analysis.ts
     |-- api-validation.ts
+    |-- client-ocr.ts
+    |-- crop-diagrams.ts
     |-- drawing-verifier.ts
     |-- i18n.ts
     |-- ml-predictor.ts
+    |-- paper-insights.ts
     |-- security.ts
     |-- spm-addmaths-2021.ts
     |-- spm-addmaths-2022.ts
@@ -133,6 +137,7 @@ examku/
     |-- spm-sejarah-2024.ts
     |-- spm-sejarah-2025.ts
     |-- stripe.ts
+    |-- upload-runner.ts
     |-- utils.ts
   |- public/
   |- scripts/
@@ -321,6 +326,7 @@ Useful resources and dependencies that are used in Lingo.
 - [eslint-config-prettier](https://www.npmjs.com/package/eslint-config-prettier): ^10.1.8
 - [lucide-react](https://www.npmjs.com/package/lucide-react): ^1.73.0
 - [next](https://www.npmjs.com/package/next): ^16.4.6
+- [pdfjs-dist](https://www.npmjs.com/package/pdfjs-dist): ^6.5.438
 - [pg](https://www.npmjs.com/package/pg): ^8.23.1
 - [postcss](https://www.npmjs.com/package/postcss): ^8
 - [prettier](https://www.npmjs.com/package/prettier): ^3.10.1
@@ -337,6 +343,7 @@ Useful resources and dependencies that are used in Lingo.
 - [tailwind-merge](https://www.npmjs.com/package/tailwind-merge): ^3.7.0
 - [tailwindcss](https://www.npmjs.com/package/tailwindcss): ^3.4.19
 - [tailwindcss-animate](https://www.npmjs.com/package/tailwindcss-animate): ^1.0.7
+- [tesseract.js](https://www.npmjs.com/package/tesseract.js): ^7.0.0
 - [tsx](https://www.npmjs.com/package/tsx): ^4.23.15
 - [typescript](https://www.npmjs.com/package/typescript): ^6
 - [zustand](https://www.npmjs.com/package/zustand): ^5.1.0
