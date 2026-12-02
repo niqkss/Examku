@@ -71,7 +71,7 @@ export async function GET(req: Request) {
         title: r.title,
         schoolName: r.schoolName,
         subjectId: r.subjectId,
-        form: r.form === 4 ? 4 : 5,
+        form: r.form === 4 ? 4 : r.form === 0 ? 0 : 5,
         createdAt: r.createdAt.toISOString(),
         status: "ready" as const,
         mode: (r.mode === "manual" ? "manual" : "auto") as "auto" | "manual",
@@ -99,7 +99,7 @@ export async function POST(req: Request) {
       title: string;
       schoolName: string;
       subjectId: string;
-      form: 4 | 5;
+      form: 0 | 4 | 5;
       mode?: "auto" | "manual";
       sourceFileName?: string;
       processingNote?: string;
@@ -126,7 +126,7 @@ export async function POST(req: Request) {
         title: body.title,
         schoolName: body.schoolName || "My School",
         subjectId: body.subjectId || "sejarah",
-        form: body.form === 4 ? 4 : 5,
+        form: body.form === 4 ? 4 : body.form === 0 ? 0 : 5,
         mode: body.mode === "manual" ? "manual" : "auto",
         sourceFileName: body.sourceFileName ?? null,
         processingNote: body.processingNote ?? null,
@@ -139,7 +139,7 @@ export async function POST(req: Request) {
           title: body.title,
           schoolName: body.schoolName || "My School",
           subjectId: body.subjectId || "sejarah",
-          form: body.form === 4 ? 4 : 5,
+          form: body.form === 4 ? 4 : body.form === 0 ? 0 : 5,
           processingNote: body.processingNote ?? null,
           questionsJson: lightQuestions,
           diagramsJson: diagramsMap,

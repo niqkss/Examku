@@ -422,7 +422,8 @@ export async function POST(req: Request) {
     const formData = await req.formData();
     const file = formData.get("file");
     const subjectHint = String(formData.get("subjectId") ?? "sejarah");
-    const formHint = Number(formData.get("form") ?? 5) === 4 ? 4 : 5;
+    const rawForm = Number(formData.get("form") ?? 5);
+    const formHint = rawForm === 4 ? 4 : rawForm === 0 ? 0 : 5;
 
     if (!(file instanceof File)) {
       return NextResponse.json(
@@ -442,7 +443,11 @@ export async function POST(req: Request) {
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
     const isImage = file.type.startsWith("image/");
 
-    // 1. Local extraction first for DOCX, TXT/MD, and text-selectable PDFs (unlimited & free)
+    const isCustomSubject =
+      subjectHint === "others" ||
+      !["sejarah", "biology", "chemistry", "physics", "matematik", "addmaths"].includes(
+        subjectHint
+      );
     let extractedText = "";
     if (isDocx) {
       extractedText = extractDocxText(buffer);
@@ -468,7 +473,9 @@ export async function POST(req: Request) {
         return NextResponse.json({
           ok: true,
           engine: "local_ml_nlp",
-          detectedSubjectId: classifySubjectFromText(sanitized, subjectHint, file.name),
+          detectedSubjectId: isCustomSubject
+            ? subjectHint
+            : classifySubjectFromText(sanitized, subjectHint, file.name),
           detectedForm: formHint,
           extractedText: sanitized,
           questions: localQuestions,
@@ -547,8 +554,10 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ok: true,
       engine: "gemini_ml",
-      detectedSubjectId: mlResult.detectedSubjectId || subjectHint,
-      detectedForm: mlResult.detectedForm || formHint,
+      detectedSubjectId: isCustomSubject
+        ? subjectHint
+        : mlResult.detectedSubjectId || subjectHint,
+      detectedForm: formHint === 0 ? 0 : mlResult.detectedForm || formHint,
       questions: mlResult.questions,
       quota: updatedQuota,
     });

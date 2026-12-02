@@ -25,7 +25,7 @@ export async function startBackgroundPaperDeployment(params: {
   title: string;
   schoolName: string;
   subjectId: string;
-  form: 4 | 5;
+  form: 0 | 4 | 5;
   lang: Language;
   previewImg?: string;
   onQuotaUpdate?: (quota: QuotaInfo) => void;
@@ -141,8 +141,11 @@ export async function startBackgroundPaperDeployment(params: {
           ? `Sedia • Diekstrak oleh Enjin NLP/ML (${finalQuestions.length} soalan)`
           : `Ready • Digitized by Local ML/NLP (${finalQuestions.length} questions)`;
 
-    const detectedSubject = data.detectedSubjectId || subjectId;
-    const detectedForm = data.detectedForm || form;
+    const detectedSubject =
+      subjectId === "others" || (subjectId !== "sejarah" && !["biology", "chemistry", "physics", "matematik", "addmaths"].includes(subjectId))
+        ? subjectId
+        : data.detectedSubjectId || subjectId;
+    const detectedForm = form === 0 ? 0 : data.detectedForm || form;
 
     useExamkuStore.getState().updateCustomPaper(paperId, {
       status: "ready",

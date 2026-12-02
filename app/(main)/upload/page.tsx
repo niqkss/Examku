@@ -111,7 +111,8 @@ export default function UploadSchoolPaperPage() {
   const [title, setTitle] = useState("");
   const [schoolName, setSchoolName] = useState("");
   const [subjectId, setSubjectId] = useState("sejarah");
-  const [form, setForm] = useState<4 | 5>(5);
+  const [customSubject, setCustomSubject] = useState("");
+  const [form, setForm] = useState<0 | 4 | 5>(5);
   const [rawText, setRawText] = useState("");
   const [imagePreview, setImagePreview] = useState<string | undefined>(
     undefined
@@ -261,7 +262,10 @@ export default function UploadSchoolPaperPage() {
         file,
         title,
         schoolName,
-        subjectId,
+        subjectId:
+          subjectId === "others"
+            ? sanitizeText(customSubject, 50) || "others"
+            : subjectId,
         form,
         lang,
         previewImg,
@@ -319,7 +323,10 @@ export default function UploadSchoolPaperPage() {
       id: `school-${Date.now()}`,
       title: cleanTitle,
       schoolName: cleanSchool,
-      subjectId,
+      subjectId:
+        subjectId === "others"
+          ? sanitizeText(customSubject, 50) || "others"
+          : subjectId,
       form,
       createdAt: new Date().toISOString(),
       status: "ready",
@@ -366,7 +373,7 @@ export default function UploadSchoolPaperPage() {
       <SpmQuizRunner
         title={activePaper.title}
         subjectId={activePaper.subjectId}
-        form={activePaper.form}
+        form={activePaper.form === 4 ? 4 : 5}
         lessonId={activePaper.id}
         drillKind="school"
         questions={quizQuestions}
@@ -392,8 +399,8 @@ export default function UploadSchoolPaperPage() {
         </p>
       </div>
 
-      {/* Builder Form: 1. Auto Document | 2. Manual Document */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* Builder Form: 1. Auto Document (top) | 2. Manual Document (full-width spacious editor) */}
+      <div className="grid grid-cols-1 gap-6">
         {/* 1. Auto Document */}
         <div className="space-y-4 rounded-2xl border-2 bg-white p-5 dark:border-slate-700 dark:bg-[#1b2b34]">
           <div className="flex items-center justify-between gap-2">
@@ -466,13 +473,13 @@ export default function UploadSchoolPaperPage() {
               onChange={(e) => setSchoolName(e.target.value)}
               placeholder={
                 lang === "ms"
-                  ? "Nama Sekolah (Pilihan)"
-                  : "School Name (Optional)"
+                  ? "Nama Sekolah / Universiti (Pilihan)"
+                  : "School / University Name (Optional)"
               }
               className="w-full rounded-xl border-2 px-3 py-2 text-sm font-medium outline-none focus:border-green-500 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
             />
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <select
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value)}
@@ -483,17 +490,41 @@ export default function UploadSchoolPaperPage() {
                     {t(s.shortTitle, lang)}
                   </option>
                 ))}
+                <option value="others">
+                  {lang === "ms"
+                    ? "Lain-lain (Universiti / Umum)"
+                    : "Others (University / Custom)"}
+                </option>
               </select>
 
               <select
                 value={form}
-                onChange={(e) => setForm(Number(e.target.value) as 4 | 5)}
+                onChange={(e) => setForm(Number(e.target.value) as 0 | 4 | 5)}
                 className="rounded-xl border-2 bg-white px-3 py-2 text-sm font-bold dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
               >
                 <option value={4}>Form 4 / Tingkatan 4</option>
                 <option value={5}>Form 5 / Tingkatan 5</option>
+                <option value={0}>
+                  {lang === "ms"
+                    ? "Lain-lain (Universiti / Diploma)"
+                    : "Others (University / Diploma)"}
+                </option>
               </select>
             </div>
+
+            {subjectId === "others" && (
+              <input
+                type="text"
+                value={customSubject}
+                onChange={(e) => setCustomSubject(e.target.value)}
+                placeholder={
+                  lang === "ms"
+                    ? "Nama Subjek / Kursus (cth: Kalkulus II, Anatomi, Undang-undang)"
+                    : "Custom Subject / Course Name (e.g. Calculus II, Anatomy, Law)"
+                }
+                className="w-full rounded-xl border-2 border-sky-200 bg-sky-50/40 px-3 py-2 text-sm font-medium outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
+              />
+            )}
           </div>
 
           {/* Upload & Camera Controls */}
@@ -652,9 +683,9 @@ export default function UploadSchoolPaperPage() {
           <textarea
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
-            rows={10}
+            rows={14}
             placeholder={`1. Question text...\nA. Option 1\nB. Option 2\nC. Option 3\nD. Option 4\nAnswer: A\nExplanation: Reason...`}
-            className="w-full rounded-xl border-2 p-3 font-mono text-xs outline-none focus:border-green-500 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
+            className="min-h-[320px] w-full resize-y rounded-xl border-2 p-4 font-mono text-sm leading-relaxed outline-none focus:border-green-500 dark:border-slate-700 dark:bg-[#131f24] dark:text-white"
           />
 
           <Button
@@ -749,8 +780,19 @@ export default function UploadSchoolPaperPage() {
                       </span>
                       <span className="rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-extrabold text-rose-700">
                         {paper.schoolName} •{" "}
-                        {subjectObj ? t(subjectObj.shortTitle, lang) : paper.subjectId}{" "}
-                        • Form {paper.form}
+                        {subjectObj
+                          ? t(subjectObj.shortTitle, lang)
+                          : paper.subjectId === "others"
+                            ? lang === "ms"
+                              ? "Lain-lain"
+                              : "Others"
+                            : paper.subjectId}{" "}
+                        •{" "}
+                        {paper.form === 0
+                          ? lang === "ms"
+                            ? "Universiti / Umum"
+                            : "University / Others"
+                          : `Form ${paper.form}`}
                       </span>
                     </div>
 

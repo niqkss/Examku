@@ -18,7 +18,7 @@ export type CustomSchoolPaper = {
   title: string;
   schoolName: string;
   subjectId: string;
-  form: 4 | 5;
+  form: 0 | 4 | 5;
   createdAt: string;
   status?: CustomPaperStatus;
   mode?: "auto" | "manual";
