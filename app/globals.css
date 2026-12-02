@@ -109,3 +109,9 @@ html.dark .text-neutral-500 {
 html.dark .border-slate-200 {
   border-color: #2c414d !important;
 }
+
+/* Hide unused Clerk "API keys" tab in the Account (<UserProfile />) modal */
+.cl-navbarButton__apiKeys,
+.cl-profileSection__apiKeys {
+  display: none !important;
+}
