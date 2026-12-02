@@ -508,7 +508,7 @@ export async function POST(req: Request) {
           ok: false,
           limitReached: true,
           quota,
-          error: `Daily AI scan limit reached (${DAILY_AI_SCAN_LIMIT}/${DAILY_AI_SCAN_LIMIT} used today). Try again tomorrow or use Manual Document / .txt / .docx.`,
+          error: `Daily AI scan limit reached (${quota.limit}/${quota.limit} used today). Try again tomorrow or use Manual Document / .txt / .docx.`,
         },
         { status: 429 }
       );

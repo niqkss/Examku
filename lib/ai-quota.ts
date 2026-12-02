@@ -4,6 +4,17 @@ import db from "@/db/drizzle";
 import { aiScanUsage } from "@/db/schema";
 
 export const DAILY_AI_SCAN_LIMIT = 3;
+export const VIP_AI_SCAN_LIMIT = 50;
+
+export function isVipQuotaUser(userId: string): boolean {
+  const raw = process.env.AI_VIP_USER_IDS ?? "";
+  if (!raw.trim()) return false;
+  const vipIds = raw
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+  return vipIds.includes(userId);
+}
 
 export function getTodayDateKey(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -13,6 +24,9 @@ export function getTodayDateKey(): string {
 
 export async function getUserDailyAiQuota(userId: string) {
   const dateKey = getTodayDateKey();
+  const isVip = isVipQuotaUser(userId);
+  const limit = isVip ? VIP_AI_SCAN_LIMIT : DAILY_AI_SCAN_LIMIT;
+
   const rows = await db
     .select({ scanCount: aiScanUsage.scanCount })
     .from(aiScanUsage)
@@ -22,9 +36,10 @@ export async function getUserDailyAiQuota(userId: string) {
   const used = rows[0]?.scanCount ?? 0;
   return {
     used,
-    limit: DAILY_AI_SCAN_LIMIT,
-    remaining: Math.max(0, DAILY_AI_SCAN_LIMIT - used),
+    limit,
+    remaining: Math.max(0, limit - used),
     dateKey,
+    isVip,
   };
 }
 
