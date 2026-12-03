@@ -11,6 +11,8 @@ import type {
 import type { Language } from "@/lib/i18n";
 import type { ParsedSchoolQuestion } from "@/lib/security";
 
+export const HEART_REGEN_MS = 10 * 60 * 1000;
+
 export type CustomPaperStatus = "queued" | "processing" | "ready" | "error";
 
 export type CustomSchoolPaper = {
@@ -35,6 +37,8 @@ type ExamkuState = {
   activeSubjectId: string;
   activeFormFilter: "all" | 4 | 5;
   hearts: number;
+  maxHearts: number;
+  lastHeartLostAt: number | null;
   points: number;
   completedLessonIds: string[];
   chapterAttempts: Record<string, ChapterAttemptRecord>;
@@ -63,6 +67,8 @@ type ExamkuState = {
     total: number;
   }) => void;
   refillGuestHearts: () => boolean;
+  earnHeartFromPractice: () => void;
+  syncHeartRegen: () => void;
   setCustomPapers: (papers: CustomSchoolPaper[]) => void;
   mergeCustomPapers: (serverPapers: CustomSchoolPaper[]) => void;
   addCustomPaper: (paper: CustomSchoolPaper) => void;
@@ -108,6 +114,8 @@ export const useExamkuStore = create<ExamkuState>()(
       activeSubjectId: "sejarah",
       activeFormFilter: "all",
       hearts: MAX_HEARTS,
+      maxHearts: MAX_HEARTS,
+      lastHeartLostAt: null,
       points: 0,
       completedLessonIds: [],
       chapterAttempts: {},
@@ -157,9 +165,16 @@ export const useExamkuStore = create<ExamkuState>()(
             total: 0,
             lastAttemptedAt: new Date().toISOString(),
           };
+          const nextHearts = isCorrect
+            ? state.hearts
+            : Math.max(0, state.hearts - 1);
           return {
             points: isCorrect ? state.points + 10 : state.points,
-            hearts: isCorrect ? state.hearts : Math.max(0, state.hearts - 1),
+            hearts: nextHearts,
+            lastHeartLostAt:
+              nextHearts < MAX_HEARTS
+                ? (state.lastHeartLostAt ?? Date.now())
+                : null,
             chapterAttempts: {
               ...state.chapterAttempts,
               [chapterId]: {
@@ -175,10 +190,19 @@ export const useExamkuStore = create<ExamkuState>()(
       },
 
       recordAnswerOutcome: (isCorrect) => {
-        set((state) => ({
-          points: isCorrect ? state.points + 10 : state.points,
-          hearts: isCorrect ? state.hearts : Math.max(0, state.hearts - 1),
-        }));
+        set((state) => {
+          const nextHearts = isCorrect
+            ? state.hearts
+            : Math.max(0, state.hearts - 1);
+          return {
+            points: isCorrect ? state.points + 10 : state.points,
+            hearts: nextHearts,
+            lastHeartLostAt:
+              nextHearts < MAX_HEARTS
+                ? (state.lastHeartLostAt ?? Date.now())
+                : null,
+          };
+        });
         scheduleProgressSync(get);
       },
 
@@ -212,10 +236,41 @@ export const useExamkuStore = create<ExamkuState>()(
 
       refillGuestHearts: () => {
         const state = get();
-        if (state.hearts >= MAX_HEARTS || state.points < 50) return false;
-        set({ hearts: MAX_HEARTS, points: state.points - 50 });
+        const cap = state.maxHearts || MAX_HEARTS;
+        if (state.hearts >= cap || state.points < 50) return false;
+        set({ hearts: cap, lastHeartLostAt: null, points: state.points - 50 });
         scheduleProgressSync(get);
         return true;
+      },
+
+      earnHeartFromPractice: () => {
+        const state = get();
+        const cap = state.maxHearts || MAX_HEARTS;
+        const nextHearts = Math.min(cap, state.hearts + 1);
+        set({
+          hearts: nextHearts,
+          lastHeartLostAt:
+            nextHearts >= cap ? null : (state.lastHeartLostAt ?? Date.now()),
+        });
+        scheduleProgressSync(get);
+      },
+
+      syncHeartRegen: () => {
+        const state = get();
+        const cap = state.maxHearts || MAX_HEARTS;
+        if (state.hearts >= cap || !state.lastHeartLostAt) return;
+        const elapsed = Date.now() - state.lastHeartLostAt;
+        const gained = Math.floor(elapsed / HEART_REGEN_MS);
+        if (gained <= 0) return;
+        const nextHearts = Math.min(cap, state.hearts + gained);
+        set({
+          hearts: nextHearts,
+          lastHeartLostAt:
+            nextHearts >= cap
+              ? null
+              : state.lastHeartLostAt + gained * HEART_REGEN_MS,
+        });
+        scheduleProgressSync(get);
       },
 
       setCustomPapers: (papers) =>
@@ -271,6 +326,7 @@ export const useExamkuStore = create<ExamkuState>()(
           const data = (await res.json()) as {
             signedIn?: boolean;
             hearts?: number;
+            maxHearts?: number;
             points?: number;
             completedLessonIds?: string[];
             chapterAttempts?: Record<string, ChapterAttemptRecord>;
@@ -279,6 +335,10 @@ export const useExamkuStore = create<ExamkuState>()(
           if (!data.signedIn) return;
           set((state) => ({
             hearts: typeof data.hearts === "number" ? data.hearts : state.hearts,
+            maxHearts:
+              typeof data.maxHearts === "number"
+                ? data.maxHearts
+                : state.maxHearts,
             points: Math.max(state.points, data.points ?? 0),
             completedLessonIds: Array.from(
               new Set([
@@ -327,6 +387,7 @@ export const useExamkuStore = create<ExamkuState>()(
               activeSubjectId: state.activeSubjectId,
               activeFormFilter: state.activeFormFilter,
               hearts: state.hearts,
+              lastHeartLostAt: state.lastHeartLostAt,
               points: state.points,
               completedLessonIds: state.completedLessonIds,
               chapterAttempts: state.chapterAttempts,

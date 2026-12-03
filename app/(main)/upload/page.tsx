@@ -166,6 +166,7 @@ export default function UploadSchoolPaperPage() {
   const [activePaper, setActivePaper] = useState<CustomSchoolPaper | null>(
     null
   );
+  const [isLoadingDiagrams, setIsLoadingDiagrams] = useState(false);
 
   const stopCamera = () => {
     if (streamRef.current) {
@@ -377,8 +378,12 @@ export default function UploadSchoolPaperPage() {
         lessonId={activePaper.id}
         drillKind="school"
         questions={quizQuestions}
+        diagramsLoading={isLoadingDiagrams}
         backHref="/upload"
-        onFinishCustom={() => setActivePaper(null)}
+        onFinishCustom={() => {
+          setIsLoadingDiagrams(false);
+          setActivePaper(null);
+        }}
       />
     );
   }
@@ -819,33 +824,36 @@ export default function UploadSchoolPaperPage() {
                       variant={isReady ? "secondary" : "primaryOutline"}
                       disabled={!isReady}
                       className="gap-1.5"
-                      onClick={async () => {
+                      onClick={() => {
+                        setActivePaper(paper);
                         if (paper.questions.some((q) => Boolean(q.diagramImage))) {
-                          setActivePaper(paper);
+                          setIsLoadingDiagrams(false);
                           return;
                         }
-                        try {
-                          const r = await fetch(
-                            `/api/school-papers?paperId=${encodeURIComponent(paper.id)}`
-                          );
-                          if (r.ok) {
-                            const j = (await r.json()) as {
-                              diagrams?: Record<string, string>;
-                            };
-                            const diag = j.diagrams ?? {};
-                            setActivePaper({
-                              ...paper,
-                              questions: paper.questions.map((q) => ({
-                                ...q,
-                                diagramImage: diag[q.id] ?? q.diagramImage,
-                              })),
-                            });
-                            return;
-                          }
-                        } catch {
-                          // fallback without diagrams
-                        }
-                        setActivePaper(paper);
+                        setIsLoadingDiagrams(true);
+                        fetch(
+                          `/api/school-papers?paperId=${encodeURIComponent(paper.id)}`
+                        )
+                          .then((r) => (r.ok ? r.json() : null))
+                          .then((j: { diagrams?: Record<string, string> } | null) => {
+                            const diag = j?.diagrams;
+                            if (!diag || Object.keys(diag).length === 0) return;
+                            setActivePaper((prev) =>
+                              prev && prev.id === paper.id
+                                ? {
+                                    ...prev,
+                                    questions: prev.questions.map((q) => ({
+                                      ...q,
+                                      diagramImage: diag[q.id] ?? q.diagramImage,
+                                    })),
+                                  }
+                                : prev
+                            );
+                          })
+                          .catch(() => {})
+                          .finally(() => {
+                            setIsLoadingDiagrams(false);
+                          });
                       }}
                     >
                       <Play className="h-4 w-4" />

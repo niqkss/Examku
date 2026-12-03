@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react";
 
-import { Check, FileText, Image as ImageIcon, TrendingUp } from "lucide-react";
+import {
+  Check,
+  FileText,
+  Image as ImageIcon,
+  Loader2,
+  Sparkles,
+  TrendingUp,
+} from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +26,59 @@ export default function PatternsPage() {
     useExamkuStore();
   const [selectedSubject, setSelectedSubject] = useState(activeSubjectId);
   const [selectedPaperIds, setSelectedPaperIds] = useState<string[]>([]);
+  const [isForecasting, setIsForecasting] = useState(false);
+  const [forecastResult, setForecastResult] = useState<{
+    engine: string;
+    predictions: {
+      topic: string;
+      probabilityPct: number;
+      reason: string;
+      sampleQuestionStyle: string;
+    }[];
+    studyPlan: string[];
+  } | null>(null);
+
+  const runAiExamForecast = async () => {
+    if (selectedPapers.length === 0 || isForecasting) return;
+    setIsForecasting(true);
+    try {
+      const resp = await fetch("/api/exam-forecast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lang,
+          papers: selectedPapers.map((p) => ({
+            title: p.title,
+            questions: p.questions.map((q) => q.question),
+          })),
+        }),
+      });
+      if (resp.ok) {
+        const data = (await resp.json()) as {
+          ok?: boolean;
+          engine: string;
+          predictions: {
+            topic: string;
+            probabilityPct: number;
+            reason: string;
+            sampleQuestionStyle: string;
+          }[];
+          studyPlan: string[];
+        };
+        if (data.ok && Array.isArray(data.predictions)) {
+          setForecastResult({
+            engine: data.engine,
+            predictions: data.predictions,
+            studyPlan: data.studyPlan ?? [],
+          });
+        }
+      }
+    } catch {
+      // ignore network failure
+    } finally {
+      setIsForecasting(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -152,12 +212,88 @@ export default function PatternsPage() {
                   : `${multiInsights.totalQuestions} questions analyzed`}
               </p>
             </div>
-            <Button variant="secondary" asChild>
-              <Link href="/upload">
-                {lang === "ms" ? "Jawab di Kertas Sekolah" : "Practice in School Paper"}
-              </Link>
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="super"
+                disabled={isForecasting}
+                onClick={() => {
+                  void runAiExamForecast();
+                }}
+                className="gap-1.5"
+              >
+                {isForecasting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="h-4 w-4" />
+                )}
+                {lang === "ms" ? "Ramalan Peperiksaan AI" : "AI Exam Forecast"}
+              </Button>
+              <Button variant="secondary" asChild>
+                <Link href="/upload">
+                  {lang === "ms" ? "Jawab di Kertas Sekolah" : "Practice in School Paper"}
+                </Link>
+              </Button>
+            </div>
           </div>
+
+          {forecastResult && (
+            <div className="space-y-4 rounded-2xl border-2 border-purple-200 bg-purple-50/70 p-5 dark:border-purple-900 dark:bg-[#1b2b34]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 text-base font-extrabold text-purple-900 dark:text-purple-200">
+                  <Sparkles className="h-5 w-5 text-purple-600" />
+                  {lang === "ms"
+                    ? "Ramalan Topik Peperiksaan Akan Datang"
+                    : "Upcoming Exam Forecast (Core + Cycle Comeback)"}
+                </h3>
+                <span className="rounded-full bg-purple-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                  {forecastResult.engine === "gemini_forecast"
+                    ? "Gemini AI Analysis"
+                    : "Cycle Engine"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {forecastResult.predictions.map((pred, i) => (
+                  <div
+                    key={i}
+                    className="rounded-xl border border-purple-200 bg-white p-3.5 dark:border-slate-700 dark:bg-[#131f24]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-neutral-800 dark:text-white">
+                        {pred.topic}
+                      </span>
+                      <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-extrabold text-emerald-700">
+                        {pred.probabilityPct}%
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-neutral-600 dark:text-slate-300">
+                      {pred.reason}
+                    </p>
+                    <p className="mt-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-300">
+                      {lang === "ms" ? "Gaya Soalan: " : "Likely Style: "}
+                      {pred.sampleQuestionStyle}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {forecastResult.studyPlan.length > 0 && (
+                <div className="rounded-xl border border-purple-200 bg-white p-3.5 dark:border-slate-700 dark:bg-[#131f24]">
+                  <p className="mb-1.5 text-xs font-extrabold uppercase text-purple-700 dark:text-purple-300">
+                    {lang === "ms"
+                      ? "Pelan Ulang Kaji Ringkas"
+                      : "Recommended Study Priority"}
+                  </p>
+                  <ul className="space-y-1 text-xs font-medium text-neutral-700 dark:text-slate-200">
+                    {forecastResult.studyPlan.map((step, idx) => (
+                      <li key={idx}>• {step}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div className="rounded-2xl border-2 bg-white p-4 dark:border-slate-700 dark:bg-[#1b2b34]">
@@ -286,17 +422,28 @@ export default function PatternsPage() {
                       );
                     })}
                     <td className="p-4 text-right">
-                      <span
-                        className={cn(
-                          "rounded-full px-2.5 py-1 text-xs font-extrabold",
-                          row.paperAppearancePct >= 66
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-amber-100 text-amber-700"
-                        )}
-                      >
-                        {row.paperAppearancePct}% ({row.papersAppearedIds.length}/
-                        {multiInsights.paperCount})
-                      </span>
+                      <div className="flex flex-col items-end gap-1">
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-1 text-xs font-extrabold",
+                            row.paperAppearancePct >= 66
+                              ? "bg-emerald-100 text-emerald-700"
+                              : "bg-amber-100 text-amber-700"
+                          )}
+                        >
+                          {row.paperAppearancePct}% ({row.papersAppearedIds.length}/
+                          {multiInsights.paperCount})
+                        </span>
+                        {row.cycleStatus === "core" ? (
+                          <span className="text-[10px] font-extrabold text-emerald-600">
+                            🔥 {lang === "ms" ? "Topik Teras" : "Core Topic"}
+                          </span>
+                        ) : row.cycleStatus === "overdue" ? (
+                          <span className="text-[10px] font-extrabold text-rose-600">
+                            ⏰ {lang === "ms" ? "Kitaran Comeback" : "Overdue Comeback"}
+                          </span>
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))}

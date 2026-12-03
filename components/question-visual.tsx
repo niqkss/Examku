@@ -1,5 +1,7 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
+
 import { SubjectAvatar, type AvatarExpression } from "@/components/subject-avatar";
 import { selectTopicDiagram } from "@/components/svg-diagrams";
 import type { Language } from "@/lib/i18n";
@@ -10,6 +12,7 @@ type QuestionVisualProps = {
   subjectId: string;
   questionText?: string;
   diagramImage?: string;
+  diagramLoading?: boolean;
   yearTag?: string;
   avatarState?: AvatarExpression;
   lang: Language;
@@ -265,6 +268,7 @@ export const QuestionVisual = ({
   subjectId,
   questionText = "",
   diagramImage,
+  diagramLoading = false,
   yearTag,
   avatarState = "thinking",
   lang,
@@ -315,6 +319,18 @@ export const QuestionVisual = ({
             alt={lang === "ms" ? "Rajah soalan peperiksaan" : "Exam question diagram"}
             className="mx-auto max-h-72 w-auto rounded-xl object-contain"
           />
+        </div>
+      ) : diagramLoading ? (
+        <div className="rounded-2xl border-2 border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#131f24]">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-sky-600 dark:text-sky-400">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              {lang === "ms"
+                ? "Memuatkan rajah asal kertas..."
+                : "Loading original diagram..."}
+            </span>
+          </div>
+          <div className="h-36 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
         </div>
       ) : (
         specific ??

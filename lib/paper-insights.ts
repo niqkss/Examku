@@ -14,6 +14,7 @@ export type MultiPaperTopicRow = {
   questionPct: number;
   papersAppearedIds: string[];
   paperAppearancePct: number;
+  cycleStatus: "core" | "overdue" | "recent";
 };
 
 export type SimilarQuestionPair = {
@@ -41,6 +42,10 @@ const STOPWORDS = new Set([
 ]);
 
 const KNOWN_TOPIC_RULES: { topic: string; regex: RegExp }[] = [
+  { topic: "Wheatstone Bridge & Thevenin", regex: /\b(wheatstone|thevenin|vth|rth|galvanometer|bridge|unbalance)\b/i },
+  { topic: "Meters, Sensitivity & Deflection", regex: /\b(voltmeter|ammeter|moving-coil|full-scale|deflection|sensitivity|internal resistance)\b/i },
+  { topic: "Piezoelectric & Transducers", regex: /\b(piezoelectric|barium titanate|quartz|transducer|pickup|permittivity|modulus of elasticity|strain|capacitance)\b/i },
+  { topic: "Thermal Noise & RTD Sensors", regex: /\b(thermal noise|boltzmann|rtd|bandwidth|rms|noise voltage|temperature detector)\b/i },
   { topic: "Cell Structure & Organelles", regex: /\b(sel|cell|mitokondria|ribosom|lisosom|sentriol|nukleus|nucleus|membran|organel)\b/i },
   { topic: "Plant Physiology & Transport", regex: /\b(tumbuhan|plant|akar|root|eudikot|xilem|floem|stoma|fotosintesis|embrio|transpirasi|dew|embun)\b/i },
   { topic: "Respiration, Enzymes & Metabolism", regex: /\b(enzim|enzyme|respirasi|respiration|atp|glukosa|glucose|metabolisme)\b/i },
@@ -87,10 +92,22 @@ function toSpmGrade(pct: number): string {
   return "E";
 }
 
+function extractPaperYear(title: string, createdAt: string): number {
+  const m = title.match(/\b(20[12]\d)\b/);
+  if (m) return Number(m[1]);
+  return new Date(createdAt).getTime();
+}
+
 export function analyzeMultiplePapers(
-  papers: CustomSchoolPaper[],
+  rawPapers: CustomSchoolPaper[],
   drillAttempts: Record<string, DrillAttemptRecord> = {}
 ) {
+  // Sort chronologically (oldest -> newest) so cycle gap / overdue detection is accurate
+  const papers = [...rawPapers].sort(
+    (a, b) =>
+      extractPaperYear(a.title, a.createdAt) -
+      extractPaperYear(b.title, b.createdAt)
+  );
   let totalQuestions = 0;
   let diagramQuestions = 0;
   let calculationQuestions = 0;
@@ -238,19 +255,39 @@ export function analyzeMultiplePapers(
       : null;
 
   const topicRows: MultiPaperTopicRow[] = Array.from(topicMap.entries())
-    .map(([topic, info]) => ({
-      topic,
-      totalCount: info.totalCount,
-      questionPct:
-        totalQuestions > 0
-          ? Math.round((info.totalCount / totalQuestions) * 100)
-          : 0,
-      papersAppearedIds: Array.from(info.paperIds),
-      paperAppearancePct:
+    .map(([topic, info]) => {
+      const appearancePct =
         papers.length > 0
           ? Math.round((info.paperIds.size / papers.length) * 100)
-          : 0,
-    }))
+          : 0;
+
+      // Determine cycle status across chronologically sorted papers
+      const latestPaperId = papers[papers.length - 1]?.id;
+      const prevPaperId = papers[papers.length - 2]?.id;
+      const inLatest = latestPaperId ? info.paperIds.has(latestPaperId) : false;
+      const inPrev = prevPaperId ? info.paperIds.has(prevPaperId) : false;
+
+      let cycleStatus: MultiPaperTopicRow["cycleStatus"] = "recent";
+      if (appearancePct >= 75) {
+        cycleStatus = "core";
+      } else if (papers.length >= 3 && !inLatest && !inPrev) {
+        cycleStatus = "overdue";
+      } else if (papers.length >= 2 && !inLatest) {
+        cycleStatus = "overdue";
+      }
+
+      return {
+        topic,
+        totalCount: info.totalCount,
+        questionPct:
+          totalQuestions > 0
+            ? Math.round((info.totalCount / totalQuestions) * 100)
+            : 0,
+        papersAppearedIds: Array.from(info.paperIds),
+        paperAppearancePct: appearancePct,
+        cycleStatus,
+      };
+    })
     .sort(
       (a, b) =>
         b.paperAppearancePct - a.paperAppearancePct ||

@@ -325,13 +325,14 @@ async function processWithGemini(params: {
   if (!geminiKey) return null;
 
   const prompt = [
-    "You are an SPM exam paper digitizer AI.",
+    "You are an SPM & University exam paper digitizer AI.",
     `Subject hint: ${params.subjectHint}, Form hint: ${params.formHint}.`,
     "Extract up to 25 clear questions from the provided exam document/image into clean multiple-choice quiz JSON.",
-    "If a question has a diagram, graph, figure, or table on the page, include \"pageNumber\" (1-based PDF page number, or 1 for a single image) and \"diagramBox\": [ymin, xmin, ymax, xmax] as normalized integers from 0 to 1000 tightly bounding ONLY the diagram/figure/table (do not include question text or A/B/C/D options inside diagramBox). If no diagram, set \"diagramBox\": null.",
+    "MANDATORY FIELDS FOR EVERY QUESTION: Always include BOTH \"pageNumber\" (1-based PDF page number, or 1 for an image) AND \"diagramBox\" on EVERY question object (never omit these keys!).",
+    "Whenever a question has a diagram, illustration, graph, table, or boxed statement (e.g. mentions 'Rajah', 'Diagram', 'Figure', 'Table', 'Jadual', 'Graph', 'Graf', or 'Maklumat berikut'), set \"diagramBox\" to [ymin, xmin, ymax, xmax] (normalized integers 0 to 1000) tightly bounding ONLY the visual figure/table/box (exclude question text and A/B/C/D options). Only set \"diagramBox\": null if the question has no visual/box at all.",
     "Keep each explanation concise (1-2 sentences) so the JSON never truncates.",
-    "If a question is structured/subjective without A/B/C/D choices, create 1 accurate answer option (correct: true) and 3 plausible SPM distractors (correct: false).",
-    'Respond strictly as valid JSON matching: {"detectedSubjectId": "sejarah|biology|chemistry|physics|matematik|addmaths", "detectedForm": 4|5, "questions": [{"question": "...", "pageNumber": 2, "diagramBox": [120, 200, 480, 800], "options": [{"label": "A", "text": "...", "correct": true}, {"label": "B", "text": "...", "correct": false}, {"label": "C", "text": "...", "correct": false}, {"label": "D", "text": "...", "correct": false}], "explanation": "..."}]}',
+    "If a question is structured/subjective without A/B/C/D choices, create 1 accurate answer option (correct: true) and 3 plausible distractors (correct: false).",
+    'Respond strictly as valid JSON matching: {"detectedSubjectId": "sejarah|biology|chemistry|physics|matematik|addmaths|others", "detectedForm": 0|4|5, "questions": [{"question": "...", "pageNumber": 2, "diagramBox": [120, 200, 480, 800], "options": [{"label": "A", "text": "...", "correct": true}, {"label": "B", "text": "...", "correct": false}, {"label": "C", "text": "...", "correct": false}, {"label": "D", "text": "...", "correct": false}], "explanation": "..."}]}',
   ].join("\n");
 
   const resp = await fetch(
@@ -352,6 +353,49 @@ async function processWithGemini(params: {
           temperature: 0.1,
           maxOutputTokens: 8192,
           responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            required: ["detectedSubjectId", "detectedForm", "questions"],
+            properties: {
+              detectedSubjectId: { type: "STRING" },
+              detectedForm: { type: "INTEGER" },
+              questions: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  required: [
+                    "question",
+                    "pageNumber",
+                    "diagramBox",
+                    "options",
+                    "explanation",
+                  ],
+                  properties: {
+                    question: { type: "STRING" },
+                    pageNumber: { type: "INTEGER" },
+                    diagramBox: {
+                      type: "ARRAY",
+                      nullable: true,
+                      items: { type: "INTEGER" },
+                    },
+                    options: {
+                      type: "ARRAY",
+                      items: {
+                        type: "OBJECT",
+                        required: ["label", "text", "correct"],
+                        properties: {
+                          label: { type: "STRING" },
+                          text: { type: "STRING" },
+                          correct: { type: "BOOLEAN" },
+                        },
+                      },
+                    },
+                    explanation: { type: "STRING" },
+                  },
+                },
+              },
+            },
+          },
         },
       }),
     }

@@ -5,6 +5,9 @@ import { auth } from "@clerk/nextjs/server";
 import { MAX_HEARTS } from "@/constants";
 import db from "@/db/drizzle";
 import { examkuUserState } from "@/db/schema";
+import { isVipQuotaUser } from "@/lib/ai-quota";
+
+const DEV_MAX_HEARTS = 20;
 
 export async function GET() {
   try {
@@ -12,6 +15,8 @@ export async function GET() {
     if (!userId) {
       return NextResponse.json({ signedIn: false });
     }
+
+    const maxHearts = isVipQuotaUser(userId) ? DEV_MAX_HEARTS : MAX_HEARTS;
 
     const rows = await db
       .select()
@@ -23,7 +28,8 @@ export async function GET() {
     if (!row) {
       return NextResponse.json({
         signedIn: true,
-        hearts: MAX_HEARTS,
+        hearts: maxHearts,
+        maxHearts,
         points: 0,
         completedLessonIds: [],
         chapterAttempts: {},
@@ -34,6 +40,7 @@ export async function GET() {
     return NextResponse.json({
       signedIn: true,
       hearts: row.hearts,
+      maxHearts,
       points: row.points,
       completedLessonIds: row.completedLessonIds ?? [],
       chapterAttempts: row.chapterAttempts ?? {},
@@ -59,9 +66,10 @@ export async function POST(req: Request) {
       drillAttempts?: Record<string, unknown>;
     };
 
+    const maxHearts = isVipQuotaUser(userId) ? DEV_MAX_HEARTS : MAX_HEARTS;
     const hearts = Math.min(
-      MAX_HEARTS,
-      Math.max(0, Math.floor(Number(body.hearts ?? MAX_HEARTS)))
+      maxHearts,
+      Math.max(0, Math.floor(Number(body.hearts ?? maxHearts)))
     );
     const points = Math.max(0, Math.floor(Number(body.points ?? 0)));
     const completedLessonIds = Array.isArray(body.completedLessonIds)

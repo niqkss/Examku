@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { CheckCircle2, Cpu, Heart, Lightbulb, X, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Cpu,
+  Heart,
+  HelpCircle,
+  Lightbulb,
+  Loader2,
+  X,
+  XCircle,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Confetti from "react-confetti";
@@ -23,7 +32,40 @@ import {
 import { t, UI_TEXT, type LocalizedText } from "@/lib/i18n";
 import { predictQuizSpmOutcome } from "@/lib/ml-predictor";
 import { cn } from "@/lib/utils";
-import { useExamkuStore } from "@/store/use-examku-store";
+import { HEART_REGEN_MS, useExamkuStore } from "@/store/use-examku-store";
+
+const HEART_PRACTICE_POOL = [
+  {
+    q: "What is Ohm's Law relating voltage (V), current (I), and resistance (R)?",
+    options: ["V = I × R", "V = I / R", "V = R / I", "V = I² × R"],
+    correctIdx: 0,
+  },
+  {
+    q: "Which organelle is the site of aerobic respiration (ATP production) in a cell?",
+    options: ["Ribosome", "Mitochondrion", "Golgi apparatus", "Lysosome"],
+    correctIdx: 1,
+  },
+  {
+    q: "To convert temperature from °C to Kelvin (K), you add:",
+    options: ["100", "212", "273.15", "373.15"],
+    correctIdx: 2,
+  },
+  {
+    q: "In a circuit, electrical power P is equal to:",
+    options: ["I / R", "I² × R", "V / I", "R / V²"],
+    correctIdx: 1,
+  },
+  {
+    q: "Which plant tissue transports water and mineral salts from roots to leaves?",
+    options: ["Phloem", "Cambium", "Xylem", "Epidermis"],
+    correctIdx: 2,
+  },
+  {
+    q: "If a 2 × 2 matrix [[a, b], [c, d]] has no inverse, then ad − bc equals:",
+    options: ["1", "−1", "0", "2"],
+    correctIdx: 2,
+  },
+];
 
 export type QuizItem = {
   id: string;
@@ -51,6 +93,7 @@ type SpmQuizRunnerProps = {
   lessonId?: string;
   drillKind?: "prediction" | "mrsm" | "sbp" | "school";
   questions: QuizItem[];
+  diagramsLoading?: boolean;
   backHref: string;
   onFinishCustom?: () => void;
 };
@@ -63,6 +106,7 @@ export const SpmQuizRunner = ({
   lessonId,
   drillKind,
   questions,
+  diagramsLoading = false,
   backHref,
   onFinishCustom,
 }: SpmQuizRunnerProps) => {
@@ -71,6 +115,7 @@ export const SpmQuizRunner = ({
   const {
     lang,
     hearts,
+    lastHeartLostAt,
     points,
     chapterAttempts,
     completedLessonIds,
@@ -80,12 +125,34 @@ export const SpmQuizRunner = ({
     completeLesson,
     recordDrillResult,
     refillGuestHearts,
+    earnHeartFromPractice,
+    syncHeartRegen,
     hydrateProgressFromServer,
   } = useExamkuStore();
 
+  const [regenSecondsLeft, setRegenSecondsLeft] = useState<number>(0);
+  const [heartPracticeOpen, setHeartPracticeOpen] = useState(false);
+  const [heartPracticeIdx, setHeartPracticeIdx] = useState(0);
+  const [heartPracticeCorrect, setHeartPracticeCorrect] = useState(0);
+  const [heartPracticePicked, setHeartPracticePicked] = useState<number | null>(null);
+
   useEffect(() => {
     void hydrateProgressFromServer();
-  }, [hydrateProgressFromServer]);
+    syncHeartRegen();
+  }, [hydrateProgressFromServer, syncHeartRegen]);
+
+  useEffect(() => {
+    if (hearts >= MAX_HEARTS || !lastHeartLostAt) return;
+    const tick = () => {
+      syncHeartRegen();
+      const elapsed = Date.now() - lastHeartLostAt;
+      const remMs = HEART_REGEN_MS - (elapsed % HEART_REGEN_MS);
+      setRegenSecondsLeft(Math.max(0, Math.ceil(remMs / 1000)));
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [hearts, lastHeartLostAt, syncHeartRegen]);
 
   const [correctAudio, , correctControls] = useAudio({ src: "/correct.wav" });
   const [incorrectAudio, , incorrectControls] = useAudio({
@@ -106,6 +173,14 @@ export const SpmQuizRunner = ({
   const [correctCount, setCorrectCount] = useState(0);
   const [requeuedIds, setRequeuedIds] = useState<Record<string, boolean>>({});
   const [finished, setFinished] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [loadingHelp, setLoadingHelp] = useState(false);
+  const [helpCache, setHelpCache] = useState<
+    Record<
+      string,
+      { patternToMemorize: string; formulas: string[]; steps: string[] }
+    >
+  >({});
 
   const currentQuestion = queue[activeIndex];
   const mode = currentQuestion?.inputMode ?? "choice";
@@ -153,6 +228,7 @@ export const SpmQuizRunner = ({
         setDrawingData(null);
         setDrawingResult(null);
         setIsGradingDrawing(false);
+        setHelpOpen(false);
       }
     },
     [
@@ -490,6 +566,93 @@ export const SpmQuizRunner = ({
   }
 
   if (hearts <= 0 && status === "none") {
+    const mins = Math.floor(regenSecondsLeft / 60);
+    const secs = regenSecondsLeft % 60;
+    const countdownStr = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    const practiceItem = HEART_PRACTICE_POOL[heartPracticeIdx % HEART_PRACTICE_POOL.length];
+
+    if (heartPracticeOpen) {
+      return (
+        <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 py-12 dark:bg-[#131f24]">
+          <div className="w-full max-w-lg space-y-5 rounded-3xl border-2 border-emerald-200 bg-white p-7 shadow-sm dark:border-slate-700 dark:bg-[#1b2b34]">
+            <div className="flex items-center justify-between">
+              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-700">
+                {lang === "ms"
+                  ? `Latihan Nyawa (${heartPracticeIdx + 1}/3)`
+                  : `Practice for +1 Heart (${heartPracticeIdx + 1}/3)`}
+              </span>
+              <span className="text-xs font-bold text-neutral-500">
+                {heartPracticeCorrect}/2 {lang === "ms" ? "diperlukan" : "needed"}
+              </span>
+            </div>
+
+            <h2 className="text-lg font-extrabold text-neutral-800 dark:text-white">
+              {practiceItem.q}
+            </h2>
+
+            <div className="grid gap-2.5">
+              {practiceItem.options.map((opt, idx) => {
+                const isPicked = heartPracticePicked === idx;
+                const showOk = heartPracticePicked !== null && idx === practiceItem.correctIdx;
+                const showErr = isPicked && idx !== practiceItem.correctIdx;
+
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    disabled={heartPracticePicked !== null}
+                    onClick={() => {
+                      setHeartPracticePicked(idx);
+                      const isOk = idx === practiceItem.correctIdx;
+                      const nextCorrect = heartPracticeCorrect + (isOk ? 1 : 0);
+                      if (isOk) setHeartPracticeCorrect(nextCorrect);
+
+                      setTimeout(() => {
+                        if (heartPracticeIdx + 1 >= 3) {
+                          if (nextCorrect >= 2) {
+                            earnHeartFromPractice();
+                            setHeartPracticeOpen(false);
+                            setHeartPracticeIdx(0);
+                            setHeartPracticeCorrect(0);
+                            setHeartPracticePicked(null);
+                          } else {
+                            setHeartPracticeIdx(0);
+                            setHeartPracticeCorrect(0);
+                            setHeartPracticePicked(null);
+                          }
+                        } else {
+                          setHeartPracticeIdx((i) => i + 1);
+                          setHeartPracticePicked(null);
+                        }
+                      }, 650);
+                    }}
+                    className={cn(
+                      "rounded-xl border-2 p-3 text-left text-sm font-bold transition",
+                      showOk
+                        ? "border-green-500 bg-green-100 text-green-800"
+                        : showErr
+                          ? "border-rose-500 bg-rose-100 text-rose-800"
+                          : "border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-[#131f24]"
+                    )}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setHeartPracticeOpen(false)}
+            >
+              {lang === "ms" ? "Kembali" : "Back"}
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 py-12 text-center dark:bg-[#131f24]">
         <div className="w-full max-w-md space-y-5 rounded-3xl border-2 border-rose-200 bg-rose-50/70 p-8 shadow-sm dark:border-rose-900 dark:bg-[#1b2b34]">
@@ -501,10 +664,32 @@ export const SpmQuizRunner = ({
           </h1>
           <p className="text-sm font-medium text-neutral-600 dark:text-slate-300">
             {lang === "ms"
-              ? `Anda mempunyai 0/${MAX_HEARTS} nyawa. Isi semula ${MAX_HEARTS} nyawa menggunakan 50 XP (XP anda: ${points}) atau keluar buat sementara.`
-              : `You have 0/${MAX_HEARTS} hearts left. Refill all ${MAX_HEARTS} hearts for 50 XP (Your XP: ${points}) or exit for now.`}
+              ? `Anda mempunyai 0/${MAX_HEARTS} nyawa. Tunggu 10 minit untuk +1 nyawa, buat latihan ringkas, atau isi semula dengan 50 XP.`
+              : `You have 0/${MAX_HEARTS} hearts left. Wait 10 mins per heart, do a quick 3-question practice for +1 heart, or refill with 50 XP (XP: ${points}).`}
           </p>
-          <div className="flex flex-col gap-3 pt-2">
+
+          <div className="rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-xs font-extrabold text-rose-700 dark:border-slate-700 dark:bg-[#131f24] dark:text-rose-300">
+            {lang === "ms"
+              ? `+1 Nyawa seterusnya dalam: ${countdownStr}`
+              : `Next +1 Heart in: ${countdownStr} (10 min / heart)`}
+          </div>
+
+          <div className="flex flex-col gap-3 pt-1">
+            <Button
+              variant="super"
+              size="lg"
+              onClick={() => {
+                setHeartPracticeIdx(0);
+                setHeartPracticeCorrect(0);
+                setHeartPracticePicked(null);
+                setHeartPracticeOpen(true);
+              }}
+            >
+              {lang === "ms"
+                ? "Latihan 3 Soalan (+1 Nyawa Percuma)"
+                : "Practice 3 Questions (+1 Free Heart)"}
+            </Button>
+
             <Button
               variant="secondary"
               size="lg"
@@ -580,7 +765,17 @@ export const SpmQuizRunner = ({
           questionId={currentQuestion.id}
           subjectId={subjectId}
           questionText={t(currentQuestion.question, lang)}
-          diagramImage={currentQuestion.diagramImage}
+          diagramImage={
+            currentQuestion.diagramImage ??
+            questions.find((q) => q.id === currentQuestion.id)?.diagramImage
+          }
+          diagramLoading={
+            diagramsLoading &&
+            !(
+              currentQuestion.diagramImage ??
+              questions.find((q) => q.id === currentQuestion.id)?.diagramImage
+            )
+          }
           yearTag={currentQuestion.yearTag}
           avatarState={
             (status === "correct"
@@ -598,9 +793,120 @@ export const SpmQuizRunner = ({
           lang={lang}
         />
 
-        <h2 className="mb-5 text-lg font-bold leading-snug text-neutral-800 dark:text-white lg:text-2xl">
+        <h2 className="mb-3 text-lg font-bold leading-snug text-neutral-800 dark:text-white lg:text-2xl">
           {t(currentQuestion.question, lang)}
         </h2>
+
+        {/* Step-by-Step Tutor Help Button & Guide */}
+        <div className="mb-5">
+          <button
+            type="button"
+            onClick={async () => {
+              if (helpOpen) {
+                setHelpOpen(false);
+                return;
+              }
+              setHelpOpen(true);
+              if (helpCache[currentQuestion.id] || loadingHelp) return;
+              setLoadingHelp(true);
+              try {
+                const resp = await fetch("/api/question-help", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    question: t(currentQuestion.question, lang),
+                    options: currentQuestion.options.map((o) => t(o.text, lang)),
+                    subjectId,
+                    lang,
+                  }),
+                });
+                if (resp.ok) {
+                  const json = (await resp.json()) as {
+                    ok?: boolean;
+                    patternToMemorize?: string;
+                    formulas?: string[];
+                    steps?: string[];
+                  };
+                  if (json.ok && json.patternToMemorize && json.steps) {
+                    setHelpCache((prev) => ({
+                      ...prev,
+                      [currentQuestion.id]: {
+                        patternToMemorize: json.patternToMemorize!,
+                        formulas: json.formulas ?? [],
+                        steps: json.steps!,
+                      },
+                    }));
+                  }
+                }
+              } catch {
+                // ignore network error
+              } finally {
+                setLoadingHelp(false);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-800 transition hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+          >
+            {loadingHelp ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <HelpCircle className="h-3.5 w-3.5" />
+            )}
+            {helpOpen
+              ? lang === "ms"
+                ? "Tutup Panduan Langkah"
+                : "Hide Step-by-Step Help"
+              : lang === "ms"
+                ? "Bantuan: Cara Jawab Langkah Demi Langkah"
+                : "Need Help? Step-by-Step Guide"}
+          </button>
+
+          {helpOpen && (
+            <div className="mt-2.5 space-y-2.5 rounded-2xl border-2 border-amber-200 bg-amber-50/80 p-4 text-xs dark:border-amber-900 dark:bg-[#1b2b34]">
+              {loadingHelp && !helpCache[currentQuestion.id] ? (
+                <p className="font-bold text-amber-700 dark:text-amber-300">
+                  {lang === "ms"
+                    ? "Menyediakan panduan langkah demi langkah..."
+                    : "Preparing step-by-step tutor guide..."}
+                </p>
+              ) : helpCache[currentQuestion.id] ? (
+                <>
+                  <div>
+                    <p className="font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-300">
+                      {lang === "ms"
+                        ? "Cara Untuk Dihafal (Corak Soalan Ini)"
+                        : "Method to Memorize"}
+                    </p>
+                    <p className="mt-0.5 font-semibold text-neutral-700 dark:text-slate-200">
+                      {helpCache[currentQuestion.id].patternToMemorize}
+                    </p>
+                  </div>
+
+                  {helpCache[currentQuestion.id].formulas.length > 0 && (
+                    <div className="rounded-xl border border-amber-200 bg-white/90 p-2.5 font-mono text-[11px] font-bold text-indigo-700 dark:border-slate-700 dark:bg-[#131f24] dark:text-indigo-300">
+                      {helpCache[currentQuestion.id].formulas.map((f, i) => (
+                        <div key={i}>{f}</div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="space-y-1">
+                    <p className="font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-300">
+                      {lang === "ms" ? "Langkah Penyelesaian" : "Step-by-Step"}
+                    </p>
+                    {helpCache[currentQuestion.id].steps.map((st, idx) => (
+                      <p
+                        key={idx}
+                        className="font-medium text-neutral-700 dark:text-slate-200"
+                      >
+                        {st}
+                      </p>
+                    ))}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          )}
+        </div>
 
         {/* Mode 1: Multiple Choice (Kertas 1) */}
         {mode === "choice" && (
