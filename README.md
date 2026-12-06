@@ -1,390 +1,112 @@
 <a name="readme-top"></a>
 
-# Lingo - Interactive platform for language learning.
+# Examku — AI-Powered SPM & University Exam Prep Platform
 
-![Lingo - Interactive platform for language learning.](/.github/images/img_main.png "Lingo - Interactive platform for language learning.")
+![Examku Landing Page](public/screenshots/landing.png "Examku — Master SPM Form 4 & Form 5 the fun, Duolingo-style way")
 
-[![Ask Me Anything!](https://flat.badgen.net/static/Ask%20me/anything?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy "Ask Me Anything!")
-[![GitHub license](https://flat.badgen.net/github/license/sanidhyy/duolingo-clone?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/blob/main/LICENSE "GitHub license")
-[![Maintenance](https://flat.badgen.net/static/Maintained/yes?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/commits/main "Maintenance")
-[![GitHub branches](https://flat.badgen.net/github/branches/sanidhyy/duolingo-clone?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/branches "GitHub branches")
-[![Github commits](https://flat.badgen.net/github/commits/sanidhyy/duolingo-clone?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/commits "Github commits")
-[![GitHub issues](https://flat.badgen.net/github/issues/sanidhyy/duolingo-clone?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/issues "GitHub issues")
-[![GitHub pull requests](https://flat.badgen.net/github/prs/sanidhyy/duolingo-clone?icon=github&color=black&scale=1.01)](https://github.com/sanidhyy/duolingo-clone/pulls "GitHub pull requests")
-[![Vercel status](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://lingo-clone.vercel.app/ "Vercel status")
+[![GitHub Repo](https://img.shields.io/badge/GitHub-niqkss%2FExamku-181717?style=for-the-badge&logo=github)](https://github.com/niqkss/Examku)
+[![Live on Vercel](https://img.shields.io/badge/Vercel-examku--web-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://examku-web.vercel.app/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-<!-- Table of Contents -->
-<details>
+**Examku** is a full-stack, gamified exam preparation and study analytics web application built with **Next.js 16**, **Neon PostgreSQL**, **Drizzle ORM**, **Clerk Auth**, and **Google Gemini AI**. Designed for Malaysian **SPM (Form 4 & Form 5)** students as well as **university/custom** learners, Examku turns past-year papers and uploaded exam PDFs into interactive Duolingo-style quizzes with real diagram cropping, step-by-step tutor guidance, and multi-paper exam pattern forecasting.
 
-<summary>
+---
 
-# :notebook_with_decorative_cover: Table of Contents
+## Key Features
 
-</summary>
+- **Bilingual (EN / BM) SPM Past-Year Curriculum (`/learn`, `/papers`)**:
+  - Interactive chapter-by-chapter roadmaps and past-year papers (**2021–2025**) for **History (1249)**, **Mathematics (1449)**, **Physics (4531)**, **Chemistry (4541)**, **Biology (4551)**, and **Addmaths (3472)**, plus **MRSM & SBP** trial drills.
+  - Instant **Guest Mode** so students can try all Form 4 & Form 5 roadmaps without signing up.
+- **AI School & University Paper Digitizer (`/upload`)**:
+  - Upload `.pdf`, `.docx`, `.txt`, `.md`, or camera/photo exam papers — or use the full-width **Manual Document** editor.
+  - Supports **Others (University / Custom)** subjects and levels alongside SPM Form 4 & 5.
+  - Uses **Google Gemini 2.5 Flash** multimodal extraction with strict `diagramBox` detection and automatic **PDF.js** diagram cropping so original figures, graphs, and boxed statements appear directly on quiz cards.
+  - Saves up to **20 uploaded papers** (with cropped diagrams) per signed-in user in **Neon PostgreSQL**, protected by a daily AI scan quota (`3/day` standard, `50/day` for VIP/owner accounts).
+- **Step-by-Step Tutor Help (`Need Help? Step-by-Step Guide`)**:
+  - Available on every quiz question before checking your answer — teaches the **method to memorize**, **key formulas**, and **step-by-step solving order** without spoiling the answer choice.
+- **Duolingo-Style 5-Heart & XP Progression**:
+  - Tracks XP, completed chapters/drills, and hearts in **Neon PostgreSQL**.
+  - Includes **10-minute auto heart regeneration**, an inline **Practice 3 Questions (+1 Free Heart)** mini-drill, **50 XP** full heart refill, and automatic mistake review queueing.
+- **Multi-Paper Study Analysis (`/analysis`) & Exam Pattern Forecasting (`/patterns`)**:
+  - **Analysis**: Select multiple uploaded papers (or view overall SPM progress) to track papers studied, combined accuracy, and predicted grades.
+  - **Patterns**: Detect recurring topics and **2–3 year rotation / overdue comeback** cycles, find similar/repeated questions across papers, analyze question structure (`Concept`, `Diagram`, `Applied`, `Calculation`), and generate an **AI Exam Forecast** with a study priority plan.
 
-- [Folder Structure](#bangbang-folder-structure)
-- [Getting Started](#toolbox-getting-started)
-- [Screenshots](#camera-screenshots)
-- [Tech Stack](#gear-tech-stack)
-- [Stats](#wrench-stats)
-- [Contribute](#raised_hands-contribute)
-- [Acknowledgements](#gem-acknowledgements)
-- [Buy Me a Coffee](#coffee-buy-me-a-coffee)
-- [Follow Me](#rocket-follow-me)
-- [Learn More](#books-learn-more)
-- [Deploy on Vercel](#page_with_curl-deploy-on-vercel)
-- [Give A Star](#star-give-a-star)
-- [Star History](#star2-star-history)
-- [Give A Star](#star-give-a-star)
+---
 
-</details>
+## Screenshots
 
-## :bangbang: Folder Structure
+### 1. Landing Page & Guest Mode
+![Examku Landing Page](public/screenshots/landing.png)
 
-Here is the folder structure of this app.
+### 2. SPM Past-Year Subjects & Study Readiness
+![SPM Past-Year Subjects Roadmap](public/screenshots/subjects-roadmap.png)
 
-<!--- FOLDER_STRUCTURE_START --->
+### 3. Interactive Quiz with Concept Visual & Step-by-Step Tutor Help
+![Interactive Quiz with Step-by-Step Tutor Help](public/screenshots/quiz-tutor.png)
+
+---
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router), React 19, TypeScript
+- **Styling & UI**: Tailwind CSS, Radix UI, Lucide Icons, Sonner
+- **Database & ORM**: Neon Serverless PostgreSQL, Drizzle ORM
+- **Authentication**: Clerk (`@clerk/nextjs`)
+- **AI & Document Processing**: Google Gemini 2.5 Flash API, PDF.js (`pdfjs-dist`)
+- **State Management**: Zustand (`zustand/persist` + Neon sync)
+- **Deployment**: Vercel
+
+---
+
+## Getting Started
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/niqkss/Examku.git
+   cd Examku
+   ```
+
+2. **Install dependencies**
+   ```bash
+   pnpm install
+   ```
+
+3. **Configure `.env.local`**
+   ```env
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=...
+   CLERK_SECRET_KEY=...
+   DATABASE_URL=postgresql://...
+   GEMINI_API_KEY=...
+   AI_VIP_USER_IDS=
+   NEXT_PUBLIC_APP_URL=http://localhost:3000
+   ```
+
+4. **Push Drizzle schema & start dev server**
+   ```bash
+   pnpm db:push
+   pnpm dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Folder Structure
+
 ```bash
 examku/
-  |- actions/
-    |-- challenge-progress.ts
-    |-- user-progress.ts
-    |-- user-subscription.ts
   |- app/
-    |-- (auth)/
-    |-- (main)/
-    |-- (marketing)/
-    |-- admin/
-    |-- api/
-    |-- lesson/
-    |-- apple-icon.png
+    |-- (auth)/            # Clerk sign-in & sign-up routes
+    |-- (main)/            # Learn, Analysis, Patterns, Papers, Upload, Settings
+    |-- (marketing)/       # Landing page, header & footer
+    |-- api/               # AI paper processing, quota, forecast, tutor help, progress
     |-- globals.css
-    |-- icon.png
-    |-- icon1.png
-    |-- icon2.png
     |-- layout.tsx
-  |- components/
-    |-- modals/
-    |-- ui/
-    |-- banner.tsx
-    |-- drawing-pad.tsx
-    |-- duolingo-roadmap.tsx
-    |-- feed-wrapper.tsx
-    |-- lang-toggle.tsx
-    |-- mobile-header.tsx
-    |-- mobile-sidebar.tsx
-    |-- promo.tsx
-    |-- question-visual.tsx
-    |-- quests.tsx
-    |-- sidebar-item.tsx
-    |-- sidebar.tsx
-    |-- spm-quiz-runner.tsx
-    |-- sticky-wrapper.tsx
-    |-- subject-avatar.tsx
-    |-- svg-diagrams.tsx
-    |-- theme-sync.tsx
-    |-- user-progress.tsx
-  |- config/
-    |-- index.ts
-  |- db/
-    |-- drizzle.ts
-    |-- queries.ts
-    |-- schema.ts
-  |- lib/
-    |-- admin.ts
-    |-- ai-quota.ts
-    |-- analysis.ts
-    |-- api-validation.ts
-    |-- crop-diagrams.ts
-    |-- drawing-verifier.ts
-    |-- i18n.ts
-    |-- ml-predictor.ts
-    |-- paper-insights.ts
-    |-- security.ts
-    |-- spm-addmaths-2021.ts
-    |-- spm-addmaths-2022.ts
-    |-- spm-addmaths-2023.ts
-    |-- spm-addmaths-2024.ts
-    |-- spm-addmaths-2025.ts
-    |-- spm-all-chapters.ts
-    |-- spm-biology-2021.ts
-    |-- spm-biology-2023.ts
-    |-- spm-biology-2024.ts
-    |-- spm-chemistry-2021.ts
-    |-- spm-chemistry-2022.ts
-    |-- spm-chemistry-2023.ts
-    |-- spm-chemistry-2024.ts
-    |-- spm-chemistry-2025.ts
-    |-- spm-data.ts
-    |-- spm-extra-chapters.ts
-    |-- spm-matematik-2021.ts
-    |-- spm-matematik-2022.ts
-    |-- spm-matematik-2023.ts
-    |-- spm-matematik-2024.ts
-    |-- spm-matematik-2025.ts
-    |-- spm-papers.ts
-    |-- spm-past-years.ts
-    |-- spm-patterns.ts
-    |-- spm-physics-2021.ts
-    |-- spm-physics-2022.ts
-    |-- spm-physics-2023.ts
-    |-- spm-physics-2024.ts
-    |-- spm-physics-2025.ts
-    |-- spm-sejarah-2021.ts
-    |-- spm-sejarah-2022.ts
-    |-- spm-sejarah-2023.ts
-    |-- spm-sejarah-2024.ts
-    |-- spm-sejarah-2025.ts
-    |-- stripe.ts
-    |-- upload-runner.ts
-    |-- utils.ts
-  |- public/
-  |- scripts/
-    |-- prod.ts
-  |- store/
-    |-- use-examku-store.ts
-    |-- use-exit-modal.ts
-    |-- use-hearts-modal.ts
-    |-- use-practice-modal.ts
-  |- .env.example
-  |- .env/.env.local
-  |- .gitignore
-  |- .prettierignore
-  |- .prettierrc.json
-  |- components.json
-  |- constants.ts
-  |- drizzle.config.ts
-  |- environment.d.ts
-  |- eslint.config.mjs
-  |- next.config.ts
-  |- package.json
-  |- pnpm-lock.yaml
-  |- pnpm-workspace.yaml
-  |- postcss.config.js
-  |- proxy.ts
-  |- tailwind.config.ts
-  |- tsconfig.json
-  |- vercel.ts
-```
-<!--- FOLDER_STRUCTURE_END --->
-
-<br />
-
-## :toolbox: Getting Started
-
-1. Make sure **Git** and **NodeJS** is installed.
-2. Clone this repository to your local computer.
-3. Create `.env.local` file in **root** directory.
-4. Contents of `.env.local`:
-
-```env
-# .env.local
-
-# disabled telemetry
-DO_NOT_TRACK="1"
-NEXT_TELEMETRY_DISABLED="1"
-CLERK_TELEMETRY_DISABLED="1"
-
-# clerk auth keys
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_sample
-CLERK_SECRET_KEY=sk_test_sample
-
-# neon db uri
-DATABASE_URL="postgresql://<user>:<password>@<host>:<post>/lingo?sslmode=require"
-
-# stripe api key and webhook
-STRIPE_API_SECRET_KEY=sk_test_sample
-STRIPE_WEBHOOK_SECRET=whsec_sample
-
-# public app url
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# clerk admin user id(s) separated by comma (,)
-CLERK_ADMIN_IDS="user_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-# or CLERK_ADMIN_IDS="user_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx, user_xxxxxxxxxxxxxxxxxxxxxx" for multiple admins.
-
+  |- components/           # Quiz runner, QuestionVisual, SVG diagrams, sidebar, modals
+  |- db/                   # Drizzle schema & Neon connection
+  |- lib/                  # SPM past-year banks, security/parsers, paper insights, PDF cropper
+  |- public/screenshots/   # README & app visual assets
+  |- store/                # Zustand store with Neon Postgres sync
 ```
 
-5. Obtain Clerk Authentication Keys
-   1. **Source**: Clerk Dashboard or Settings Page
-   2. **Procedure**:
-      - Log in to your Clerk account.
-      - Navigate to the dashboard or settings page.
-      - Look for the section related to authentication keys.
-      - Copy the `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` provided in that section.
-
-6. Retrieve Neon Database URI
-   1. **Source**: Database Provider (e.g., Neon, PostgreSQL)
-   2. **Procedure**:
-      - Access your database provider's platform or configuration.
-      - Locate the database connection details.
-      - Replace `<user>`, `<password>`, `<host>`, and `<port>` placeholders in the URI with your actual database credentials.
-      - Ensure to include `?sslmode=require` at the end of the URI for SSL mode requirement.
-
-7. Fetch Stripe API Key and Webhook Secret
-   1. **Source**: Stripe Dashboard
-   2. **Procedure**:
-      - Log in to your Stripe account.
-      - Navigate to the dashboard or API settings.
-      - Find the section related to API keys and webhook secrets.
-      - Copy the `STRIPE_API_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`.
-
-8. Specify Public App URL
-   1. **Procedure**:
-      - Replace `http://localhost:3000` with the URL of your deployed application.
-
-9. Identify Clerk Admin User IDs
-   1. **Source**: Clerk Dashboard or Settings Page
-   2. **Procedure**:
-      - Log in to your Clerk account.
-      - Navigate to the dashboard or settings page.
-      - Find the section related to admin user IDs.
-      - Copy the user IDs provided, ensuring they are separated by commas and spaces.
-
-10. Save and Secure:
-    - Save the changes to the `.env.local` file.
-
-11. Install Project Dependencies using `pnpm install`.
-
-12. Run the Seed Script:
-
-In the same terminal, run the following command to execute the seed script:
-
-```bash
-pnpm run db:push && pnpm run db:prod
-```
-
-This command uses `tsx` to execute the Typescript file (`scripts/prod.ts`) and writes challenges data in database.
-
-13. Verify Data in Database:
-
-Once the script completes, check your database to ensure that the challenges data has been successfully seeded.
-
-14. Now app is fully configured 👍 and you can start using this app using either one of `pnpm dev`.
-
-**NOTE:** Please make sure to keep your API keys and configuration values secure and do not expose them publicly.
-
-### :raising_hand: Need Help?
-
-If you run into issues during installation or setup:
-
-- **GitHub Discussions** — [Open a Q&A discussion](https://github.com/sanidhyy/duolingo-clone/discussions/new?category=q-a) for setup and troubleshooting help.
-- **Email** — [sanidhyyy@gmail.com](mailto:sanidhyyy@gmail.com)
-- **Discord** — `@sanidhyy`
-
-## :camera: Screenshots
-
-![Modern UI/UX](/.github/images/img1.png "Modern UI/UX")
-
-![Quests](/.github/images/img2.png "Quests")
-
-![Shop](/.github/images/img3.png "Shop")
-
-## :gear: Tech Stack
-
-[![React JS](https://skillicons.dev/icons?i=react "React JS")](https://react.dev/ "React JS") [![Next JS](https://skillicons.dev/icons?i=next "Next JS")](https://nextjs.org/ "Next JS") [![Typescript](https://skillicons.dev/icons?i=ts "Typescript")](https://www.typescriptlang.org/ "Typescript") [![Tailwind CSS](https://skillicons.dev/icons?i=tailwind "Tailwind CSS")](https://tailwindcss.com/ "Tailwind CSS") [![Vercel](https://skillicons.dev/icons?i=vercel "Vercel")](https://vercel.app/ "Vercel") [![Postgresql](https://skillicons.dev/icons?i=postgres "Postgresql")](https://www.postgresql.org/ "Postgresql")
-
-## :wrench: Stats
-
-[![Stats for Lingo](/.github/images/stats.svg "Stats for Lingo")](https://pagespeed.web.dev/analysis?url=https://lingo-clone.vercel.app/ "Stats for Lingo")
-
-## :raised_hands: Contribute
-
-You might encounter some bugs while using this app. You are more than welcome to contribute. Just submit changes via pull request and I will review them before merging. Make sure you follow community guidelines.
-
-## :gem: Acknowledgements
-
-Useful resources and dependencies that are used in Lingo.
-
-- Special Thanks to Code with Antonio: https://codewithantonio.com/
-- Kenney Assets: https://kenney.nl/
-- Freesound: https://freesound.org/
-- Elevenlabs AI: https://elevenlabs.io/
-- Flagpack: https://flagpack.xyz/
-
-<!--- DEPENDENCIES_START --->
-- [@clerk/nextjs](https://www.npmjs.com/package/@clerk/nextjs): ^7.9.25
-- [@neondatabase/serverless](https://www.npmjs.com/package/@neondatabase/serverless): ^1.2.0
-- [@radix-ui/react-avatar](https://www.npmjs.com/package/@radix-ui/react-avatar): ^1.3.1
-- [@radix-ui/react-dialog](https://www.npmjs.com/package/@radix-ui/react-dialog): ^1.3.1
-- [@radix-ui/react-progress](https://www.npmjs.com/package/@radix-ui/react-progress): ^1.2.1
-- [@radix-ui/react-separator](https://www.npmjs.com/package/@radix-ui/react-separator): ^1.2.0
-- [@radix-ui/react-slot](https://www.npmjs.com/package/@radix-ui/react-slot): ^1.5.0
-- [@types/node](https://www.npmjs.com/package/@types/node): ^26.6.6
-- [@types/react](https://www.npmjs.com/package/@types/react): ^19
-- [@types/react-dom](https://www.npmjs.com/package/@types/react-dom): ^19
-- [@vercel/config](https://www.npmjs.com/package/@vercel/config): ^0.13.0
-- [autoprefixer](https://www.npmjs.com/package/autoprefixer): ^10.6.1
-- [class-variance-authority](https://www.npmjs.com/package/class-variance-authority): ^0.7.1
-- [clsx](https://www.npmjs.com/package/clsx): ^2.1.0
-- [dotenv](https://www.npmjs.com/package/dotenv): ^18.0.1
-- [drizzle-kit](https://www.npmjs.com/package/drizzle-kit): ^0.31.11
-- [drizzle-orm](https://www.npmjs.com/package/drizzle-orm): ^0.45.4
-- [eslint](https://www.npmjs.com/package/eslint): ^9
-- [eslint-config-next](https://www.npmjs.com/package/eslint-config-next): 16.4.5
-- [eslint-config-prettier](https://www.npmjs.com/package/eslint-config-prettier): ^10.1.8
-- [lucide-react](https://www.npmjs.com/package/lucide-react): ^1.73.0
-- [next](https://www.npmjs.com/package/next): ^16.4.6
-- [pdfjs-dist](https://www.npmjs.com/package/pdfjs-dist): ^6.5.438
-- [pg](https://www.npmjs.com/package/pg): ^8.23.1
-- [postcss](https://www.npmjs.com/package/postcss): ^8
-- [prettier](https://www.npmjs.com/package/prettier): ^3.10.1
-- [prettier-plugin-tailwindcss](https://www.npmjs.com/package/prettier-plugin-tailwindcss): ^0.8.0
-- [ra-data-simple-rest](https://www.npmjs.com/package/ra-data-simple-rest): ^5.15.3
-- [react](https://www.npmjs.com/package/react): ^19.3.1
-- [react-admin](https://www.npmjs.com/package/react-admin): ^5.15.4
-- [react-circular-progressbar](https://www.npmjs.com/package/react-circular-progressbar): ^2.2.0
-- [react-confetti](https://www.npmjs.com/package/react-confetti): ^6.4.0
-- [react-dom](https://www.npmjs.com/package/react-dom): ^19.3.1
-- [react-use](https://www.npmjs.com/package/react-use): ^17.6.1
-- [sonner](https://www.npmjs.com/package/sonner): ^2.0.8
-- [stripe](https://www.npmjs.com/package/stripe): ^23.1.0
-- [tailwind-merge](https://www.npmjs.com/package/tailwind-merge): ^3.7.0
-- [tailwindcss](https://www.npmjs.com/package/tailwindcss): ^3.4.19
-- [tailwindcss-animate](https://www.npmjs.com/package/tailwindcss-animate): ^1.0.7
-- [tsx](https://www.npmjs.com/package/tsx): ^4.23.15
-- [typescript](https://www.npmjs.com/package/typescript): ^6
-- [zustand](https://www.npmjs.com/package/zustand): ^5.1.0
-
-<!--- DEPENDENCIES_END --->
-
-## :coffee: Buy Me a Coffee
-
-[<img src="https://img.shields.io/badge/Buy_Me_A_Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" width="200" />](https://www.buymeacoffee.com/sanidhy "Buy me a Coffee")
-
-## :rocket: Follow Me
-
-[![Follow Me](https://img.shields.io/github/followers/sanidhyy?style=social&label=Follow&maxAge=2592000)](https://github.com/sanidhyy "Follow Me")
-[![Tweet about this project](https://img.shields.io/twitter/url?style=social&url=https%3A%2F%2Fx.com%2F_sanidhyy)](https://x.com/intent/tweet?text=Check+out+this+amazing+app:&url=https%3A%2F%2Fgithub.com%2Fsanidhyy%2Fduolingo-clone "Tweet about this project")
-
-## :books: Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## :page_with_curl: Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
-
-## :star: Give A Star
-
-You can also give this repository a star to show more people and they can use this repository.
-
-## :star2: Star History
-
-<a href="https://star-history.com/#sanidhyy/duolingo-clone&Timeline">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=sanidhyy/duolingo-clone&type=Timeline&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=sanidhyy/duolingo-clone&type=Timeline" />
-  <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=sanidhyy/duolingo-clone&type=Timeline" />
-</picture>
-</a>
-
-<br />
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
